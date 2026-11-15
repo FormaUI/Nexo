@@ -4,8 +4,8 @@ import { dirname, extname, join, relative, resolve } from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { repositoryRoot } from './support/paths.mjs';
 
-/** The folders that hold no document of Nexo's: Git's, dependencies, build outputs, and the notes Git ignores. */
-const SKIPPED = new Set(['.git', '.local', '.vs', '.idea', 'artifacts', 'bin', 'node_modules', 'obj', 'wwwroot']);
+/** The folders that hold no document of Nexo's: Git's, dependencies, build outputs, and the sandbox Git ignores. */
+const SKIPPED = new Set(['.git', '.sandbox', '.vs', '.idea', 'artifacts', 'bin', 'node_modules', 'obj', 'wwwroot']);
 
 /** A link into Nexo's own repository by its address, as the README gives one for a reader on npm or NuGet: the ref, the file's path in it, and the anchor in that file, if one is given. */
 const OWN_ADDRESS = /^https:\/\/github\.com\/FormaUI\/Nexo\/blob\/([^/]+)\/([^#]+)(?:#(.+))?$/;

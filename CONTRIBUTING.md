@@ -48,6 +48,7 @@ The full gate runs it, then packs both packages into `artifacts/` and verifies t
 | `nuget/` | The NuGet package project |
 | `spec/` | The specification: the language's contract in `language/` and the runtime's in `runtime/`, one document per subject, with its index |
 | `docs/` | The design, the guide and the status overview |
+| `.sandbox/` | Your own work that stays out of the repository, which Git ignores: experiments, notes, scratch and temporary files, and benchmark baselines |
 
 The [specification](spec/README.md) defines the language and the runtime a host builds on, and the [design](docs/nexo-design.md) how Nexo is built. If a change affects either, update the relevant document before implementing it. The [status overview](docs/features-status.md) tracks what is implemented, what is being built, and what remains.
 
@@ -133,8 +134,8 @@ A case's figures depend on the cases run before it, so compare runs of the same 
 To establish a gain, measure the change in pairs against the commit before it, both run in one process:
 
 ```sh
-git worktree add ../nexo-baseline HEAD
-node benchmarks/run.mjs --baseline ../nexo-baseline
+git worktree add .sandbox/nexo-baseline HEAD
+node benchmarks/run.mjs --baseline .sandbox/nexo-baseline
 ```
 
 - Each round measures both, alternating which runs first. `--rounds` sets how many run, 7 by default.
