@@ -17,7 +17,7 @@ Each entry says what its version breaks:
 
 ## `1.0.0-preview.3`
 
-*Unreleased · definition format 38*
+*November 30, 2026 · definition format 38*
 
 ```js
 const manifest = nexo.prepare([{ name: 'Home', contents }]);     // a manifest, the same plain data; a preparation before, the same data under another name

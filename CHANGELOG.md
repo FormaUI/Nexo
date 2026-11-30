@@ -9,7 +9,7 @@ Each release of Nexo's packages, newest first. The npm package `@formaui-net/nex
 
 ## `1.0.0-preview.4`
 
-*Unreleased · language `1.0.0-preview.3` · definition format 38*
+*November 30, 2026 · language `1.0.0-preview.3` · definition format 38*
 
 - What `nexo.prepare` answers is a manifest, given back as `manifest` where `1.0.0-preview.3` took it as `prepared`, which is now refused, as the [language history](LANGUAGE-HISTORY.md#v1-0-0-preview-3) sets out with how to migrate. Its declarations are `NexoManifest`, `NexoManifestOptions`, `NexoManifestScriptOptions` and `NexoManifestScript`. A manifest `1.0.0-preview.3` made is read as another implementation's, so every module given it is checked and every script resolved until it is made again.
 

@@ -20,7 +20,7 @@ The [specification](../spec/README.md) defines the contract; the [design](nexo-d
 | Work | State |
 | --- | --- |
 | [DOMQL's migration](#domqls-migration) | Done: DOMQL migrated at `1.0.0-beta.3` |
-| [Release](#release) | `1.0.0-preview.3` is released; `1.0.0-preview.4`, on language `1.0.0-preview.3`, is unreleased |
+| [Release](#release) | Done: `1.0.0-preview.4`, on language `1.0.0-preview.3`, is released |
 | [What 1.0 requires](#what-1-0-requires) | Five requirements: two hold, and one holds in part |
 | [Tooling](#tooling) | Follows 1.0, and waits for its design |
 
@@ -133,7 +133,7 @@ References: [Syntax tree](nexo-design.md#the-syntax-tree), [tooling](nexo-design
 
 **Packages.** Both carry the implementation version `src/language/Versions.mjs` declares, and [contributing](../CONTRIBUTING.md#versions-and-releases) lists them, with what each holds and how the full gate verifies it. The gate holds the packages, the README and `nexo.info.versions` to the versions the sources declare.
 
-**Releases.** Nexo releases as [cutting a release](../CONTRIBUTING.md#cut-a-release) sets out, by FormaUI Versioning's path, as [D85](decisions.md#d85) records. `1.0.0-beta.1` and `1.0.0-beta.2` were released before then, tagged `v1.0.0-beta.1` and `v1.0.0-beta.2`, and their packages stay unpublished. `1.0.0-preview.1` is released, tagged `v1.0.0-preview.1`, and is the first release `release.yml` published: `@formaui-net/nexo` to npm under the `preview` dist-tag, with its provenance, and `formaui-net.Nexo` to nuget.org. `1.0.0-preview.2`, whose packages change only the README they carry, is released, tagged `v1.0.0-preview.2`, and published the same way, and so is `1.0.0-preview.3`, tagged `v1.0.0-preview.3`, the first on language `1.0.0-preview.2`.
+**Releases.** Nexo releases as [cutting a release](../CONTRIBUTING.md#cut-a-release) sets out, by FormaUI Versioning's path, as [D85](decisions.md#d85) records. `1.0.0-beta.1` and `1.0.0-beta.2` were released before then, tagged `v1.0.0-beta.1` and `v1.0.0-beta.2`, and their packages stay unpublished. `1.0.0-preview.1` is released, tagged `v1.0.0-preview.1`, and is the first release `release.yml` published: `@formaui-net/nexo` to npm under the `preview` dist-tag, with its provenance, and `formaui-net.Nexo` to nuget.org. `1.0.0-preview.2`, whose packages change only the README they carry, is released, tagged `v1.0.0-preview.2`, and published the same way, and so are `1.0.0-preview.3`, tagged `v1.0.0-preview.3`, the first on language `1.0.0-preview.2`, and `1.0.0-preview.4`, tagged `v1.0.0-preview.4`, on language `1.0.0-preview.3`.
 
 **Publishing.** npm's trusted publisher names `FormaUI/Nexo`, `release.yml` and the `release` environment, and allows `npm publish`, so a release publishes to npm directly, as it does to nuget.org, and the package refuses tokens that bypass two-factor authentication, as [D86](decisions.md#d86) records. A deprecated placeholder, `@formaui-net/nexo@0.0.0`, holds npm's `latest` dist-tag until 1.0, as [D85](decisions.md#d85) records.
 
