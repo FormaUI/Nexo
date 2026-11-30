@@ -2,7 +2,7 @@
 
 <a id="runtime-bindings-and-resolution"></a>
 
-`registry.resolve(script, bindings, options)` resolves a script: it reads its text as `nexo.parse` does, with the imports `options.imports` supplies, or takes its definition, which records its imports, resolves every member against Nexo's own module and the modules the script imports, types the result and records what each member resolved to, without a host and without evaluating anything. A resolution answers:
+`registry.resolve(script, bindings, options)` resolves a script: it reads its text as `nexo.parse` does, with the imports `options.imports` supplies, or takes its definition, which records its imports, resolves every member against Nexo's own module and the modules the script imports, types the result and records what each member resolved to, without a host and without evaluating anything, or reads the script and its resolution from a preparation that holds them, as [preparing scripts](#runtime-preparing-scripts) sets out. A resolution answers:
 
 - **`resolution.definition`**, the definition it resolved, and **`resolution.hostCall`**, the [host call](host-calls.md#runtime-host-calls) it ends in, null for a script that gives a value.
 - **`resolution.type`**, its result type in type notation, as `{ total: Number }`, null for a host call that declares no result.
@@ -20,6 +20,7 @@ In this document:
 2. [Result paths](#runtime-result-paths)
 3. [Locations](#runtime-locations)
 4. [Reusing a resolution](#runtime-reuse)
+5. [Preparing scripts](#runtime-preparing-scripts)
 
 <a id="validation-vocabulary-and-types"></a>
 
@@ -87,3 +88,30 @@ A value of `Any` reaches a script only from a declaration that gives it one: its
 - **What stays current.** Registering a module that declares a `typeOf` makes every resolution that may recognize values stale; every other registration, and every registration for a resolution that may not, leaves it current, with its evaluators and the calls they prepared, whose locals keep the values they were prepared with and whose results' origins stay comparable with those before.
 - **`resolution.isCurrent`** answers whether the resolution is current, from what it resolved, so it never depends on which paths an evaluation has taken. A host that keeps resolutions asks it, rather than comparing revisions.
 - **The revision.** A registry's `revision` still advances with every registration, for a host that keys anything else by its vocabulary.
+
+<a id="runtime-preparing-scripts"></a>
+
+## Preparing scripts
+
+A host that reads and resolves the same scripts each time it starts can resolve them once, ahead of time, beside its modules, and read each from the preparation as it starts, neither reading its text nor resolving it.
+
+- **Preparing.** `nexo.prepare(modules, { scripts })` resolves each script once it has registered the modules, as [preparing modules](modules.md#modules-preparing) sets out. A script is `{ script, imports, bindings, types }`: its source or its definition, and the imports a host supplies to a source, as `registry.resolve` takes them; and the values it is bound to and the types declared for them, as `registry.createBindings(values, { types })` takes them. Each is resolved as `registry.resolve` resolves it, refusing what it refuses, and scripts that are no list of that shape are refused (NEXO4568).
+- **A binding given a type alone.** A binding `types` declares a type for, which `bindings` gives no value, stands for a value of that type that decides nothing, never null, as a reference, a number and data do, so its [resolution key](bindings.md#runtime-bindings-resolution-key) is the one bindings of such a value have: `types: { light: 'Home.Light' }` stands for every light. A string, a Boolean and null decide a resolution by their value, so a binding declared `String` or `Boolean`, nullable or not, is given its value (NEXO2050), and one bound to null is given null. A host lists a script once for each resolution key it resolves it with.
+- **What a preparation holds of a script.** Each of its `scripts` holds the script's `text`, null for one given as a definition, its `imports`, its `definition`, the pointers of the parameters its text wrote alone, `writtenAlone`, of those a name in scope hides, `hidden`, and of the numbers that are -0, `negativeZeros`, which JSON writes as 0, and its `resolutions`, one for each resolution key. Each resolution holds its `key`, the `modules` it read, by name and digest, with every module the preparation registered before each of them, and the `resolution`, written as data.
+- **Reading a script from a preparation.** `nexo.parse(source, { imports, prepared })` reads a source the preparation holds, with the same imports, from the definition it holds, without reading the text, which its locations read where one is asked for. `registry.resolve(script, bindings, { imports, prepared })` reads a script so under the preparation given, null for none, or, where it gives none, the one the registry was created with, and reads its resolution from the preparation where it holds one of the bindings' resolution key that stands for the resolution the registry would make:
+  - the registry holds every module it read, each created from a preparation, of the digest it read;
+  - and, where it [may recognize](#runtime-reuse) values as it is evaluated, every module the registry holds that declares a `typeOf` is one the preparation holds, of the same digest.
+
+  Any other script is resolved, so a preparation never changes what a script resolves to: a resolution read from one is the one resolving gives, its type, its host call, its used declarations and its evaluation alike, reused and current as [any resolution](#runtime-reuse) is.
+- **A preparation is trusted as given**, as [preparing modules](modules.md#modules-preparing) sets out: a definition and a resolution read from one are checked for their shape, an entry of another being refused as it is read (NEXO4566), and never validated or resolved again.
+- **What a preparation writes.** A resolution is written as data: each node by its pointer, each declaration by its place in its module, each type by its parts, -0, NaN and the infinities by their text, which JSON writes as other values, and every other value as it stands. A resolution holding anything else is refused as it is prepared (NEXO4569), which no resolution Nexo makes holds.
+
+```js
+// At build time, the script resolved once, its binding standing for every light.
+const scripts = [{ script: 'return light.level', imports: ['Home'], types: { light: 'Home.Light' } }];
+const prepared = nexo.prepare([{ name: 'Home', contents: homeContents }], { scripts });
+
+// As the host starts, the script neither read nor resolved again.
+const registry = nexo.createRegistry([nexo.createModule('Home', homeContents, { prepared })], { prepared });
+const resolution = registry.resolve('return light.level', { light }, { imports: ['Home'] });
+```

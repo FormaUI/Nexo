@@ -22,6 +22,8 @@ npm install
 npm test
 ```
 
+`npm test` runs the suite twice: as it is, and with every resolution it makes written as a preparation writes it and read back before it is used, so every test checks that a prepared resolution evaluates as the one it was written from. The second run leaves out the tests that resolve no script in its process, which it would check nothing more of.
+
 Run the gate from the repository root:
 
 ```powershell
@@ -145,6 +147,6 @@ node benchmarks/run.mjs --baseline .sandbox/nexo-baseline
 - A round that disagrees with the rest is investigated, the machine's load and the order of the cases among the causes, and the rounds measured again. It decides nothing alone.
 - Measure on a quiet machine: a build or a test running beside the rounds moves them more than most changes do.
 
-Start-up is measured apart, since only a process's first registry runs cold. `node benchmarks/startup.mjs` times creating the billing module and its registry in processes of their own, with every check and from a preparation, alternating the two, and reports each way's median.
+Start-up is measured apart, since only a process's first registry and first script run cold. `node benchmarks/startup.mjs` times creating the billing module and its registry in processes of their own, and then reading and resolving the account summary, with every check and from a preparation, alternating the two, and reports each way's median.
 
 A change made for speed or memory keeps every behaviour the tests check, and is kept only where paired runs show it helps.

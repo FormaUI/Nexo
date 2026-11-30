@@ -12,6 +12,9 @@ import { Pair } from './Pair.mjs';
 import { Type } from './Type.mjs';
 import { ValueCapture } from './ValueCapture.mjs';
 
+/** What a binding a preparation declares a type for, and gives no value, is bound to: a value of no kind a script holds, so a resolution that held one would be refused as it is written, never kept as a value. */
+class StandIn {}
+
 export class ParameterBindings {
     /** @type {import('./vocabulary/NexoRegistry.mjs').NexoRegistry} */
     #registry;
@@ -60,6 +63,51 @@ export class ParameterBindings {
             this.#types.set(name, bound.type);
             this.#values.set(name, bound.value);
         }
+    }
+
+    /**
+     * The bindings a preparation resolves a script with, ahead of the values its host binds as it runs: each value given bound as any binding's is, and each binding a type is declared for and no value given standing
+     * for a value of that type that decides nothing, never null, as a reference, a number and data do, which bindings of such a value share their resolution key with. A string and a Boolean decide by their value,
+     * so a binding declared `String` or `Boolean`, nullable or not, is given its value (NEXO2050), as one standing for null is. A type no binding holds is refused as a declared one is (NEXO2044). A stand-in is never
+     * evaluated, and a resolution holds no binding's value, so none is written into a preparation.
+     * @param {import('./vocabulary/NexoRegistry.mjs').NexoRegistry} registry
+     * @param {Record<string, unknown>} values Each binding given a value, by its name.
+     * @param {Record<string, string>} types The type declared for a binding, by its name, as a notation; one given no value stands for a value of its type.
+     */
+    static createPrepared(registry, values = {}, types = {}) {
+        if (!ObjectUtils.isPlainObject(values) || !ObjectUtils.isPlainObject(types)) {
+            throw NexoErrors.structure('NEXO2020', "A prepared script's bindings are a plain object of names and the values bound to them, and its types a plain object of names and the types declared for them", {});
+        }
+
+        const bindings = new ParameterBindings(registry, values, { types: Object.fromEntries(Object.entries(types).filter(([name]) => Object.hasOwn(values, name))) });
+
+        for (const [name, notation] of Object.entries(types)) {
+            if (Object.hasOwn(values, name)) {
+                continue;
+            }
+
+            if (!Names.isIdentifier(name)) {
+                throw NexoErrors.structure('NEXO2033', 'A binding is named by a letter followed by letters and digits', { binding: name });
+            }
+
+            const fail = (code, message) => {
+                throw NexoErrors.structure(code, `The type declared for '${name}': ${message}`, { binding: name });
+            };
+            const type = registry.resolveBindingType(notation, fail);
+
+            if (type.kind === 'named' && type.moduleName === null && (type.name === 'String' || type.name === 'Boolean')) {
+                throw NexoErrors.structure('NEXO2050', `'${name}' is declared ${type} and given no value, and a ${type.name} decides a resolution by its value, so a prepared script is given it`, { binding: name });
+            }
+
+            if (!registry.isReferenceType(type) && !bindings.#holdsBoundValues(type, new Set())) {
+                fail('NEXO2044', `${notation} is a type no binding holds, or holds one in its data, as Any, Never, an Index and a Range are`);
+            }
+
+            bindings.#types.set(name, type);
+            bindings.#values.set(name, new StandIn());
+        }
+
+        return bindings;
     }
 
     /** The registry the bindings belong to, which recognized their references. */

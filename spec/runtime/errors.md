@@ -106,6 +106,7 @@ An evaluation error fails the entire result and is delivered to the host in its 
 | `NEXO2047` | Bound data nesting deeper than 1,000 levels, the most data nests, as [binding data](bindings.md#runtime-bindings) sets out | A structure error naming the binding, and the part where a declared type captures it |
 | `NEXO2048` | Options or hooks holding a key the operation takes none of, a hook that is no function, or hooks that are no object | A structure error with an empty location, naming the key |
 | `NEXO2049` | An evaluator's options or limits that are no object, or a limit of `items` that is no whole number from 0 to 4294967295 | A structure error with an empty location, naming the limit |
+| `NEXO2050` | A script given to `nexo.prepare` with a binding declared `String` or `Boolean`, nullable or not, and given no value, whose value decides its resolution, as [preparing scripts](resolution.md#runtime-preparing-scripts) sets out | A structure error naming the binding |
 | `NEXO2039` | A type declared for anything but a top-level binding | A structure error naming the binding |
 | `NEXO2024` | Resolving or evaluating with a binding set another registry made | A structure error saying to bind with that registry |
 | `NEXO2025` | Creating an evaluator with bindings of another resolution key | A structure error saying to resolve again |
@@ -243,8 +244,10 @@ A module whose declarations break the declaration contract, a type or a member n
 | `NEXO4563` | A declared dictionary whose key type is no key type, as `Dictionary<List<Number>, String>` | A module error naming the declaration and the key type |
 | `NEXO4564` | An extension declaring an indexer without a name, an extension's indexers being named | A module error naming the extension, giving the named form to read, `receiver:name[key]` |
 | `NEXO4565` | `nexo.prepare` given anything but a list of modules, each `{ name, contents }` | A module error |
-| `NEXO4566` | A `prepared` option that names no form and implementation, or, of this implementation and form, holds no list of modules, or an entry it reads of another shape than `nexo.prepare` gives one | A module error |
+| `NEXO4566` | A `prepared` option that names no form and implementation, or, of this implementation and form, holds no list of modules or of scripts, or an entry it reads of another shape than `nexo.prepare` gives one, a module, a script, a resolution or a part of one | A module error |
 | `NEXO4567` | `nexo.prepare` given contents no digest stands for: nested deeper than 64 levels, or holding a value no declaration holds | A module error naming the module |
+| `NEXO4568` | `nexo.prepare` given scripts that are no list of scripts, each `{ script, imports, bindings, types }`, its `script` given | A module error |
+| `NEXO4569` | `nexo.prepare` resolving a script whose resolution holds what a preparation writes none of, as [preparing scripts](resolution.md#runtime-preparing-scripts) sets out, which no resolution Nexo makes holds | A module error |
 
 <a id="runtime-validation-errors"></a>
 

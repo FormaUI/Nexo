@@ -55,6 +55,11 @@ export class TextLocations {
         return this.#text;
     }
 
+    /** The imports a host supplied to the text, which decide how it reads. */
+    get suppliedImports() {
+        return this.#suppliedImports;
+    }
+
     /** The text position the pointer's part began at, or the nearest enclosing part's. */
     locate(pointer) {
         const spans = this.#getSpans();

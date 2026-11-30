@@ -196,6 +196,14 @@ export class ResolvedDefinition {
         return this.#functionBodyCopies;
     }
 
+    /**
+     * What each member node resolved to, by its pointer, in the order resolution reached them.
+     * @internal
+     */
+    get resolutionEntries() {
+        return this.#resolutions.entries();
+    }
+
     /** What the member node at the pointer resolved to. */
     getResolution(pointer) {
         return this.#resolutions.get(pointer);

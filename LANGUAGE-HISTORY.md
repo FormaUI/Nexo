@@ -24,12 +24,19 @@ const prepared = nexo.prepare([{ name: 'Home', contents }]);   // Home and its r
 const home = nexo.createModule('Home', contents, { prepared }); // the same module, none of the checks the preparation made; every check before, the option left unread
 nexo.createRegistry([home], { prepared });                      // Home registered without the checks its preparation made; with every check before, the option left unread
 nexo.parse('root["lang"]');                                     // NEXO2018, now saying that a script parameter named root is read as ~root
+
+const scripts = [{ script: 'return light.level', imports: ['Home'], types: { light: 'Home.Light' } }];
+const withScripts = nexo.prepare([{ name: 'Home', contents }], { scripts }); // the script resolved once beside Home, its binding standing for every light; a TypeError before
+nexo.parse('return light.level', { imports: ['Home'], prepared: withScripts }); // read from the definition the preparation holds, the text unread; NEXO2048 before, an option parse takes none of
+registry.resolve('return light.level', { light }, { imports: ['Home'], prepared: withScripts }); // read from the preparation, not resolved again; NEXO2048 before
 ```
 
 **Runtime**
 
 - [Preparing modules](spec/runtime/modules.md#modules-preparing): `nexo.prepare(modules)` creates and registers modules with every check, as `createModule` takes them, answering a preparation a host keeps as JSON, each module by its name, the digest of its contents and the modules before it. `nexo.createModule`, `nexo.createRegistry` and `registerModule` take it as `prepared`, and make none of the checks it made of contents of the same digest, registered beside the same modules, as [D87](docs/decisions.md#d87) records.
 - `nexo.prepare` given anything but a list of modules is refused with NEXO4565, and contents no digest stands for with NEXO4567; a `prepared` option of another shape is refused with NEXO4566, and one of another implementation or form holds no module.
+- [Preparing scripts](spec/runtime/resolution.md#runtime-preparing-scripts): `nexo.prepare(modules, { scripts })` resolves each script, `{ script, imports, bindings, types }` as `registry.resolve` and `createBindings` take them, against the modules, and the preparation holds, in `scripts`, each one's definition and its resolutions, one for each resolution key, each with the modules it read, by name and digest. A binding declared a type and given no value stands for a value of that type that decides nothing, as a reference does. `nexo.parse` and `registry.resolve` take the preparation as `prepared`, `resolve` reading its registry's where it is given none: a text it holds is read from its definition there, and a resolution from it where it stands for the one the registry would make, as [D88](docs/decisions.md#d88) records.
+- A binding a prepared script declares `String` or `Boolean` and gives no value is refused with NEXO2050, scripts of another shape with NEXO4568, and a resolution a preparation writes none of with NEXO4569; NEXO4566 refuses a script or a resolution of another shape too.
 
 **Language**
 

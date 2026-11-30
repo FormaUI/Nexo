@@ -1,5 +1,5 @@
 /**
- * Preparation — the checks a module and its registration need, made ahead of time and recorded by digest, so a host that gives the same modules again skips them
+ * Preparation — the checks a module and its registration need, made ahead of time and recorded by digest, so a host that gives the same modules again skips them, and the scripts it resolves ahead of time beside them
  */
 
 import { ObjectUtils } from '../../common/ObjectUtils.mjs';
@@ -7,13 +7,13 @@ import { NexoErrors } from '../NexoError.mjs';
 import { Versions } from '../Versions.mjs';
 
 /** The version of a preparation's form, which a preparation of another form never matches. */
-const FORMAT = 1;
+const FORMAT = 2;
 
 /** The deepest a module's contents nest that a digest walks; contents nested deeper, as data that reaches itself is, have no digest. */
 const DIGEST_DEPTH = 64;
 
 /** The keys a preparation and each of its modules hold, and those of each module that came before one. */
-const PREPARATION_KEYS = ['format', 'implementation', 'modules'];
+const PREPARATION_KEYS = ['format', 'implementation', 'modules', 'scripts'];
 const MODULE_KEYS = ['name', 'digest', 'after'];
 const AFTER_KEYS = ['name', 'digest'];
 
@@ -24,13 +24,14 @@ export class Preparation {
     /**
      * The preparation of the modules given, each `{ name, contents }` as `createModule` takes them: each created and then registered in order in a registry of its own, every check of each made as it is made
      * without one, so a module that breaks a contract fails here as it would there. It answers a frozen plain object, which a host keeps as JSON: its form, the implementation that made it, and each module's
-     * name, the digest of its contents and the modules registered before it, by name and digest. Contents a digest can't stand for, nested past the depth it walks or holding a value no declaration holds, are
-     * refused (NEXO4567), since no preparation could hold them.
+     * name, the digest of its contents and the modules registered before it, by name and digest; and the scripts it prepares in the registry they were registered in. Contents a digest can't stand for, nested past
+     * the depth it walks or holding a value no declaration holds, are refused (NEXO4567), since no preparation could hold them.
      * @param {{ name: string, contents?: object }[]} entries The modules to prepare, in the order they are registered.
      * @param {(name: string, contents: object | undefined) => object} createModule What creates a module with every check.
      * @param {() => { registerModule: (module: object) => void }} createRegistry What creates an empty registry, every registration checked.
+     * @param {(registry: object, modules: readonly object[]) => readonly object[]} [prepareScripts] What prepares the scripts in the registry the modules were registered in, given the preparation's modules.
      */
-    static create(entries, createModule, createRegistry) {
+    static create(entries, createModule, createRegistry, prepareScripts = () => []) {
         if (!Array.isArray(entries) || entries.some(entry => !ObjectUtils.isNonArrayObject(entry))) {
             throw NexoErrors.module('NEXO4565', 'A preparation is made of a list of modules, each { name, contents } as createModule takes them', {});
         }
@@ -50,12 +51,14 @@ export class Preparation {
             modules.push(Object.freeze({ name: module.name, digest, after: Object.freeze(modules.map(before => Object.freeze({ name: before.name, digest: before.digest }))) }));
         }
 
-        return Object.freeze({ format: FORMAT, implementation: Versions.implementation, modules: Object.freeze(modules) });
+        const frozenModules = Object.freeze(modules);
+
+        return Object.freeze({ format: FORMAT, implementation: Versions.implementation, modules: frozenModules, scripts: Object.freeze(prepareScripts(registry, frozenModules)) });
     }
 
     /**
-     * The preparation given, or null where none is given: an object naming its form and the implementation that made it. One of this implementation and form holds its modules as a list, each entry of which a
-     * lookup checks as it reads it; one of another implementation or form holds no module, whatever else it holds, so every module given it is checked.
+     * The preparation given, or null where none is given: an object naming its form and the implementation that made it. One of this implementation and form holds its modules and its scripts as lists, each entry of
+     * which a lookup checks as it reads it; one of another implementation or form holds no module and no script, whatever else it holds, so every module given it is checked and every script resolved.
      */
     static validate(preparation, operation) {
         if (preparation === undefined || preparation === null) {
@@ -63,11 +66,11 @@ export class Preparation {
         }
 
         if (!ObjectUtils.isNonArrayObject(preparation) || typeof preparation.format !== 'number' || typeof preparation.implementation !== 'string') {
-            throw NexoErrors.module('NEXO4566', `${operation} takes as prepared what nexo.prepare made: { format, implementation, modules }`, {});
+            throw NexoErrors.module('NEXO4566', `${operation} takes as prepared what nexo.prepare made: { format, implementation, modules, scripts }`, {});
         }
 
-        if (Preparation.isCurrent(preparation) && (!Array.isArray(preparation.modules) || !Preparation.#isOfKeys(preparation, PREPARATION_KEYS))) {
-            throw NexoErrors.module('NEXO4566', `${operation} takes as prepared what nexo.prepare made: { format, implementation, modules }, its modules a list`, {});
+        if (Preparation.isCurrent(preparation) && (!Array.isArray(preparation.modules) || !Array.isArray(preparation.scripts) || !Preparation.#isOfKeys(preparation, PREPARATION_KEYS))) {
+            throw NexoErrors.module('NEXO4566', `${operation} takes as prepared what nexo.prepare made: { format, implementation, modules, scripts }, its modules and its scripts lists`, {});
         }
 
         return preparation;

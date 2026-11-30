@@ -3,7 +3,7 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "test": "vitest run"
+        "test": "vitest run && vitest run --config vitest.prepared.config.js"
     },
     "devDependencies": {
         "typescript": "^5.9.3",

@@ -1297,3 +1297,24 @@ Forty decisions were taken while implementing the declarations, member selection
   - A flag that trusts a module as it is given, which a module changed since its check would pass unchecked.
   - Validating a preparation's origin, a signature or a key, which would protect nothing a host's own code doesn't already decide.
   - Recording the modules a registration names, rather than those before it, which would need every cross-module reference collected, observation types and type selectors among them, where a missed one would let a module through that its checks refuse.
+
+<a id="d88"></a>
+
+## D88 — A host resolves its scripts once, ahead of time
+
+*November 30, 2026*
+
+- **Kind:** Runtime contract, approved: the owner chose to prepare a host's start at build time, its scripts with its modules; a feature a host's real use needs, as [what 1.0 requires](features-status.md#what-1-0-requires) allows.
+- **Decision:**
+  - `nexo.prepare(modules, { scripts })` resolves each script against the modules, as `registry.resolve` takes it, and the preparation holds each script's definition and its resolutions, one for each resolution key, each written as data with the modules it read, by name and digest.
+  - A binding a script declares a type for and gives no value stands for a value of that type that decides nothing, as a reference, a number and data do, so a host prepares a script whose bindings are references no build has. A string, a Boolean and null decide by their value, so a binding declared `String` or `Boolean` is given its value (NEXO2050), and one bound to null is given null.
+  - `nexo.parse` and `registry.resolve` take the preparation as `prepared`, `resolve` reading the one its registry was created with where it is given none. A text the preparation holds is read from its definition there, trusted as the preparation is, and a resolution is read from it where it stands for the one the registry would make: the registry holds every module it read, of the same digest, with every module registered before each in the preparation, and, where it may recognize values, every module declaring a `typeOf` is the preparation's. Any other script is resolved, so a preparation never changes what a script resolves to.
+- **Why:**
+  - DOMQL starts Forma's culture and theme coordinators before Blazor's first render, each a query, a subscription or a run, and reading and resolving its first scripts cold was most of a first query's cost: about 4 ms to read one, and 4 ms to resolve it, in Chromium.
+  - In a build of DOMQL on this Nexo, its module, a host's module, and their first query, subscription and run prepared, the first query, the host module's registration and the two scripts after it took about 8.5 ms cold in Chromium, where they took about 16.5 with the modules alone prepared, in four alternating rounds of eleven cold runs each, and the import was unchanged. That build reads a call's location only where a failure asks for it, since a subscription and a run that read theirs as they started read their text again. With its first query alone prepared, the scripts after it are read and resolved cold, about 9 ms of its registration, so a host prepares every script its start runs.
+  - Reading a prepared definition without validating it again saved about 1 ms of the first query, and a preparation is already trusted as given, as [D87](#d87) records. A resolution is written by the places of its declarations, so a registry of the same modules reads it back as its own, and the whole suite passes with every resolution written and read back before it is used.
+  - What a resolution reads beyond its imports is the modules before them, which their notations name, and what a registration after it changes is recognition alone, as [reusing a resolution](../spec/runtime/resolution.md#runtime-reuse) sets out, so a resolution read from a preparation is current exactly where one made at its reading would be.
+- **Declined:**
+  - Compiling a script to JavaScript, which would save its first evaluation's compilation too, about 5 ms in Chromium, at the cost of a second evaluator to keep exact; reading a prepared resolution saves its reading and resolving first, and compiling waits for a measured need, as the owner chose.
+  - Keeping the spans of a prepared text, which only a location asked for needs, read from the text then.
+  - Matching a resolution by its registry's revision, which no two processes share.

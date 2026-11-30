@@ -111,20 +111,25 @@ nexo.createRegistry([]).resolve('{ tea = prices["tea"], all = prices }', menu).c
 - A host's map binds as a dictionary, read by key, and a set as a list in its order.
 - A result exports a dictionary as its entries.
 
-## Check a domain once, ahead of time
+## Check a domain and its scripts once, ahead of time
 
 ```js
-const prepared = JSON.parse(JSON.stringify(nexo.prepare([{ name: 'Shop', contents: shopContents }])));
+const pricing = '{ price = product:price, cut = product:discount(code) }';
+const scripts = [{ script: pricing, imports: ['Shop'], bindings: { product: 'tea', code: 'TEN' } }];
+const prepared = JSON.parse(JSON.stringify(nexo.prepare([{ name: 'Shop', contents: shopContents }], { scripts })));
 const preparedRegistry = nexo.createRegistry([nexo.createModule('Shop', shopContents, { prepared })], { prepared });
 
 preparedRegistry.moduleNames; // ['Nexo', 'Shop']
+preparedRegistry.resolve(pricing, { product: 'tea', code: 'TEN' }, { imports: ['Shop'] }).type; // '{ price: Price, cut: Number }'
 ```
 
 - A host that creates the same modules at every start, as a page does, can check them once, at build time: `nexo.prepare` creates and registers them with every check, and answers a preparation the host keeps as JSON.
 - Given it back as `prepared`, `createModule` and `createRegistry` make none of the checks it made, and create the same module and registry.
 - Contents that changed since, or a preparation another Nexo made, are checked as without one.
+- The scripts a host runs at every start can be resolved at build time too, each given as `registry.resolve` takes it, with the bindings it is resolved with. Under the preparation, `nexo.parse` and `registry.resolve` read a text it holds without reading it again, and a resolution of the same resolution key without resolving it again, where the registry holds the modules it read.
+- A binding whose value no build has, as a reference, is declared in `types` and given no value: it stands for every value of its type. A string, a Boolean and null decide a resolution by their value, so each is given its value, as `tea` and `TEN` are.
 
-[Preparing modules](../spec/runtime/modules.md#modules-preparing) sets out what a preparation records and when it is used.
+[Preparing modules](../spec/runtime/modules.md#modules-preparing) sets out what a preparation records and when it is used, and [preparing scripts](../spec/runtime/resolution.md#runtime-preparing-scripts) how a script is read from one.
 
 ## Evaluate
 

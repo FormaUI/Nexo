@@ -27,6 +27,13 @@ The domain enters as late as it can. Reading knows the language and the script's
 
 Every stage follows a script's nesting, so each holds to one bound, `Limits.nesting`: the parser counts the values it reads within one another and refuses text past it, and validation counts a definition's nodes and refuses one past it, before any later stage reads it. The bound sits below the depth each stage reads before the stack overflows, so a deep script fails with its code rather than a `RangeError`. The data a host gives holds to a bound of its own, `Limits.dataNesting`, which binding, capture, typing a value of `Any`, and checking and copying a result each count as they walk it.
 
+A script a preparation holds skips the first four stages, as [preparing scripts](../spec/runtime/resolution.md#runtime-preparing-scripts) sets out:
+
+- **What a preparation holds.** `PreparedScripts` resolves each script `nexo.prepare` is given against the registry it registered the modules in, with the bindings `ParameterBindings.createPrepared` makes, a binding given a type alone standing for a value that decides nothing. `ResolutionCodec` writes each resolution as data, a node by its pointer, a declaration by its place among its module's lists, a type by its parts, and any other value as it stands, an object met twice written once, and names the modules it read.
+- **How it is read.** `ParsedTexts` reads a text a preparation holds from its definition, which `DefinitionValidator.trustPrepared` freezes and marks as validating its text did, so neither reading, lowering nor validation runs. `PreparedScripts` finds a resolution by the text's key, or the definition as JSON, and the bindings' resolution key, and the codec reads it back where the registry holds the modules it read, of their digests, each copy of a function's body made again from the body it copies. Any other script is resolved.
+- **How it is kept exact.** The gate runs the suite a second time, every resolution written and read back before it is used, so every test checks a resolution read from data.
+- **What it saves.** In Chromium, a build of DOMQL whose first query, subscription and run were prepared took about 8.5 ms for them, cold, where it took 16.5 with its modules alone prepared, as [D88](decisions.md#d88) records; the [start-up benchmark](../CONTRIBUTING.md#measure-performance) measures the account summary's first reading and resolving about 70% faster.
+
 `src/nexo.js`, the entry point, composes these stages into the public API and re-exports nothing internal. Nothing in `src/` imports from outside it or reads a browser global, so the implementation runs in any JavaScript host.
 
 ## Modules and registries

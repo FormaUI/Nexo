@@ -101,6 +101,12 @@ describe('ResolvedDefinition', () => {
         ]);
     });
 
+    it('gives what each member node resolved to by its pointer, in the order resolution reached them', () => {
+        const resolved = resolve('numbers.count');
+
+        expect([...resolved.resolutionEntries]).toEqual([['/expression', resolved.getResolution('/expression')]]);
+    });
+
     it('gives no pointer and no resolution for a node the definition does not hold', () => {
         const resolved = resolve('numbers.count');
 

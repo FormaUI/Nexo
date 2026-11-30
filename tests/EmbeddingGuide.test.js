@@ -67,7 +67,7 @@ describe('the embedding guide', () => {
 
         new Function('nexo', 'NexoError', 'check', code)(nexo, NexoError, check);
 
-        expect(checks).toHaveLength(32);
+        expect(checks).toHaveLength(33);
         expect(checked).toEqual(checks);
     });
 

@@ -145,6 +145,44 @@ export class DefinitionValidator {
         this.#parametersWrittenAloneInText = scriptParametersWrittenAlone;
     }
 
+    /**
+     * The canonical definition a preparation holds, as validating its text made it, without checking it again, since a preparation is trusted as it is given: a frozen copy, each of its nodes its own, each number
+     * JSON wrote as 0 where the definition held -0 made -0 again, and each parameter its text wrote alone, and each one a name in scope hides, marked as one. Validating it again answers it as it is.
+     * @param {object} definition The canonical definition, as data.
+     * @param {ReadonlySet<object>} writtenAlone Its parameters the text wrote alone.
+     * @param {ReadonlySet<object>} hidden Its parameters a name in scope hides, which canonical text writes with `~`.
+     * @param {ReadonlyMap<object, ReadonlySet<string>>} [negativeZeros] The keys of each of its parts whose number is -0, by the part.
+     */
+    static trustPrepared(definition, writtenAlone, hidden, negativeZeros = new Map()) {
+        const copy = node => {
+            if (node === null || typeof node !== 'object') {
+                return node;
+            }
+
+            const zeros = negativeZeros.get(node);
+            const copied = Array.isArray(node) ? new Array(node.length) : {};
+
+            for (const key of Object.keys(node)) {
+                copied[key] = zeros?.has(key) === true ? -0 : copy(node[key]);
+            }
+
+            if (writtenAlone.has(node)) {
+                DefinitionValidator.#scriptParametersWrittenAlone.add(copied);
+            }
+
+            if (hidden.has(node)) {
+                DefinitionValidator.#hiddenScriptParameters.add(copied);
+            }
+
+            return Object.freeze(copied);
+        };
+        const trusted = copy(definition);
+
+        DefinitionValidator.#canonicalDefinitions.add(trusted);
+
+        return trusted;
+    }
+
     /** Whether a canonical definition's parameter node is a name a text wrote alone, which reads a local or field of its name where one is in scope, rather than a script parameter written with `~` or a definition's. */
     static isWrittenAlone(node) {
         return DefinitionValidator.#scriptParametersWrittenAlone.has(node);

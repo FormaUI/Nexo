@@ -21,9 +21,10 @@ const declarationsOf = module => JSON.parse(JSON.stringify({ typeOf: module.type
 
 /** A preparation by hand, of the current implementation, claiming the contents given were checked, after the modules given, by name and contents. */
 const claiming = (name, contents, after = []) => ({
-    format: 1,
+    format: 2,
     implementation: Versions.implementation,
     modules: [{ name, digest: Preparation.digestOf(contents), after: after.map(([before, beforeContents]) => ({ name: before, digest: Preparation.digestOf(beforeContents) })) }],
+    scripts: [],
 });
 
 /** A module that breaks a contract its registration checks, which creating it alone never refuses: its member reads a type no module declares. */
@@ -31,18 +32,19 @@ const unregistrable = () => ({ members: [{ name: 'broken', kind: 'property', res
 
 describe('Preparation', () => {
     describe('prepare', () => {
-        it('answers a frozen preparation a host keeps as JSON: its form, the implementation that made it, and each module by name, with the digest of its contents and the modules before it', () => {
+        it('answers a frozen preparation a host keeps as JSON: its form, the implementation that made it, each module by name, with the digest of its contents and the modules before it, and no script where none is given', () => {
             const prepared = nexo.prepare([{ name: 'Home', contents: home() }, { name: 'Panels', contents: panel() }]);
 
             expect(Object.isFrozen(prepared) && Object.isFrozen(prepared.modules[1].after[0])).toBe(true);
             expect(JSON.parse(JSON.stringify(prepared))).toEqual(prepared);
             expect(prepared).toEqual({
-                format: 1,
+                format: 2,
                 implementation: Versions.implementation,
                 modules: [
                     { name: 'Home', digest: Preparation.digestOf(home()), after: [] },
                     { name: 'Panels', digest: Preparation.digestOf(panel()), after: [{ name: 'Home', digest: Preparation.digestOf(home()) }] },
                 ],
+                scripts: [],
             });
         });
 
@@ -107,9 +109,9 @@ describe('Preparation', () => {
                 ['Broken', { members: [{ name: 'other', kind: 'switch' }] }, claimed],
                 ['Other', broken, claimed],
                 ['Broken', broken, { ...claimed, implementation: '0.0.0' }],
-                ['Broken', broken, { ...claimed, format: 2 }],
+                ['Broken', broken, { ...claimed, format: 1 }],
                 // A preparation of another form may hold what this one doesn't know, and holds no module this implementation trusts.
-                ['Broken', broken, { format: 2, implementation: Versions.implementation, modules: 'elsewhere', extra: true }],
+                ['Broken', broken, { format: 1, implementation: Versions.implementation, modules: 'elsewhere', extra: true }],
             ]) {
                 expect(expectModuleError(() => nexo.createModule(name, contents, { prepared }))).toMatchObject({ module: name });
             }
@@ -136,9 +138,11 @@ describe('Preparation', () => {
         });
 
         it('is refused a preparation of another shape, its form and implementation unnamed, one of its own form holding no list of modules or an entry of another shape, and an option it takes none of', () => {
-            const current = { format: 1, implementation: Versions.implementation };
+            const current = { format: 2, implementation: Versions.implementation };
 
-            for (const prepared of [{}, { format: '1', implementation: Versions.implementation, modules: [] }, current, { ...current, modules: [], extra: true }, { ...current, modules: [{ name: 'Home' }] }, { ...current, modules: [{ name: 'Home', digest: Preparation.digestOf(home()), after: [{ name: 'Nexo' }] }] }, 'prepared']) {
+            const entries = { ...current, scripts: [] };
+
+            for (const prepared of [{}, { format: '1', implementation: Versions.implementation, modules: [], scripts: [] }, current, { ...current, modules: [] }, { ...current, modules: [], scripts: {} }, { ...entries, modules: [], extra: true }, { ...entries, modules: [{ name: 'Home' }] }, { ...entries, modules: [{ name: 'Home', digest: Preparation.digestOf(home()), after: [{ name: 'Nexo' }] }] }, 'prepared']) {
                 expectNexoError(errorThrownBy(() => nexo.createModule('Home', home(), { prepared })), 'NEXO4566', 'module');
             }
 

@@ -50,4 +50,20 @@ describe('DefinitionValidator', () => {
             ]);
         });
     });
+
+    describe('a prepared definition', () => {
+        it('is a frozen copy of it, canonical as it stands, each parameter marked as the sets given mark it and each -0 made -0 again, so validating it answers it as it is', () => {
+            const prepared = JSON.parse(JSON.stringify(ParsedTexts.parse('let b = 1\nreturn { x = a, y = ~b, z = c, w = -0 }')));
+            const [x, y, z, w] = prepared.expression.result.objectFields.map(field => field.value);
+            const trusted = DefinitionValidator.trustPrepared(prepared, new Set([x]), new Set([y]), new Map([[w, new Set(['value'])]]));
+            const parts = trusted.expression.result.objectFields.map(field => field.value);
+
+            expect(trusted).not.toBe(prepared);
+            expect(JSON.stringify(trusted)).toBe(JSON.stringify(prepared));
+            expect([objectsOf(trusted).every(part => Object.isFrozen(part)), Object.isFrozen(prepared)]).toEqual([true, false]);
+            expect(new DefinitionValidator().validate(trusted)).toBe(trusted);
+            expect(parts.slice(0, 3).map(part => [DefinitionValidator.isWrittenAlone(part), DefinitionValidator.isHidden(part)])).toEqual([[true, false], [false, true], [false, false]]);
+            expect([Object.is(parts[3].value, -0), Object.is(w.value, 0), z.name]).toEqual([true, true, 'c']);
+        });
+    });
 });

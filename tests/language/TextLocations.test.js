@@ -36,4 +36,11 @@ describe('TextLocations', () => {
     it('gives the text it reads from', () => {
         expect(new TextLocations(text).text).toBe(text);
     });
+
+    it('gives the imports a host supplied to the text, none where it supplied none', () => {
+        const supplied = [{ module: 'Home' }];
+
+        expect(new TextLocations(text, supplied).suppliedImports).toBe(supplied);
+        expect(new TextLocations(text).suppliedImports).toEqual([]);
+    });
 });

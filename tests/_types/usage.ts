@@ -45,6 +45,17 @@ preparedRegistry.registerModule(nexo.createModule('Shelf'), { prepared: null });
 // @ts-expect-error A preparation is given as prepared.
 nexo.createModule('Pantry', contents, { preparation });
 
+// Scripts prepared beside the modules, a binding given a type alone standing for every shelf, and read and resolved from the preparation.
+const withScripts: NexoPreparation = nexo.prepare([{ name: 'Pantry', contents }], { scripts: [{ script: 'shelf.count', imports: ['Pantry'], types: { shelf: 'Pantry.Shelf' } }] });
+const preparedText: string | null = withScripts.scripts[0].text;
+const preparedKey: string = withScripts.scripts[0].resolutions[0].key;
+
+nexo.parse('shelf.count', { imports: ['Pantry'], prepared: withScripts });
+preparedRegistry.resolve('shelf.count', { shelf: new Map() }, { imports: ['Pantry'], prepared: withScripts });
+
+// @ts-expect-error A prepared script is given as its script.
+nexo.prepare([], { scripts: [{ text: 'shelf.count' }] });
+
 // @ts-expect-error An operator is a cast or a conversion.
 const misnamed: NexoOperatorDeclaration = { kind: 'operator', name: 'shout', result: 'String' };
 
@@ -97,4 +108,4 @@ const misupdated = nexo.declarations.createPropertyDeclaration('size', 'Number',
 // A module holds each declaration with the type parameters it declares beside its local name.
 const parameters: readonly string[] | undefined = nexo.createModule('Generic').members[0]?.typeParameters;
 
-export { operator, member, registry, preparation, preparedRegistry, misnamed, misdeclared, kinds, candidates, callPointer, prepared, helped, misupdated, parameters };
+export { operator, member, registry, preparation, preparedRegistry, withScripts, preparedText, preparedKey, misnamed, misdeclared, kinds, candidates, callPointer, prepared, helped, misupdated, parameters };

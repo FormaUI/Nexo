@@ -24,8 +24,10 @@ src/language/Pair.mjs
 src/language/ParameterBindings.mjs
 src/language/ParsedTexts.mjs
 src/language/Parser.mjs
+src/language/PreparedScripts.mjs
 src/language/Range.mjs
 src/language/RecentlyUsed.mjs
+src/language/ResolutionCodec.mjs
 src/language/ResolvedDefinition.mjs
 src/language/ResultPath.mjs
 src/language/ScopeLocals.mjs
