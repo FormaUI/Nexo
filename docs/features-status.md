@@ -108,7 +108,7 @@ The bundle and type declarations are built, as [the build](../README.md#build) s
 
 ## DOMQL's migration
 
-DOMQL, Nexo's first host, migrated from Lexica at `0e98b3e` to language `1.0.0-beta.3`, and has since followed Nexo, by its commits until the first release and by the release its `nexo.release` pins from then on, passing its gate on each, browser tests included. Its [status](https://github.com/FormaUI/DOMQL/blob/main/docs/features-status.md#migration-to-nexo) records how, and its version history what changed for its callers.
+DOMQL, Nexo's first host, migrated from Lexica at `0e98b3e` to language `1.0.0-beta.3`, and has since followed Nexo, by its commits until the first release and by the release its `package.json` and lock pin from then on, passing its gate on each, browser tests included. Its [status](https://github.com/FormaUI/DOMQL/blob/main/docs/features-status.md#migration-to-nexo) records how, and its version history what changed for its callers.
 
 - **The checklists are removed,** as each was to be once its migration was verified. Their history holds them, at [`c9db3ad`](https://github.com/FormaUI/Nexo/blob/c9db3adc838ab8d16a6aa1626ce6df5a61b50f79/docs/features-status.md#domqls-migration).
 - **What it brought to Nexo:**
@@ -153,7 +153,7 @@ References: [Syntax tree](nexo-design.md#the-syntax-tree), [tooling](nexo-design
 | **Contracts settled.** No decision is open, no gap stands between the specification and the code, and each [deferred](#deferred) item is shown to land without a break. | What may still change after 1.0 must be able to change compatibly. | Holds: no decision is open, no gap stands, and each [deferred](#deferred) item lands as an addition, rounding to digits as an optional argument of `round()` and wrapping canonical text as an option. |
 | **Robust against any text.** A fuzzing test in the gate reads, resolves and evaluates generated scripts, and meets no failure but a `NexoError`: no hang, no stack overflow, no escaped `TypeError`. | The maintenance sweep, `1.0.0-beta.21` to `1.0.0-beta.40`, found such faults by reading the code. | Not started. |
 | **Published.** A release is on npm and NuGet, tested as consumers install it. | A host pins a release it can install. | Holds: each release from `1.0.0-preview.1` on is on npm and nuget.org, its packages verified as consumers install them before its release. |
-| **Used for real.** DOMQL runs on a published release, and Forma's own scripts run as DOMQL queries on it. | A contract is settled by the hosts that rely on it. | DOMQL builds against the release `1.0.0-preview.1`, from its npm package, and replacing Forma's scripts is planned. |
+| **Used for real.** DOMQL runs on a published release, and Forma's own scripts run as DOMQL queries on it. | A contract is settled by the hosts that rely on it. | DOMQL builds against the release `1.0.0-preview.4`, from its npm package, and creates its own module, and its hosts' modules and queries, from the manifests `nexo.prepare` makes. Replacing Forma's scripts is planned. |
 | **A release candidate that breaks nothing.** `1.0.0-rc.1` is released once the rest hold, and DOMQL and Forma take it with no change but its version. `1.0.0` is its contract, unchanged. | It is the last check that nothing still needs to break. | Waits for the rest. |
 
 **Until 1.0, Nexo takes no new feature:** no new syntax, member, declaration key, API or behaviour a script or a host can use. A change before 1.0 does one of these:
