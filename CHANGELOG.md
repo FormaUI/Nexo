@@ -5,6 +5,14 @@ Each release of Nexo's packages, newest first. The npm package `@formaui-net/nex
 - **An entry is dated when its release is cut,** and reads *Unreleased* until then. [Cutting a release](CONTRIBUTING.md#cut-a-release) tags its commit, and its packages are published from that tag.
 - **A change a host can notice** is listed in the newest entry while it is unreleased. Once it is released, the change opens the next version's entry, and the sources declare that version in the same commit.
 
+<a id="v1-0-0-preview-4"></a>
+
+## `1.0.0-preview.4`
+
+*Unreleased · language `1.0.0-preview.3` · definition format 38*
+
+- What `nexo.prepare` answers is a manifest, given back as `manifest` where `1.0.0-preview.3` took it as `prepared`, which is now refused, as the [language history](LANGUAGE-HISTORY.md#v1-0-0-preview-3) sets out with how to migrate. Its declarations are `NexoManifest`, `NexoManifestOptions`, `NexoManifestScriptOptions` and `NexoManifestScript`. A manifest `1.0.0-preview.3` made is read as another implementation's, so every module given it is checked and every script resolved until it is made again.
+
 <a id="v1-0-0-preview-3"></a>
 
 ## `1.0.0-preview.3`

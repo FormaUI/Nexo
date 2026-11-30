@@ -110,7 +110,7 @@ Within one conditional, branches are all `body` nodes or none are; a branch that
 
 ## Structural validation
 
-Structural validation checks a definition against these rules when a script is read, when a definition given directly is validated, as `nexo.validate` does, and when one is resolved, and reports a `structure` error; a text read from a preparation is read from the definition its preparation checked, trusted as the preparation is, as [preparing scripts](resolution.md#runtime-preparing-scripts) sets out. Semantic validation, of vocabulary and types, follows it, which resolution alone performs and reports as `validation` errors, as [what resolution checks](resolution.md#validation-vocabulary-and-types) sets out.
+Structural validation checks a definition against these rules when a script is read, when a definition given directly is validated, as `nexo.validate` does, and when one is resolved, and reports a `structure` error; a text read from a manifest is read from the definition its manifest holds, checked as it was made, trusted as the manifest is, as [preparing scripts](resolution.md#runtime-preparing-scripts) sets out. Semantic validation, of vocabulary and types, follows it, which resolution alone performs and reports as `validation` errors, as [what resolution checks](resolution.md#validation-vocabulary-and-types) sets out.
 
 <a id="validation-syntax-and-structure"></a>
 

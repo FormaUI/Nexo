@@ -1,5 +1,5 @@
 /**
- * ParsedTexts — the definitions of the source texts parsed most recently, each with the imports a host supplied to it, a text a preparation holds read from its definition there
+ * ParsedTexts — the definitions of the source texts parsed most recently, each with the imports a host supplied to it, a text a manifest holds read from its definition there
  */
 
 import { DefinitionValidator } from './DefinitionValidator.mjs';
@@ -43,14 +43,14 @@ export class ParsedTexts {
     /**
      * The validated, frozen definition the text parses into with the imports a host supplies, kept for the next parse of the same text with the same imports. A definition depends on its text and those imports alone, so a
      * kept one stays valid for good; the 256 asked for most recently are kept, a kept one asked for again counting as the latest, the least recently asked for released as another is kept, and its locations are released
-     * with it. A text that fails to parse is kept by none, so parsing it again refuses it again. A text a preparation holds is read from the definition it holds, trusted as the preparation is, without reading the
+     * with it. A text that fails to parse is kept by none, so parsing it again refuses it again. A text a manifest holds is read from the definition it holds, trusted as the manifest is, without reading the
      * text, which its locations read where one is asked for.
      * @param {string} text
      * @param {readonly object[]} [suppliedImports] The imports a host supplies, in a definition's shape, each once and in order of the local name it gives, checked already.
-     * @param {ReadonlyMap<string, { definition: object, writtenAlone: readonly string[], hidden: readonly string[], negativeZeros: readonly string[] }> | null} [preparedDefinitions] The definition each text a preparation
+     * @param {ReadonlyMap<string, { definition: object, writtenAlone: readonly string[], hidden: readonly string[], negativeZeros: readonly string[] }> | null} [manifestDefinitions] The definition each text a manifest
      * holds reads into, by the key it is kept by, with the pointer of each parameter the text wrote alone, of each one hidden where it stands, and of each number that is -0, which JSON writes as 0.
      */
-    static parse(text, suppliedImports = [], preparedDefinitions = null) {
+    static parse(text, suppliedImports = [], manifestDefinitions = null) {
         const key = ParsedTexts.keyOf(text, suppliedImports);
         const kept = ParsedTexts.#definitionCache.get(key);
 
@@ -61,7 +61,7 @@ export class ParsedTexts {
             return kept;
         }
 
-        const prepared = preparedDefinitions?.get(key);
+        const prepared = manifestDefinitions?.get(key);
         const locations = new TextLocations(text, suppliedImports);
         let validated;
 
@@ -86,7 +86,7 @@ export class ParsedTexts {
         return validated;
     }
 
-    /** The parameters of a prepared definition at the pointers given, each found at its own; a pointer at no parameter of the definition is refused as an entry of another shape than a preparation holds (NEXO4566). */
+    /** The parameters of a prepared definition at the pointers given, each found at its own; a pointer at no parameter of the definition is refused as an entry of another shape than a manifest holds (NEXO4566). */
     static #parametersAt(definition, pointers) {
         const parameters = new Set();
 
@@ -104,7 +104,7 @@ export class ParsedTexts {
         return parameters;
     }
 
-    /** The keys of each part of a prepared definition whose number JSON wrote as 0 where it held -0, by the part; a pointer at no 0 is refused as an entry of another shape than a preparation holds (NEXO4566). */
+    /** The keys of each part of a prepared definition whose number JSON wrote as 0 where it held -0, by the part; a pointer at no 0 is refused as an entry of another shape than a manifest holds (NEXO4566). */
     static #zerosAt(definition, pointers) {
         const zeros = new Map();
 
@@ -137,6 +137,6 @@ export class ParsedTexts {
 
     /** Refuses a prepared definition's pointer at no part of the kind it names. */
     static #refusePart(what, pointer) {
-        throw NexoErrors.module('NEXO4566', `A preparation holds each script as nexo.prepare made it, and one names ${what} at '${pointer}', where its definition holds none`, {});
+        throw NexoErrors.module('NEXO4566', `A manifest holds each script as nexo.prepare made it, and one names ${what} at '${pointer}', where its definition holds none`, {});
     }
 }

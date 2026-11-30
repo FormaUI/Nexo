@@ -4,10 +4,10 @@
 
 export class Versions {
     /** The implementation's release version, which the packages and the bundle carry. */
-    static implementation = '1.0.0-preview.3';
+    static implementation = '1.0.0-preview.4';
 
     /** The language specification version the implementation follows. */
-    static language = '1.0.0-preview.2';
+    static language = '1.0.0-preview.3';
 
     /** The definition format version the implementation supports. */
     static definition = 38;

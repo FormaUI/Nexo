@@ -6,7 +6,7 @@ import { ObjectUtils } from '../../common/ObjectUtils.mjs';
 import { NexoErrors } from '../NexoError.mjs';
 import { Names } from '../Names.mjs';
 import { Type } from '../Type.mjs';
-import { Preparation } from './Preparation.mjs';
+import { Manifest } from './Manifest.mjs';
 
 /** The kinds of member a module declares: a property, read by its name; a function, called; and an indexer, given its key in brackets, after its name or, an unnamed one, after its receiver. */
 const MEMBER_KINDS = ['property', 'function', 'indexer', 'operator'];
@@ -77,7 +77,7 @@ const MAPPING_KEYS = ['selector', 'key', 'type'];
 const OBSERVATION_TYPE_KEYS = ['name', 'contract', 'identity', 'shared', 'impl'];
 const OBSERVATION_TARGET_KEYS = ['name', 'from', 'count'];
 
-/** The option that creates a module of Nexo's own declarations, which `createOwnModule` alone gives, so no module a host holds reaches it, and no host's module is created without its checks but by a preparation. */
+/** The option that creates a module of Nexo's own declarations, which `createOwnModule` alone gives, so no module a host holds reaches it, and no host's module is created without its checks but by a manifest. */
 const OWN = Symbol('own');
 
 export class NexoModule {
@@ -101,9 +101,9 @@ export class NexoModule {
      * @param {object[]} [contents.observationTypes] The types of observation it declares.
      * @param {object[]} [contents.observationTargets] The targets its observation types observe besides a receiver and an argument, each found from the receiver or independent of it, one target or several.
      * @param {object} [options]
-     * @param {object | null} [options.prepared] A preparation, checked to be one `prepare` made, whose entry for a module of this name and the digest of these contents says they were checked as it was made.
+     * @param {object | null} [options.manifest] A manifest, checked to be one `prepare` made, whose entry for a module of this name and the digest of these contents says they were checked as it was made.
      */
-    constructor(name, contents = {}, { prepared = null, [OWN]: isOwn = false } = {}) {
+    constructor(name, contents = {}, { manifest = null, [OWN]: isOwn = false } = {}) {
         if (!Names.isIdentifier(name)) {
             throw NexoErrors.module('NEXO4500', 'A module is named as a name is', typeof name === 'string' ? { module: name } : {});
         }
@@ -138,10 +138,10 @@ export class NexoModule {
             }
         }
 
-        // Contents a preparation holds by their digest were checked as it was made, so their checks are not made again; they are copied and frozen as any module's are. A digest walks no deeper than data
+        // Contents a manifest holds by their digest were checked as it was made, so their checks are not made again; they are copied and frozen as any module's are. A digest walks no deeper than data
         // nests, so contents that reach themselves have none, and are checked. Nexo's own declarations are checked by its tests, so none of their checks is made as Nexo starts.
-        const digest = prepared === null || isOwn ? null : Preparation.digestOf(contents);
-        const entry = Preparation.entryOf(prepared, name, digest);
+        const digest = manifest === null || isOwn ? null : Manifest.digestOf(contents);
+        const entry = Manifest.entryOf(manifest, name, digest);
         const isPrepared = isOwn || entry !== null;
 
         // Data that reaches itself is refused before anything reads into it, since validating, copying and freezing a declaration each walk its data.
@@ -179,7 +179,7 @@ export class NexoModule {
         this.#observationTargets = NexoModule.#freezeItems(observationTargetDeclarations.map(target => NexoModule.#copyOf(target)));
 
         if (entry !== null) {
-            Preparation.record(this, digest, entry);
+            Manifest.record(this, digest, entry);
         }
     }
 

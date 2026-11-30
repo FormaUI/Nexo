@@ -146,7 +146,7 @@ export class DefinitionValidator {
     }
 
     /**
-     * The canonical definition a preparation holds, as validating its text made it, without checking it again, since a preparation is trusted as it is given: a frozen copy, each of its nodes its own, each number
+     * The canonical definition a manifest holds, as validating its text made it, without checking it again, since a manifest is trusted as it is given: a frozen copy, each of its nodes its own, each number
      * JSON wrote as 0 where the definition held -0 made -0 again, and each parameter its text wrote alone, and each one a name in scope hides, marked as one. Validating it again answers it as it is.
      * @param {object} definition The canonical definition, as data.
      * @param {ReadonlySet<object>} writtenAlone Its parameters the text wrote alone.

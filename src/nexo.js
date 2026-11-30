@@ -12,14 +12,14 @@ import { LanguageResolver } from './language/LanguageResolver.mjs';
 import { NexoError, NexoErrors } from './language/NexoError.mjs';
 import { ParameterBindings } from './language/ParameterBindings.mjs';
 import { ParsedTexts } from './language/ParsedTexts.mjs';
-import { PreparedScripts } from './language/PreparedScripts.mjs';
+import { ManifestScripts } from './language/ManifestScripts.mjs';
 import { ResolutionCodec } from './language/ResolutionCodec.mjs';
 import { ResultPath } from './language/ResultPath.mjs';
 import { Versions } from './language/Versions.mjs';
 import { Declarations } from './language/vocabulary/Declarations.mjs';
 import { NexoModule } from './language/vocabulary/NexoModule.mjs';
 import { NexoRegistry } from './language/vocabulary/NexoRegistry.mjs';
-import { Preparation } from './language/vocabulary/Preparation.mjs';
+import { Manifest } from './language/vocabulary/Manifest.mjs';
 import { Vocabulary } from './language/vocabulary/Vocabulary.mjs';
 
 /** The parameter bindings each bindings object a registry's `createBindings` created stands for. @type {WeakMap<object, ParameterBindings>} */
@@ -67,19 +67,19 @@ const suppliedImportsOf = (options, operation) => {
 
 /**
  * The definition a script gives: its source read with the imports a host supplies and checked, or its definition checked, each the same frozen definition its canonical text would give. A definition records its imports, so
- * the imports supplied apply to a source alone. A source the preparation holds is read from the definition it holds.
+ * the imports supplied apply to a source alone. A source the manifest holds is read from the definition it holds.
  */
-const definitionOf = (script, suppliedImports = [], preparation = null) => (typeof script === 'string' ? ParsedTexts.parse(script, suppliedImports, PreparedScripts.definitionsOf(preparation)) : new DefinitionValidator().validate(script));
+const definitionOf = (script, suppliedImports = [], manifest = null) => (typeof script === 'string' ? ParsedTexts.parse(script, suppliedImports, ManifestScripts.definitionsOf(manifest)) : new DefinitionValidator().validate(script));
 
-/** What `parse` reads, a script's source, read with the imports a host supplies, and from the definition a preparation holds where it holds the source. */
+/** What `parse` reads, a script's source, read with the imports a host supplies, and from the definition a manifest holds where it holds the source. */
 const parse = (source, options) => {
     if (typeof source !== 'string') {
         throw NexoErrors.structure('NEXO2645', "What parse reads is a script's source", {});
     }
 
-    requireOptions(options, ['imports', 'prepared'], 'parse');
+    requireOptions(options, ['imports', 'manifest'], 'parse');
 
-    return definitionOf(source, Imports.createSuppliedImports(options?.imports), Preparation.validate(options?.prepared, 'parse'));
+    return definitionOf(source, Imports.createSuppliedImports(options?.imports), Manifest.validate(options?.manifest, 'parse'));
 };
 
 /** The canonical text of a script, laid out or compact, read with the imports its destination supplies and leaving them out. */
@@ -151,13 +151,13 @@ const locate = (definition, pointer) => {
 };
 
 /**
- * A resolution: the script resolved against the registry with bindings of one resolution key, or read from the preparation where it holds the resolution the registry would make, reused with any bindings of that key
+ * A resolution: the script resolved against the registry with bindings of one resolution key, or read from the manifest where it holds the resolution the registry would make, reused with any bindings of that key
  * while it is current: until a module declaring a `typeOf` is registered, where it may recognize values as it is evaluated, and for good where it may not.
  * An evaluator it creates holds one binding set and the environment the host owns, and evaluates one evaluation at a time.
  */
-const resolutionOf = (registry, definition, parameterBindings, preparation) => {
+const resolutionOf = (registry, definition, parameterBindings, manifest) => {
     const locations = ParsedTexts.locationsOf(definition);
-    const resolved = PreparedScripts.resolutionOf(preparation, registry, definition, parameterBindings) ?? ResolutionCodec.throughWhenVerifying(new LanguageResolver(registry, parameterBindings, locations).resolveDefinition(definition), registry);
+    const resolved = ManifestScripts.resolutionOf(manifest, registry, definition, parameterBindings) ?? ResolutionCodec.throughWhenVerifying(new LanguageResolver(registry, parameterBindings, locations).resolveDefinition(definition), registry);
     const { resolutionKey } = parameterBindings;
     const { revision } = registry;
     const useOf = ({ declaration, qualifiedName, pointer }) => Object.freeze({ declaration, name: declaration.name ?? null, qualifiedName, pointer });
@@ -284,16 +284,16 @@ const createRegistry = (modules, options) => {
         throw NexoErrors.module('NEXO4546', 'A registry is created from a list of modules, each as createModule makes it', {});
     }
 
-    requireOptions(options, ['prepared'], 'createRegistry');
+    requireOptions(options, ['manifest'], 'createRegistry');
 
-    // The preparation it is created with registers its modules, and gives the scripts a resolution given no preparation of its own reads.
-    const preparation = Preparation.validate(options?.prepared, 'createRegistry');
-    const registry = new NexoRegistry([Vocabulary.module, ...modules], { prepared: preparation });
+    // The manifest it is created with registers its modules, and gives the scripts a resolution given no manifest of its own reads.
+    const manifest = Manifest.validate(options?.manifest, 'createRegistry');
+    const registry = new NexoRegistry([Vocabulary.module, ...modules], { manifest });
 
     return Object.freeze({
         registerModule: (module, moduleOptions) => {
-            requireOptions(moduleOptions, ['prepared'], 'registerModule');
-            registry.registerModule(module, { prepared: Preparation.validate(moduleOptions?.prepared, 'registerModule') });
+            requireOptions(moduleOptions, ['manifest'], 'registerModule');
+            registry.registerModule(module, { manifest: Manifest.validate(moduleOptions?.manifest, 'registerModule') });
         },
         get moduleNames() {
             return registry.moduleNames;
@@ -306,14 +306,14 @@ const createRegistry = (modules, options) => {
         getImplementation: declaration => registry.getImplementation(declaration),
         createBindings: (values = {}, options = {}) => createBindings(registry, values, options),
         resolve: (script, bindings = {}, options = {}) => {
-            requireOptions(options, ['imports', 'prepared'], 'resolve');
+            requireOptions(options, ['imports', 'manifest'], 'resolve');
 
-            // A script is read from the preparation the call gives, null for none, or, where it gives none, the one the registry was created with.
-            const scriptPreparation = options?.prepared === undefined ? preparation : Preparation.validate(options.prepared, 'resolve');
+            // A script is read from the manifest the call gives, null for none, or, where it gives none, the one the registry was created with.
+            const scriptManifest = options?.manifest === undefined ? manifest : Manifest.validate(options.manifest, 'resolve');
             // The script is read before its bindings, so one that does not follow the syntax or the structure asks no module's `typeOf`.
-            const definition = definitionOf(script, Imports.createSuppliedImports(options?.imports), scriptPreparation);
+            const definition = definitionOf(script, Imports.createSuppliedImports(options?.imports), scriptManifest);
 
-            return resolutionOf(registry, definition, getParameterBindings(registry, bindings) ?? new ParameterBindings(registry, bindings ?? {}), scriptPreparation);
+            return resolutionOf(registry, definition, getParameterBindings(registry, bindings) ?? new ParameterBindings(registry, bindings ?? {}), scriptManifest);
         },
     });
 };
@@ -343,16 +343,16 @@ export const nexo = Object.freeze({
     quote: (script, options) => write(script, options, true),
     getLocation: locate,
     createModule: (name, contents, options) => {
-        requireOptions(options, ['prepared'], 'createModule');
+        requireOptions(options, ['manifest'], 'createModule');
 
-        return new NexoModule(name, contents, { prepared: Preparation.validate(options?.prepared, 'createModule') });
+        return new NexoModule(name, contents, { manifest: Manifest.validate(options?.manifest, 'createModule') });
     },
     declarations,
     createRegistry: (modules = [], options) => createRegistry(modules, options),
     prepare: (modules, options) => {
         requireOptions(options, ['scripts'], 'prepare');
 
-        return Preparation.create(modules, (name, contents) => new NexoModule(name, contents), () => new NexoRegistry([Vocabulary.module]), (registry, entries) => PreparedScripts.create(options?.scripts ?? [], registry, entries));
+        return Manifest.create(modules, (name, contents) => new NexoModule(name, contents), () => new NexoRegistry([Vocabulary.module]), (registry, entries) => ManifestScripts.create(options?.scripts ?? [], registry, entries));
     },
     paths,
     info: Object.freeze({ versions: Object.freeze({ implementation: Versions.implementation, language: Versions.language, definition: Versions.definition }) }),

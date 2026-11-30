@@ -22,7 +22,7 @@ export class ResolutionCodec {
 
     /**
      * The place of every part of every declaration each registry's modules hold, by the registry, with the revision it was found at: valid until the registry's revision changes, as a registration changes it, and
-     * released with the registry. A preparation writes each script's resolutions against one registry, and finding the places walks every declaration, which would be walked again for each resolution: preparing 40
+     * released with the registry. Preparing writes each script's resolutions against one registry, and finding the places walks every declaration, which would be walked again for each resolution: preparing 40
      * scripts against DOMQL's module measured about half a millisecond a script faster with it.
      * @type {WeakMap<object, { revision: number, places: Map<object, string> }>}
      */
@@ -132,7 +132,7 @@ export class ResolutionCodec {
     /**
      * The resolved definition written, read back against the registry with the definition it resolved, which a host holds already: each copy of a function's body made again from the body it copies, in the order they were
      * made, so a copy within a copy finds its body; every node at its pointer, every declaration at its place, and every other value as it was written. What no resolution is written as, a node the definition holds
-     * none of, a place no module of the registry holds, and a part of another shape than `write` writes among it, is refused as an entry of another shape than a preparation holds (NEXO4566).
+     * none of, a place no module of the registry holds, and a part of another shape than `write` writes among it, is refused as an entry of another shape than a manifest holds (NEXO4566).
      * @param {object} written What `write` answered as written, of the shape `isWritten` checks.
      * @param {import('./vocabulary/NexoRegistry.mjs').NexoRegistry} registry A registry holding the modules it was resolved against.
      * @param {object} definition The canonical definition it resolved.
@@ -390,13 +390,13 @@ export class ResolutionCodec {
         return new Type(kind, parts);
     }
 
-    /** The refusal of a resolution holding what no preparation writes. */
+    /** The refusal of a resolution holding what no manifest can hold, as `nexo.prepare` writes it. */
     static #refusal(what) {
-        return NexoErrors.module('NEXO4569', `A preparation writes a script's resolution as data, and this one holds ${what}, which it writes none of`, {});
+        return NexoErrors.module('NEXO4569', `nexo.prepare writes a script's resolution into its manifest as data, and this one holds ${what}, which no manifest can hold`, {});
     }
 
-    /** The refusal of a written resolution holding what `write` writes none of, as an entry of another shape than a preparation holds. */
+    /** The refusal of a written resolution holding what `write` writes none of, as an entry of another shape than a manifest holds. */
     static #misread(what) {
-        return NexoErrors.module('NEXO4566', `A preparation holds each resolution as nexo.prepare wrote it, and one holds ${what}`, {});
+        return NexoErrors.module('NEXO4566', `A manifest holds each resolution as nexo.prepare wrote it, and one holds ${what}`, {});
     }
 }

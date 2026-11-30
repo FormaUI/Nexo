@@ -1279,7 +1279,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D87 — A host checks its modules once, ahead of time
 
-*November 30, 2026*
+*November 30, 2026, its preparation named a manifest by [D90](#d90)*
 
 - **Kind:** Contract; a feature a host's real use needs, as [what 1.0 requires](features-status.md#what-1-0-requires) allows.
 - **Decision:**
@@ -1302,7 +1302,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D88 — A host resolves its scripts once, ahead of time
 
-*November 30, 2026*
+*November 30, 2026, its preparation named a manifest by [D90](#d90)*
 
 - **Kind:** Runtime contract, approved: the owner chose to prepare a host's start at build time, its scripts with its modules; a feature a host's real use needs, as [what 1.0 requires](features-status.md#what-1-0-requires) allows.
 - **Decision:**
@@ -1333,3 +1333,21 @@ Forty decisions were taken while implementing the declarations, member selection
 - **Declined:**
   - Preparing the registry's indexes, which measured about 1.4 ms of DOMQL's start in Chromium, less than reading them back from a preparation would save.
   - Copying a module's declarations and freezing them in one pass, and copying a type's members once rather than within the type and again as members. Each measured about 30% faster in Node, and about 1 to 1.4 ms slower in Chromium, in eight alternating rounds of fifteen cold runs, where DOMQL runs.
+
+<a id="d90"></a>
+
+## D90 — What a host prepares is a manifest
+
+*November 30, 2026*
+
+- **Kind:** Runtime contract, approved: the owner named it.
+- **Decision:**
+  - What `nexo.prepare` answers is a manifest, and every operation that takes it takes it as `manifest`: `nexo.createModule`, `nexo.createRegistry`, `registerModule`, `nexo.parse` and `registry.resolve`. Preparing stays the act, `nexo.prepare` and the sections on preparing modules and scripts.
+  - Its declarations are `NexoManifest`, `NexoManifestOptions`, `NexoManifestScriptOptions` and `NexoManifestScript`. Its form, and what each operation does with it, are as [D87](#d87) and [D88](#d88) record them.
+- **Why:**
+  - "Preparation" named two things: the data a host keeps, and preparing a host call, which `prepareHostCall` does and a skipped preparation names. A manifest is the record a build makes of what it checked and resolved, and names the data alone.
+  - DOMQL keeps what `nexo.prepare` answers for its own module as its module manifest, and gives it to Nexo as `manifest`.
+  - `1.0.0-preview.3` released the name minutes before, so a host that took it renames one option, as the [language history](../LANGUAGE-HISTORY.md#v1-0-0-preview-3) sets out.
+- **Declined:**
+  - `moduleManifest`, which would misname a manifest that holds a host's scripts as well as its modules.
+  - Taking `prepared` beside `manifest`, which would give one concept two names.

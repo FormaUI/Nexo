@@ -29,10 +29,10 @@ export interface NexoScriptOptions {
     readonly imports?: readonly NexoSuppliedImport[];
 }
 
-/** The options of reading or resolving a script: the imports a host supplies to a source, and the preparation it is read from where it holds the script. */
-export interface NexoPreparedScriptOptions extends NexoScriptOptions {
-    /** A preparation `nexo.prepare` made of scripts, whose definitions and resolutions are read where it holds them, or null. */
-    readonly prepared?: NexoPreparation | null;
+/** The options of reading or resolving a script: the imports a host supplies to a source, and the manifest it is read from where it holds the script. */
+export interface NexoManifestScriptOptions extends NexoScriptOptions {
+    /** A manifest `nexo.prepare` made of scripts, whose definitions and resolutions are read where it holds them, or null. */
+    readonly manifest?: NexoManifest | null;
 }
 
 /**
@@ -644,22 +644,22 @@ export interface NexoHostCall {
 }
 
 /**
- * What `nexo.prepare` answers: plain data a host keeps as JSON. A preparation another implementation made, or of another form, holds no module and no script, so every module created and registered under it is checked,
+ * What `nexo.prepare` answers: plain data a host keeps as JSON. A manifest another implementation made, or of another form, holds no module and no script, so every module created and registered under it is checked,
  * and every script resolved.
  */
-export interface NexoPreparation {
-    /** The form of the preparation. */
+export interface NexoManifest {
+    /** The form of the manifest. */
     readonly format: number;
     /** The implementation version that made it, `nexo.info.versions.implementation`. */
     readonly implementation: string;
     /** Each module it checked, in the order it registered them: its name, the digest of its contents, and the modules registered before it, by name and digest. */
     readonly modules: readonly { readonly name: string; readonly digest: string; readonly after: readonly { readonly name: string; readonly digest: string }[] }[];
     /** Each script it resolved, by its text and the imports supplied to it, or by its definition, with its definition and its resolutions, one for each resolution key its bindings gave. */
-    readonly scripts: readonly NexoPreparedScript[];
+    readonly scripts: readonly NexoManifestScript[];
 }
 
-/** A script a preparation resolved. */
-export interface NexoPreparedScript {
+/** A script a manifest holds, resolved as it was made. */
+export interface NexoManifestScript {
     /** Its text, or null for a script given as a definition. */
     readonly text: string | null;
     /** The imports supplied to its text, in a definition's shape. */
@@ -693,23 +693,23 @@ export interface NexoScriptToPrepare {
 
 /** The options of `nexo.prepare`. */
 export interface NexoPrepareOptions {
-    /** The scripts it resolves against the modules, each read from the preparation where a registry holds the modules it read. */
+    /** The scripts it resolves against the modules, each read from the manifest where a registry holds the modules it read. */
     readonly scripts?: readonly NexoScriptToPrepare[];
 }
 
-/** The options of an operation that takes a preparation. */
-export interface NexoPreparedOptions {
-    /** A preparation `nexo.prepare` made, whose checks the operation makes no more where it holds what is given, or null. */
-    readonly prepared?: NexoPreparation | null;
+/** The options of an operation that takes a manifest. */
+export interface NexoManifestOptions {
+    /** A manifest `nexo.prepare` made, whose checks the operation makes no more where it holds what is given, or null. */
+    readonly manifest?: NexoManifest | null;
 }
 
 /** A registry a host resolves scripts against: Nexo's own module and the modules the host registers. It reads no text of its own, since a script's imports alone decide how its text reads, which `nexo.parse`, `format` and `quote` read and write for every registry. No registry is shared. */
 export interface NexoRegistry {
     /**
-     * Registers a module's vocabulary, which every script resolved afterwards may use. Under a preparation `nexo.prepare` made of it, a module created from that preparation and registered beside every module the
-     * preparation registered before it, of the same digest, is registered without the checks of its declarations the preparation made.
+     * Registers a module's vocabulary, which every script resolved afterwards may use. Under a manifest `nexo.prepare` made of it, a module created from that manifest and registered beside every module
+     * registered before it in the manifest, of the same digest, is registered without the checks of its declarations the manifest records.
      */
-    registerModule(module: NexoModule, options?: NexoPreparedOptions): void;
+    registerModule(module: NexoModule, options?: NexoManifestOptions): void;
     /** The names of the modules registered, Nexo's own first. */
     readonly moduleNames: readonly string[];
     /** A number that changes whenever the registry's vocabulary does; whether a resolution made before a registration is still current is the resolution's `isCurrent`. */
@@ -728,11 +728,11 @@ export interface NexoRegistry {
     /**
      * Resolves a script against the registered vocabulary and the bindings, the registry's own or plain values it binds, its source read as `parse` reads it, or throws where it does not resolve. Binding plain values asks
      * the modules' `typeOf` and `isInstance`, as `createBindings` does; resolving calls no host code. It reads a source with the imports `options.imports` supplies, a definition recording its own, and refuses
-     * bindings another registry made (NEXO2024), an import the registry can't give (NEXO3002, NEXO3052, NEXO3053), and a script that does not resolve, a validation error locating it. Under the preparation
-     * `options.prepared` gives, null for none, or, where it gives none, the one the registry was created with, a source the preparation holds is read from its definition there, and a resolution it holds for the bindings' resolution key is read
+     * bindings another registry made (NEXO2024), an import the registry can't give (NEXO3002, NEXO3052, NEXO3053), and a script that does not resolve, a validation error locating it. Under the manifest
+     * `options.manifest` gives, null for none, or, where it gives none, the one the registry was created with, a source the manifest holds is read from its definition there, and a resolution it holds for the bindings' resolution key is read
      * from it where it stands for the resolution the registry would make.
      */
-    resolve(script: NexoScript, bindings?: NexoBindings | NexoBindingValues, options?: NexoPreparedScriptOptions): NexoResolution;
+    resolve(script: NexoScript, bindings?: NexoBindings | NexoBindingValues, options?: NexoManifestScriptOptions): NexoResolution;
 }
 
 /** What a helper's options give a member declaration: every key of one but those its arguments give, so an inline `impl` reads its input typed. */
@@ -788,10 +788,10 @@ export interface NexoInfo {
 export interface Nexo {
     /**
      * Reads a text into its definition, its imports and those `options.imports` supplies deciding which of its names begin namespaces, refusing a syntax error, a supplied import that breaks an import's rules (NEXO2008)
-     * or a structure the definition cannot have. A text read with the same imports gives the same definition, whatever registry reads it. A text the preparation `options.prepared` holds is read from its definition
+     * or a structure the definition cannot have. A text read with the same imports gives the same definition, whatever registry reads it. A text the manifest `options.manifest` holds is read from its definition
      * there, without reading the text.
      */
-    parse(source: string, options?: NexoPreparedScriptOptions): NexoDefinition;
+    parse(source: string, options?: NexoManifestScriptOptions): NexoDefinition;
     /**
      * Validates a definition given directly against the definition format's structural rules, answering it frozen, as a text giving it would; it checks no vocabulary or types, which resolution validates. It calls
      * no host code, answers a definition it answered already as it is, and refuses a definition of another version (NEXO2007) and any other structure the format does not allow, a structure error at its pointer.
@@ -804,22 +804,22 @@ export interface Nexo {
     /** Where a pointer stands in the source a definition was read from, or the pointer alone for a definition given directly; a pointer the definition does not hold is refused. */
     getLocation(definition: NexoDefinition, pointer: string): NexoLocation;
     /**
-     * Creates a module from the declarations it holds and the implementations that carry them out. Under a preparation `nexo.prepare` made of contents of the same digest, it makes none of the checks the
-     * preparation made, and creates the same module.
+     * Creates a module from the declarations it holds and the implementations that carry them out. Under a manifest `nexo.prepare` made of contents of the same digest, it makes none of the checks the
+     * manifest records, and creates the same module.
      */
-    createModule(name: string, contents?: NexoModuleContents, options?: NexoPreparedOptions): NexoModule;
+    createModule(name: string, contents?: NexoModuleContents, options?: NexoManifestOptions): NexoModule;
     readonly declarations: NexoDeclarations;
     /**
-     * Creates a registry of Nexo's own module and the modules given, which the host registers more modules with, each registered under the preparation the options give, as `registerModule` registers it, which its
-     * `resolve` reads scripts from where it is given no preparation of its own.
+     * Creates a registry of Nexo's own module and the modules given, which the host registers more modules with, each registered under the manifest the options give, as `registerModule` registers it, which its
+     * `resolve` reads scripts from where it is given no manifest of its own.
      */
-    createRegistry(modules?: readonly NexoModule[], options?: NexoPreparedOptions): NexoRegistry;
+    createRegistry(modules?: readonly NexoModule[], options?: NexoManifestOptions): NexoRegistry;
     /**
-     * Prepares the modules given, as `createModule` takes them, in the order they are registered: each created and registered with every check, refusing what those refuse, answering a preparation a host keeps as
-     * JSON and gives back as `prepared`, so creating and registering the same modules again makes none of those checks. Each script `options.scripts` gives is resolved against them, as `registry.resolve` resolves
-     * it and refusing what it refuses, so reading and resolving it again under the preparation reads what it holds.
+     * Prepares the modules given, as `createModule` takes them, in the order they are registered: each created and registered with every check, refusing what those refuse, answering a manifest a host keeps as
+     * JSON and gives back as `manifest`, so creating and registering the same modules again makes none of those checks. Each script `options.scripts` gives is resolved against them, as `registry.resolve` resolves
+     * it and refusing what it refuses, so reading and resolving it again under the manifest reads what it holds.
      */
-    prepare(modules: readonly { readonly name: string; readonly contents: NexoModuleContents }[], options?: NexoPrepareOptions): NexoPreparation;
+    prepare(modules: readonly { readonly name: string; readonly contents: NexoModuleContents }[], options?: NexoPrepareOptions): NexoManifest;
     readonly paths: NexoPaths;
     readonly info: NexoInfo;
 }

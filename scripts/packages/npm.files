@@ -17,6 +17,7 @@ src/language/LanguageResolver.mjs
 src/language/Limits.mjs
 src/language/LineStructure.mjs
 src/language/Lowering.mjs
+src/language/ManifestScripts.mjs
 src/language/MemberSelector.mjs
 src/language/Names.mjs
 src/language/NexoError.mjs
@@ -24,7 +25,6 @@ src/language/Pair.mjs
 src/language/ParameterBindings.mjs
 src/language/ParsedTexts.mjs
 src/language/Parser.mjs
-src/language/PreparedScripts.mjs
 src/language/Range.mjs
 src/language/RecentlyUsed.mjs
 src/language/ResolutionCodec.mjs
@@ -43,10 +43,10 @@ src/language/Versions.mjs
 src/language/vocabulary/Declarations.mjs
 src/language/vocabulary/ItemPositions.mjs
 src/language/vocabulary/ListOrdering.mjs
+src/language/vocabulary/Manifest.mjs
 src/language/vocabulary/MemberFailure.mjs
 src/language/vocabulary/NexoModule.mjs
 src/language/vocabulary/NexoRegistry.mjs
-src/language/vocabulary/Preparation.mjs
 src/language/vocabulary/TypeNameScope.mjs
 src/language/vocabulary/Vocabulary.mjs
 src/nexo.d.ts

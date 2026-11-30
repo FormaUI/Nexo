@@ -244,10 +244,10 @@ A module whose declarations break the declaration contract, a type or a member n
 | `NEXO4563` | A declared dictionary whose key type is no key type, as `Dictionary<List<Number>, String>` | A module error naming the declaration and the key type |
 | `NEXO4564` | An extension declaring an indexer without a name, an extension's indexers being named | A module error naming the extension, giving the named form to read, `receiver:name[key]` |
 | `NEXO4565` | `nexo.prepare` given anything but a list of modules, each `{ name, contents }` | A module error |
-| `NEXO4566` | A `prepared` option that names no form and implementation, or, of this implementation and form, holds no list of modules or of scripts, or an entry it reads of another shape than `nexo.prepare` gives one, a module, a script, a resolution or a part of one | A module error |
+| `NEXO4566` | A `manifest` option that names no form and implementation, or, of this implementation and form, holds no list of modules or of scripts, or an entry it reads of another shape than `nexo.prepare` gives one, a module, a script, a resolution or a part of one | A module error |
 | `NEXO4567` | `nexo.prepare` given contents no digest stands for: nested deeper than 64 levels, or holding a value no declaration holds | A module error naming the module |
 | `NEXO4568` | `nexo.prepare` given scripts that are no list of scripts, each `{ script, imports, bindings, types }`, its `script` given | A module error |
-| `NEXO4569` | `nexo.prepare` resolving a script whose resolution holds what a preparation writes none of, as [preparing scripts](resolution.md#runtime-preparing-scripts) sets out, which no resolution Nexo makes holds | A module error |
+| `NEXO4569` | `nexo.prepare` resolving a script whose resolution holds what no manifest can hold, as [preparing scripts](resolution.md#runtime-preparing-scripts) sets out, which no resolution Nexo makes holds | A module error |
 
 <a id="runtime-validation-errors"></a>
 

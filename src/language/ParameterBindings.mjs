@@ -12,7 +12,7 @@ import { Pair } from './Pair.mjs';
 import { Type } from './Type.mjs';
 import { ValueCapture } from './ValueCapture.mjs';
 
-/** What a binding a preparation declares a type for, and gives no value, is bound to: a value of no kind a script holds, so a resolution that held one would be refused as it is written, never kept as a value. */
+/** What a binding a prepared script declares a type for, and gives no value, is bound to: a value of no kind a script holds, so a resolution that held one would be refused as it is written, never kept as a value. */
 class StandIn {}
 
 export class ParameterBindings {
@@ -66,10 +66,10 @@ export class ParameterBindings {
     }
 
     /**
-     * The bindings a preparation resolves a script with, ahead of the values its host binds as it runs: each value given bound as any binding's is, and each binding a type is declared for and no value given standing
+     * The bindings a script is prepared with, ahead of the values its host binds as it runs: each value given bound as any binding's is, and each binding a type is declared for and no value given standing
      * for a value of that type that decides nothing, never null, as a reference, a number and data do, which bindings of such a value share their resolution key with. A string and a Boolean decide by their value,
      * so a binding declared `String` or `Boolean`, nullable or not, is given its value (NEXO2050), as one standing for null is. A type no binding holds is refused as a declared one is (NEXO2044). A stand-in is never
-     * evaluated, and a resolution holds no binding's value, so none is written into a preparation.
+     * evaluated, and a resolution holds no binding's value, so none is written into a manifest.
      * @param {import('./vocabulary/NexoRegistry.mjs').NexoRegistry} registry
      * @param {Record<string, unknown>} values Each binding given a value, by its name.
      * @param {Record<string, string>} types The type declared for a binding, by its name, as a notation; one given no value stands for a value of its type.

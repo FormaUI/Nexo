@@ -13,6 +13,29 @@ Each entry says what its version breaks:
 - **From `1.0.0-beta.1` until the first release candidate,** through the betas and the previews, a decision may be replaced where a host's experience, correctness or a measured cost justifies it, and DOMQL and Forma move with it. A version that breaks what the one before it allowed says, beside each break, how a host or a script migrates.
 - **From `1.0.0-rc.1` on,** nothing breaks before 2.0, as [FormaUI Versioning's stages](https://github.com/FormaUI/Versioning/blob/v1.0.0-preview.1/docs/versions.md#stages) promise and [D75](docs/decisions.md#d75) records.
 
+<a id="v1-0-0-preview-3"></a>
+
+## `1.0.0-preview.3`
+
+*Unreleased · definition format 38*
+
+```js
+const manifest = nexo.prepare([{ name: 'Home', contents }]);     // a manifest, the same plain data; a preparation before, the same data under another name
+nexo.createModule('Home', contents, { manifest });               // Home created without the checks its manifest records; NEXO2048 before, an option createModule took none of
+nexo.createRegistry([home], { manifest });                       // Home registered without them; NEXO2048 before
+nexo.createModule('Home', contents, { prepared: manifest });     // NEXO2048, which names manifest; Home created without its checks before
+registry.resolve(text, bindings, { imports: ['Home'], manifest }); // the script read from its manifest; NEXO2048 before, where prepared gave it
+```
+
+**Runtime**
+
+- [Preparing modules](spec/runtime/modules.md#modules-preparing) and [preparing scripts](spec/runtime/resolution.md#runtime-preparing-scripts): what `nexo.prepare` answers is a **manifest**, and `nexo.createModule`, `nexo.createRegistry`, `registerModule`, `nexo.parse` and `registry.resolve` take it as `manifest`, which `1.0.0-preview.2` named `prepared`, as [D90](docs/decisions.md#d90) records. Its form is unchanged, and `resolve` given `manifest: null` reads none, as it read none given `prepared: null`.
+- The declarations name it `NexoManifest`, the options `NexoManifestOptions` and `NexoManifestScriptOptions`, and a script it holds `NexoManifestScript`, which were `NexoPreparation`, `NexoPreparedOptions`, `NexoPreparedScriptOptions` and `NexoPreparedScript`.
+
+**Breaking:** `prepared` is refused as an option the operation takes none of (NEXO2048), and the four declarations above are named anew.
+
+**Migrating:** pass what `nexo.prepare` answers as `manifest` where a host passed it as `prepared`, and name its type `NexoManifest`. A manifest is made by the implementation that reads it, and `1.0.0-preview.4` reads one of `1.0.0-preview.3` as another implementation's, which holds no module and no script, so make it again with `nexo.prepare`, as a host's build does at every release it takes.
+
 <a id="v1-0-0-preview-2"></a>
 
 ## `1.0.0-preview.2`

@@ -11,7 +11,7 @@ import { MemberSelector } from '../MemberSelector.mjs';
 import { Type } from '../Type.mjs';
 import { TypeChecker } from '../TypeChecker.mjs';
 import { NexoModule } from './NexoModule.mjs';
-import { Preparation } from './Preparation.mjs';
+import { Manifest } from './Manifest.mjs';
 import { TypeNameScope } from './TypeNameScope.mjs';
 import { Vocabulary } from './Vocabulary.mjs';
 
@@ -96,14 +96,14 @@ export class NexoRegistry {
     /**
      * @param {import('./NexoModule.mjs').NexoModule[]} modules The modules registered at the start.
      * @param {object} [options]
-     * @param {object | null} [options.prepared] A preparation, checked to be one `prepare` made, under which each module is registered.
+     * @param {object | null} [options.manifest] A manifest, checked to be one `prepare` made, under which each module is registered.
      */
-    constructor(modules = [], { prepared = null } = {}) {
+    constructor(modules = [], { manifest = null } = {}) {
         if (!Array.isArray(modules)) {
             throw NexoErrors.module('NEXO4546', 'A registry is created from a list of modules, each as createModule makes it', {});
         }
 
-        modules.forEach(module => this.registerModule(module, { prepared }));
+        modules.forEach(module => this.registerModule(module, { manifest }));
     }
 
     /** The checker of the relations between the types the registry's modules declare and Nexo's own. */
@@ -139,18 +139,18 @@ export class NexoRegistry {
 
     /**
      * Registers a module's declarations, refusing a module whose names are taken or whose declarations break the registry's rules, before registering any of them. It calls no host code: a module's `isInstance`, `typeOf`
-     * and implementations are called only as values are bound or evaluated. A module the preparation checked, registered beside every module registered before it as it was checked, is registered without the checks of
-     * its declarations its preparation made, its notations resolved as they are first read; the names it takes across the registry, its own, its observation types', its type selectors' and its keys', are checked always.
+     * and implementations are called only as values are bound or evaluated. A module its manifest records as checked, registered beside every module registered before it as it was checked, is registered without the checks of
+     * its declarations its manifest records, its notations resolved as they are first read; the names it takes across the registry, its own, its observation types', its type selectors' and its keys', are checked always.
      * @param {object} module A module `createModule` made.
      * @param {object} [options]
-     * @param {object | null} [options.prepared] A preparation, checked to be one `prepare` made.
+     * @param {object | null} [options.manifest] A manifest, checked to be one `prepare` made.
      */
-    registerModule(module, { prepared = null } = {}) {
+    registerModule(module, { manifest = null } = {}) {
         if (!NexoModule.isModule(module)) {
             throw NexoErrors.module('NEXO4546', 'A module is registered as createModule makes it', typeof module?.name === 'string' ? { module: module.name } : {});
         }
 
-        const isPrepared = this.#isPrepared(module, prepared);
+        const isPrepared = this.#isPrepared(module, manifest);
 
         const fail = (code, message, declarationName, declarationKey, typeName) => {
             throw NexoErrors.module(code, message, {
@@ -283,22 +283,22 @@ export class NexoRegistry {
     }
 
     /**
-     * Whether the module is registered without the checks of its declarations: Nexo's own module, under any preparation and under none, since its tests check it; and any other one created from an entry
-     * the preparation holds of its name and digest, with every module the preparation registered before it registered here, of the same digest. A registration's checks read the module and the modules it names alone,
+     * Whether the module is registered without the checks of its declarations: Nexo's own module, under any manifest and under none, since its tests check it; and any other one created from an entry
+     * the manifest holds of its name and digest, with every module registered before it in the manifest registered here as well, of the same digest. A registration's checks read the module and the modules it names alone,
      * every name it reads unqualified its own or an import's, so modules registered beside them change none of them.
      */
-    #isPrepared(module, prepared) {
+    #isPrepared(module, manifest) {
         if (module === Vocabulary.module) {
             return !NexoRegistry.#isCheckingOwnModule;
         }
 
-        if (!Preparation.isCurrent(prepared)) {
+        if (!Manifest.isCurrent(manifest)) {
             return false;
         }
 
-        const entry = Preparation.entryOf(prepared, module.name, Preparation.recordOf(module)?.digest ?? null);
+        const entry = Manifest.entryOf(manifest, module.name, Manifest.recordOf(module)?.digest ?? null);
 
-        return entry !== null && entry.after.every(({ name, digest }) => this.#modules.has(name) && Preparation.recordOf(this.#modules.get(name))?.digest === digest);
+        return entry !== null && entry.after.every(({ name, digest }) => this.#modules.has(name) && Manifest.recordOf(this.#modules.get(name))?.digest === digest);
     }
 
     /** The members named so that receivers answer, across every module. */
