@@ -1274,3 +1274,26 @@ Forty decisions were taken while implementing the declarations, member selection
   - [FormaUI Versioning's publication](https://github.com/FormaUI/Versioning/blob/v1.0.0-preview.1/docs/releases.md#publication) has the release workflow publish on the tag's push. The approval staging asks for comes before the run: only an admin pushes a `v*` tag, the release check verifies its signature against Versioning's release signers before anything is published, and only a `v*` tag's run deploys to the `release` environment the publisher names.
   - A staged version would wait on npm while nuget.org held the release, and a run made again can't see a staged version, so it would stage it again.
 - **Declined:** Staged publishing, which npm recommends, and which would add a second approval npm alone holds.
+
+<a id="d87"></a>
+
+## D87 — A host checks its modules once, ahead of time
+
+*November 30, 2026*
+
+- **Kind:** Contract; a feature a host's real use needs, as [what 1.0 requires](features-status.md#what-1-0-requires) allows.
+- **Decision:**
+  - `nexo.prepare(modules)` creates and registers modules with every check, and answers a preparation: plain data a host keeps as JSON, each module by its name, the digest of its contents and the modules before it.
+  - `createModule`, `createRegistry` and `registerModule` take it as `prepared`. They make none of the checks it made of contents of the same digest, registered beside every module the preparation registered before them, of the same digests, in any order.
+  - The names a module takes across the registry are checked always, and a prepared module's notations are resolved as a script first reads them.
+  - A mismatch of any kind, of digest, of implementation or of form, makes every check, so a preparation never makes a module that the checks would refuse, unless it was forged. The digest marks every value the contents hold, a key holding `undefined` among them, each function by its place, and each part with what ends it, so contents that differ anywhere the checks read differ in their digest.
+- **Why:**
+  - DOMQL, Nexo's first host, creates the same module and registry at every page start, and Forma's culture and theme coordinators must start before Blazor's first render. In Chromium, DOMQL's cold start was about 60 to 76 ms, a quarter of which, on a loaded machine, was checking its module and its registration, where today's coordinators start in a few.
+  - Created and registered from a preparation, DOMQL's module made its cold import 4 to 11 ms faster in Chromium, a median of about 8 of 43 to 50, in four alternating rounds of eleven cold runs each, and its first resolution and registrations about 1.5 ms slower, since the notations they read are resolved then: about a tenth of its cold start, which a host that starts before a first render keeps. Nexo's own start-up benchmark measures a first registry of the billing module 26% faster cold.
+  - A registration's checks read the module and the modules it names alone, so the modules before it decide them, never the order a host loads them in, which loading on request varies.
+  - A digest of what a host gives costs a walk of it, about 2 ms for DOMQL's module, a fraction of the checks it stands for.
+  - It is the first step of preparing a host's start. What remains of DOMQL's cold start is mostly building the vocabulary and the registry, and its first query's reading and resolving, which preparing resolutions and the registry's indexes would take on, each measured as this was.
+- **Declined:**
+  - A flag that trusts a module as it is given, which a module changed since its check would pass unchecked.
+  - Validating a preparation's origin, a signature or a key, which would protect nothing a host's own code doesn't already decide.
+  - Recording the modules a registration names, rather than those before it, which would need every cross-module reference collected, observation types and type selectors among them, where a missed one would let a module through that its checks refuse.

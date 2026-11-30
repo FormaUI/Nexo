@@ -45,7 +45,7 @@ nexo.quote('{\n    open = Shop.open\n}', { imports: ['Shop'] }); // '{ open = Sh
 ```js
 const { createPropertyDeclaration, createFunctionDeclaration, createValueParameterDeclaration } = nexo.declarations;
 
-const shop = nexo.createModule('Shop', {
+const shopContents = {
     types: [
         { name: 'Price', kind: 'structured', members: [createPropertyDeclaration('amount', 'Number'), createPropertyDeclaration('currency', 'String')] },
         {
@@ -69,7 +69,8 @@ const shop = nexo.createModule('Shop', {
             ],
         },
     ],
-});
+};
+const shop = nexo.createModule('Shop', shopContents);
 ```
 
 - A module declares what scripts can read: its types, with their members, and the members it adds to other types in extensions.
@@ -109,6 +110,21 @@ nexo.createRegistry([]).resolve('{ tea = prices["tea"], all = prices }', menu).c
 
 - A host's map binds as a dictionary, read by key, and a set as a list in its order.
 - A result exports a dictionary as its entries.
+
+## Check a domain once, ahead of time
+
+```js
+const prepared = JSON.parse(JSON.stringify(nexo.prepare([{ name: 'Shop', contents: shopContents }])));
+const preparedRegistry = nexo.createRegistry([nexo.createModule('Shop', shopContents, { prepared })], { prepared });
+
+preparedRegistry.moduleNames; // ['Nexo', 'Shop']
+```
+
+- A host that creates the same modules at every start, as a page does, can check them once, at build time: `nexo.prepare` creates and registers them with every check, and answers a preparation the host keeps as JSON.
+- Given it back as `prepared`, `createModule` and `createRegistry` make none of the checks it made, and create the same module and registry.
+- Contents that changed since, or a preparation another Nexo made, are checked as without one.
+
+[Preparing modules](../spec/runtime/modules.md#modules-preparing) sets out what a preparation records and when it is used.
 
 ## Evaluate
 

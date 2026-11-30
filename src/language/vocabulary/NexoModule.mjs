@@ -6,6 +6,7 @@ import { ObjectUtils } from '../../common/ObjectUtils.mjs';
 import { NexoErrors } from '../NexoError.mjs';
 import { Names } from '../Names.mjs';
 import { Type } from '../Type.mjs';
+import { Preparation } from './Preparation.mjs';
 
 /** The kinds of member a module declares: a property, read by its name; a function, called; and an indexer, given its key in brackets, after its name or, an unnamed one, after its receiver. */
 const MEMBER_KINDS = ['property', 'function', 'indexer', 'operator'];
@@ -96,8 +97,10 @@ export class NexoModule {
      * @param {object[]} [contents.mappings] The keys it maps for type selectors, its own or another module's, each with the selector it belongs to, the key, any string, and the type it maps to.
      * @param {object[]} [contents.observationTypes] The types of observation it declares.
      * @param {object[]} [contents.observationTargets] The targets its observation types observe besides a receiver and an argument, each found from the receiver or independent of it, one target or several.
+     * @param {object} [options]
+     * @param {object | null} [options.prepared] A preparation, checked to be one `prepare` made, whose entry for a module of this name and the digest of these contents says they were checked as it was made.
      */
-    constructor(name, contents = {}) {
+    constructor(name, contents = {}, { prepared = null } = {}) {
         if (!Names.isIdentifier(name)) {
             throw NexoErrors.module('NEXO4500', 'A module is named as a name is', typeof name === 'string' ? { module: name } : {});
         }
@@ -132,9 +135,17 @@ export class NexoModule {
             }
         }
 
+        // Contents a preparation holds by their digest were checked as it was made, so their checks are not made again; they are copied and frozen as any module's are. A digest walks no deeper than data
+        // nests, so contents that reach themselves have none, and are checked.
+        const digest = prepared === null ? null : Preparation.digestOf(contents);
+        const entry = Preparation.entryOf(prepared, name, digest);
+        const isPrepared = entry !== null;
+
         // Data that reaches itself is refused before anything reads into it, since validating, copying and freezing a declaration each walk its data.
-        for (const [key, list] of Object.entries({ types, members, typeSelectors, mappings, observationTypes, observationTargets })) {
-            list.forEach(declared => NexoModule.#refuseCycles(declared, NexoModule.#declarationNameOf(declared, key), fail));
+        if (!isPrepared) {
+            for (const [key, list] of Object.entries({ types, members, typeSelectors, mappings, observationTypes, observationTargets })) {
+                list.forEach(declared => NexoModule.#refuseCycles(declared, NexoModule.#declarationNameOf(declared, key), fail));
+            }
         }
 
         this.#name = name;
@@ -148,12 +159,14 @@ export class NexoModule {
         const observationTypeDeclarations = normalized(observationTypes);
         const observationTargetDeclarations = normalized(observationTargets);
 
-        NexoModule.#validateTypeDeclarations(types, fail, failWithin);
-        NexoModule.#validateMembers(memberDeclarations, fail);
-        NexoModule.#validateTypeSelectors(typeSelectorDeclarations, fail);
-        NexoModule.#validateMappings(mappingDeclarations, name, fail);
-        NexoModule.#validateObservationTypes(observationTypeDeclarations, fail);
-        NexoModule.#validateObservationTargets(observationTargetDeclarations, fail);
+        if (!isPrepared) {
+            NexoModule.#validateTypeDeclarations(types, fail, failWithin);
+            NexoModule.#validateMembers(memberDeclarations, fail);
+            NexoModule.#validateTypeSelectors(typeSelectorDeclarations, fail);
+            NexoModule.#validateMappings(mappingDeclarations, name, fail);
+            NexoModule.#validateObservationTypes(observationTypeDeclarations, fail);
+            NexoModule.#validateObservationTargets(observationTargetDeclarations, fail);
+        }
 
         this.#types = NexoModule.#freezeItems(types.map(type => NexoModule.#createTypeCopy(type)));
         this.#members = NexoModule.#freezeItems(memberDeclarations.map(member => NexoModule.#createMemberCopy(member)));
@@ -161,6 +174,10 @@ export class NexoModule {
         this.#mappings = NexoModule.#freezeItems(mappingDeclarations.map(mapping => NexoModule.#copyOf(mapping)));
         this.#observationTypes = NexoModule.#freezeItems(observationTypeDeclarations.map(type => NexoModule.#createObservationTypeCopy(type)));
         this.#observationTargets = NexoModule.#freezeItems(observationTargetDeclarations.map(target => NexoModule.#copyOf(target)));
+
+        if (isPrepared) {
+            Preparation.record(this, digest, entry);
+        }
     }
 
     /** The module's name. */

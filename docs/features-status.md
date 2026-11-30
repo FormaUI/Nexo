@@ -2,11 +2,11 @@
 
 ## Current state
 
-**The language and its runtime are implemented as the specification describes them, language `1.0.0-preview.1` and definition version 38, the first preview.** What remains is [what 1.0 requires](#what-1-0-requires), which no new feature comes before, and [no decision is open](#open-decisions); DOMQL, Nexo's first host, has [migrated](#domqls-migration) to them. [Tooling](#tooling) follows 1.0.
+**The language and its runtime are implemented as the specification describes them, language `1.0.0-preview.2` and definition version 38.** What remains is [what 1.0 requires](#what-1-0-requires), which no new feature comes before, and [no decision is open](#open-decisions); DOMQL, Nexo's first host, has [migrated](#domqls-migration) to them. [Tooling](#tooling) follows 1.0.
 
 | Version | Implementation | Specification |
 | --- | --- | --- |
-| Language | `1.0.0-preview.1` | `1.0.0-preview.1` |
+| Language | `1.0.0-preview.2` | `1.0.0-preview.2` |
 | Definition format | 38 | 38 |
 
 The bundle and type declarations are built, and `release.yml` publishes each release's packages, from `1.0.0-preview.1` on: `@formaui-net/nexo` to npm, under its `preview` dist-tag, and `formaui-net.Nexo` to nuget.org. Every example the specification gives resolves against [the examples' vocabulary](../spec/language/examples-vocabulary.md) and evaluates in the gate, a host call's preparation and projection among them, and each example the specification gives as an error is refused. The README's example runs as it is written, against the vocabulary its own JavaScript declares, as [decisions](decisions.md#d24) records, and the [embedding guide](embedding-guide.md)'s run in order as a host writes them, each value they state checked, as [decisions](decisions.md#d68) records. Every link a document gives reaches its document and anchor, as [decisions](decisions.md#d69) records.
@@ -20,7 +20,7 @@ The [specification](../spec/README.md) defines the contract; the [design](nexo-d
 | Work | State |
 | --- | --- |
 | [DOMQL's migration](#domqls-migration) | Done: DOMQL migrated at `1.0.0-beta.3` |
-| [Release](#release) | Done: `1.0.0-preview.2`, whose packages change only the README they carry, is released |
+| [Release](#release) | `1.0.0-preview.2` is released; `1.0.0-preview.3`, on language `1.0.0-preview.2`, is unreleased |
 | [What 1.0 requires](#what-1-0-requires) | Five requirements: two hold, and one holds in part |
 | [Tooling](#tooling) | Follows 1.0, and waits for its design |
 
@@ -83,6 +83,7 @@ Each feature, the contract that states it, its state in the implementation, and 
 | The reads a pending result waits for, its metadata's `pending` | [Pending reads](../spec/runtime/evaluation.md#runtime-results-pending-reads) | Implemented, made when the metadata is first read, as [D82](decisions.md#d82) records | [`beta.41`](../LANGUAGE-HISTORY.md#v1-0-0-beta-41) |
 | What a disposed function, a result and an error keep: nothing of their evaluation | [Kept functions](../spec/runtime/host-calls.md#runtime-host-calls-kept-functions), [results](../spec/runtime/evaluation.md#runtime-results) | Implemented, as [D78](decisions.md#d78) records, each case tested with a forced collection | [`beta.41`](../LANGUAGE-HISTORY.md#v1-0-0-beta-41) |
 | Modules: their declarations, operators, internal declarations, duplicates and registries | [Modules](../spec/runtime/modules.md) | Implemented | [`alpha.34`](../LANGUAGE-HISTORY.md#v1-0-0-alpha-34) |
+| Preparing modules: checked once, ahead of time, `nexo.prepare`, and created and registered from the preparation with none of its checks | [Preparing modules](../spec/runtime/modules.md#modules-preparing) | Implemented, as [D87](decisions.md#d87) records | [`preview.2`](../LANGUAGE-HISTORY.md#v1-0-0-preview-2) |
 | Declaring members, their parameter keys and the declaration helpers | [Members](../spec/runtime/members.md) | Implemented | [before `alpha.33`](../LANGUAGE-HISTORY.md#before-v1-0-0-alpha-33) |
 | Extensions a module declares | [Extensions](../spec/runtime/extensions.md) | Implemented | [`alpha.34`](../LANGUAGE-HISTORY.md#v1-0-0-alpha-34) |
 | Observation types and targets | [Observations](../spec/runtime/observations.md) | Implemented | [before `alpha.33`](../LANGUAGE-HISTORY.md#before-v1-0-0-alpha-33) |

@@ -13,6 +13,25 @@ Each entry says what its version breaks:
 - **From `1.0.0-beta.1` until the first release candidate,** through the betas and the previews, a decision may be replaced where a host's experience, correctness or a measured cost justifies it, and DOMQL and Forma move with it. A version that breaks what the one before it allowed says, beside each break, how a host or a script migrates.
 - **From `1.0.0-rc.1` on,** nothing breaks before 2.0, as [FormaUI Versioning's stages](https://github.com/FormaUI/Versioning/blob/v1.0.0-preview.1/docs/versions.md#stages) promise and [D75](docs/decisions.md#d75) records.
 
+<a id="v1-0-0-preview-2"></a>
+
+## `1.0.0-preview.2`
+
+*Unreleased · definition format 38*
+
+```js
+const prepared = nexo.prepare([{ name: 'Home', contents }]);   // Home and its registration checked once, answering a preparation kept as JSON; a TypeError before, no such function
+const home = nexo.createModule('Home', contents, { prepared }); // the same module, none of the checks the preparation made; every check before, the option left unread
+nexo.createRegistry([home], { prepared });                      // Home registered without the checks its preparation made; with every check before, the option left unread
+```
+
+**Runtime**
+
+- [Preparing modules](spec/runtime/modules.md#modules-preparing): `nexo.prepare(modules)` creates and registers modules with every check, as `createModule` takes them, answering a preparation a host keeps as JSON, each module by its name, the digest of its contents and the modules before it. `nexo.createModule`, `nexo.createRegistry` and `registerModule` take it as `prepared`, and make none of the checks it made of contents of the same digest, registered beside the same modules, as [D87](docs/decisions.md#d87) records.
+- `nexo.prepare` given anything but a list of modules is refused with NEXO4565, and contents no digest stands for with NEXO4567; a `prepared` option of another shape is refused with NEXO4566, and one of another implementation or form holds no module.
+
+**Breaking:** nothing a script or a host relies on.
+
 <a id="v1-0-0-preview-1"></a>
 
 ## `1.0.0-preview.1`

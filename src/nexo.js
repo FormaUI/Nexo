@@ -17,6 +17,7 @@ import { Versions } from './language/Versions.mjs';
 import { Declarations } from './language/vocabulary/Declarations.mjs';
 import { NexoModule } from './language/vocabulary/NexoModule.mjs';
 import { NexoRegistry } from './language/vocabulary/NexoRegistry.mjs';
+import { Preparation } from './language/vocabulary/Preparation.mjs';
 import { Vocabulary } from './language/vocabulary/Vocabulary.mjs';
 
 /** The parameter bindings each bindings object a registry's `createBindings` created stands for. @type {WeakMap<object, ParameterBindings>} */
@@ -274,16 +275,19 @@ const resolutionOf = (registry, definition, parameterBindings) => {
  * A registry a host resolves scripts against: Nexo's own module and the modules the host registers, each module's vocabulary in effect for every script resolved after it.
  * It reads no text of its own: a script's imports decide which of its names are namespaces, so `nexo.parse`, `format` and `quote` read and write a text alike for every registry, and registering a module changes how no text reads. No registry is shared, so two hosts never see each other's modules.
  */
-const createRegistry = modules => {
+const createRegistry = (modules, options) => {
     if (!Array.isArray(modules)) {
         throw NexoErrors.module('NEXO4546', 'A registry is created from a list of modules, each as createModule makes it', {});
     }
 
-    const registry = new NexoRegistry([Vocabulary.module, ...modules]);
+    requireOptions(options, ['prepared'], 'createRegistry');
+
+    const registry = new NexoRegistry([Vocabulary.module, ...modules], { prepared: Preparation.validate(options?.prepared, 'createRegistry') });
 
     return Object.freeze({
-        registerModule: module => {
-            registry.registerModule(module);
+        registerModule: (module, moduleOptions) => {
+            requireOptions(moduleOptions, ['prepared'], 'registerModule');
+            registry.registerModule(module, { prepared: Preparation.validate(moduleOptions?.prepared, 'registerModule') });
         },
         get moduleNames() {
             return registry.moduleNames;
@@ -328,9 +332,14 @@ export const nexo = Object.freeze({
     format: (script, options) => write(script, options, false),
     quote: (script, options) => write(script, options, true),
     getLocation: locate,
-    createModule: (name, contents) => new NexoModule(name, contents),
+    createModule: (name, contents, options) => {
+        requireOptions(options, ['prepared'], 'createModule');
+
+        return new NexoModule(name, contents, { prepared: Preparation.validate(options?.prepared, 'createModule') });
+    },
     declarations,
-    createRegistry: (modules = []) => createRegistry(modules),
+    createRegistry: (modules = [], options) => createRegistry(modules, options),
+    prepare: modules => Preparation.create(modules, (name, contents) => new NexoModule(name, contents), () => new NexoRegistry([Vocabulary.module])),
     paths,
     info: Object.freeze({ versions: Object.freeze({ implementation: Versions.implementation, language: Versions.language, definition: Versions.definition }) }),
 });

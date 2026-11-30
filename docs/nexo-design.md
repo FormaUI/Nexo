@@ -1,6 +1,6 @@
-# Nexo Design v1.0.0-preview.1
+# Nexo Design v1.0.0-preview.2
 
-The [Nexo specification](../spec/README.md) is the contract: the [language](../spec/README.md#the-language), and the [runtime](../spec/README.md#the-runtime) its implementations offer a host. This design sets out how this implementation is built to meet it, and the reasons behind the choices that shape it. It describes language version `1.0.0-preview.1` and definition version 38, as the specification does; [the status overview](features-status.md) says where the implementation still differs.
+The [Nexo specification](../spec/README.md) is the contract: the [language](../spec/README.md#the-language), and the [runtime](../spec/README.md#the-runtime) its implementations offer a host. This design sets out how this implementation is built to meet it, and the reasons behind the choices that shape it. It describes language version `1.0.0-preview.2` and definition version 38, as the specification does; [the status overview](features-status.md) says where the implementation still differs.
 
 In this document:
 
@@ -32,6 +32,12 @@ Every stage follows a script's nesting, so each holds to one bound, `Limits.nest
 ## Modules and registries
 
 A module validates its declarations once, as it is created, and freezes them: every declaration is data but its implementation, which is kept by reference and never frozen. One shape serves every kind of declaration, so the same validation covers all of them and a field one kind does not take is refused, never ignored. Keeping implementations in the declarations they carry out means a member's name is written once, and a tool reading the declarations reads exactly what resolution reads.
+
+A host that creates the same modules at every start checks them once, ahead of time, through a preparation, as [preparing modules](../spec/runtime/modules.md#modules-preparing) sets out:
+
+- **What a preparation stands for.** `Preparation` digests what a host gives `createModule`, one walk of its values, each function marked by its place, a key holding `undefined` marked as one, since the checks read such keys below a declaration's top, and each part written with what ends it. A module of a digest its preparation holds skips the cycle walk and every check of its declarations, and is still copied and frozen, so it is the same module.
+- **What a registration skips.** A registry registers a module created from the preparation without the checks of its declarations and without resolving its notations, which are resolved as a script first reads them, through the same cache. It requires every module the preparation registered before it to be registered, of the same digest. The names that must be unique across the registry are still checked, since they are the only checks another module can change.
+- **What it saves.** In Chromium, DOMQL's module and registry made from a preparation made its cold import 4 to 11 ms faster, a median of about 8 of 43 to 50, and its first resolution and registrations about 1.5 ms slower, as [D87](decisions.md#d87) records; the [start-up benchmark](../CONTRIBUTING.md#measure-performance) measures a first registry of the billing module 26% faster.
 
 A script reaches what its imports make available, which `ImportedVocabulary` answers for the resolver from the definition's imports and the registry: the module a namespace's local name names, the scope its type names are read in, and whether a declaration is one the script may select, Nexo's own always. A type name is read in one of three scopes, a declaration's, a declared binding's or a script's, each a `TypeNameScope` of its declaring module, its imports and whether it reaches every module, through one path, the registry's `resolveTypeName`: the scopes differ as the specification has them differ, and their tiers are written once, each scope's reader keeping the refusals its contract gives. The resolver selects only among those, so the registry's selector knows no script, and registering a module changes no script that does not import it.
 

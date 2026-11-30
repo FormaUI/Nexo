@@ -637,10 +637,31 @@ export interface NexoHostCall {
     readonly candidates: readonly NexoMemberDeclaration[];
 }
 
+/**
+ * What `nexo.prepare` answers: plain data a host keeps as JSON. A preparation another implementation made, or of another form, holds no module, so every module created and registered under it is checked.
+ */
+export interface NexoPreparation {
+    /** The form of the preparation. */
+    readonly format: number;
+    /** The implementation version that made it, `nexo.info.versions.implementation`. */
+    readonly implementation: string;
+    /** Each module it checked, in the order it registered them: its name, the digest of its contents, and the modules registered before it, by name and digest. */
+    readonly modules: readonly { readonly name: string; readonly digest: string; readonly after: readonly { readonly name: string; readonly digest: string }[] }[];
+}
+
+/** The options of an operation that takes a preparation. */
+export interface NexoPreparedOptions {
+    /** A preparation `nexo.prepare` made, whose checks the operation makes no more where it holds what is given, or null. */
+    readonly prepared?: NexoPreparation | null;
+}
+
 /** A registry a host resolves scripts against: Nexo's own module and the modules the host registers. It reads no text of its own, since a script's imports alone decide how its text reads, which `nexo.parse`, `format` and `quote` read and write for every registry. No registry is shared. */
 export interface NexoRegistry {
-    /** Registers a module's vocabulary, which every script resolved afterwards may use. */
-    registerModule(module: NexoModule): void;
+    /**
+     * Registers a module's vocabulary, which every script resolved afterwards may use. Under a preparation `nexo.prepare` made of it, a module created from that preparation and registered beside every module the
+     * preparation registered before it, of the same digest, is registered without the checks of its declarations the preparation made.
+     */
+    registerModule(module: NexoModule, options?: NexoPreparedOptions): void;
     /** The names of the modules registered, Nexo's own first. */
     readonly moduleNames: readonly string[];
     /** A number that changes whenever the registry's vocabulary does; whether a resolution made before a registration is still current is the resolution's `isCurrent`. */
@@ -731,11 +752,19 @@ export interface Nexo {
     quote(script: NexoScript, options?: NexoScriptOptions): string;
     /** Where a pointer stands in the source a definition was read from, or the pointer alone for a definition given directly; a pointer the definition does not hold is refused. */
     getLocation(definition: NexoDefinition, pointer: string): NexoLocation;
-    /** Creates a module from the declarations it holds and the implementations that carry them out. */
-    createModule(name: string, contents?: NexoModuleContents): NexoModule;
+    /**
+     * Creates a module from the declarations it holds and the implementations that carry them out. Under a preparation `nexo.prepare` made of contents of the same digest, it makes none of the checks the
+     * preparation made, and creates the same module.
+     */
+    createModule(name: string, contents?: NexoModuleContents, options?: NexoPreparedOptions): NexoModule;
     readonly declarations: NexoDeclarations;
-    /** Creates a registry of Nexo's own module and the modules given, which the host registers more modules with. */
-    createRegistry(modules?: readonly NexoModule[]): NexoRegistry;
+    /** Creates a registry of Nexo's own module and the modules given, which the host registers more modules with, each registered under the preparation the options give, as `registerModule` registers it. */
+    createRegistry(modules?: readonly NexoModule[], options?: NexoPreparedOptions): NexoRegistry;
+    /**
+     * Prepares the modules given, as `createModule` takes them, in the order they are registered: each created and registered with every check, refusing what those refuse, answering a preparation a host keeps as
+     * JSON and gives back as `prepared`, so creating and registering the same modules again makes none of those checks.
+     */
+    prepare(modules: readonly { readonly name: string; readonly contents: NexoModuleContents }[]): NexoPreparation;
     readonly paths: NexoPaths;
     readonly info: NexoInfo;
 }

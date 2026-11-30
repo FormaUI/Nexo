@@ -11,6 +11,7 @@ import { MemberSelector } from '../MemberSelector.mjs';
 import { Type } from '../Type.mjs';
 import { TypeChecker } from '../TypeChecker.mjs';
 import { NexoModule } from './NexoModule.mjs';
+import { Preparation } from './Preparation.mjs';
 import { TypeNameScope } from './TypeNameScope.mjs';
 import { Vocabulary } from './Vocabulary.mjs';
 
@@ -76,13 +77,17 @@ export class NexoRegistry {
     /** The module being registered and its value types, by identity, which its own declarations name before it is registered; null between registrations. */
     #pending = null;
 
-    /** @param {import('./NexoModule.mjs').NexoModule[]} modules The modules registered at the start. */
-    constructor(modules = []) {
+    /**
+     * @param {import('./NexoModule.mjs').NexoModule[]} modules The modules registered at the start.
+     * @param {object} [options]
+     * @param {object | null} [options.prepared] A preparation, checked to be one `prepare` made, under which each module is registered.
+     */
+    constructor(modules = [], { prepared = null } = {}) {
         if (!Array.isArray(modules)) {
             throw NexoErrors.module('NEXO4546', 'A registry is created from a list of modules, each as createModule makes it', {});
         }
 
-        modules.forEach(module => this.registerModule(module));
+        modules.forEach(module => this.registerModule(module, { prepared }));
     }
 
     /** The checker of the relations between the types the registry's modules declare and Nexo's own. */
@@ -118,12 +123,18 @@ export class NexoRegistry {
 
     /**
      * Registers a module's declarations, refusing a module whose names are taken or whose declarations break the registry's rules, before registering any of them. It calls no host code: a module's `isInstance`, `typeOf`
-     * and implementations are called only as values are bound or evaluated.
+     * and implementations are called only as values are bound or evaluated. A module the preparation checked, registered beside every module registered before it as it was checked, is registered without the checks of
+     * its declarations its preparation made, its notations resolved as they are first read; the names it takes across the registry, its own, its observation types', its type selectors' and its keys', are checked always.
+     * @param {object} module A module `createModule` made.
+     * @param {object} [options]
+     * @param {object | null} [options.prepared] A preparation, checked to be one `prepare` made.
      */
-    registerModule(module) {
+    registerModule(module, { prepared = null } = {}) {
         if (!NexoModule.isModule(module)) {
             throw NexoErrors.module('NEXO4546', 'A module is registered as createModule makes it', typeof module?.name === 'string' ? { module: module.name } : {});
         }
+
+        const isPrepared = this.#isPrepared(module, prepared);
 
         const fail = (code, message, declarationName, declarationKey, typeName) => {
             throw NexoErrors.module(code, message, {
@@ -165,7 +176,7 @@ export class NexoRegistry {
         // Each member is located at the type that holds it from here on, so a refusal of it below names that type.
         typesOfMembers.forEach((type, member) => this.#containingTypes.set(member, type));
 
-        NexoRegistry.#validateTypeSelections(module, members, this.#typeSelectors, this.#mappings, declaration => this.getDeclaringModuleName(declaration), fail, failAt);
+        NexoRegistry.#validateTypeSelections(module, isPrepared ? [] : members, this.#typeSelectors, this.#mappings, declaration => this.getDeclaringModuleName(declaration), fail, failAt);
 
         for (const type of module.observationTypes) {
             if (this.#observationTypes.has(type.name)) {
@@ -192,17 +203,19 @@ export class NexoRegistry {
         this.#pending = { module, types: new Map(valueTypes.map(type => [`${module.name}.${type.name}`, type])) };
 
         try {
-            this.#resolveDeclaredTypes(module, members);
-            this.#validateDeclaredTypes(module, members, fail, failAt);
+            if (!isPrepared) {
+                this.#resolveDeclaredTypes(module, members);
+                this.#validateDeclaredTypes(module, members, fail, failAt);
 
-            for (const declaration of members) {
-                NexoRegistry.#validateObservations(declaration, this.takesReceiver(declaration), observationTypes, getDeclaringModule, failAt(declaration));
+                for (const declaration of members) {
+                    NexoRegistry.#validateObservations(declaration, this.takesReceiver(declaration), observationTypes, getDeclaringModule, failAt(declaration));
+                }
+
+                this.#validateMemberCollisions(members, failAt);
+                this.#validateAccessibility(module, members, fail, failAt);
+                this.#validateTypeParameters(module, members, fail, failAt);
+                this.#validateOperators(module, members, failAt);
             }
-
-            this.#validateMemberCollisions(members, failAt);
-            this.#validateAccessibility(module, members, fail, failAt);
-            this.#validateTypeParameters(module, members, fail, failAt);
-            this.#validateOperators(module, members, failAt);
         } catch (error) {
             // A refused module's declarations belong to no module of the registry, and its members to none of its types.
             declarations.forEach(declaration => this.#declaringModules.delete(declaration));
@@ -251,6 +264,25 @@ export class NexoRegistry {
         }
 
         return this;
+    }
+
+    /**
+     * Whether the module is registered as the preparation checked it: Nexo's own module under a preparation this implementation made, whose checks are this implementation's own; and any other one created from an entry
+     * the preparation holds of its name and digest, with every module the preparation registered before it registered here, of the same digest. A registration's checks read the module and the modules it names alone,
+     * every name it reads unqualified its own or an import's, so modules registered beside them change none of them.
+     */
+    #isPrepared(module, prepared) {
+        if (!Preparation.isCurrent(prepared)) {
+            return false;
+        }
+
+        if (module === Vocabulary.module) {
+            return true;
+        }
+
+        const entry = Preparation.entryOf(prepared, module.name, Preparation.recordOf(module)?.digest ?? null);
+
+        return entry !== null && entry.after.every(({ name, digest }) => this.#modules.has(name) && Preparation.recordOf(this.#modules.get(name))?.digest === digest);
     }
 
     /** The members named so that receivers answer, across every module. */

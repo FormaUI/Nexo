@@ -1,6 +1,6 @@
 // How a TypeScript host uses Nexo, which the declarations must accept; the declarations test compiles this file.
 import { nexo, NexoError } from '../../src/nexo.js';
-import type { NexoEvaluator, NexoEvaluatorOptions, NexoModuleContents, NexoMemberDeclaration, NexoOperatorDeclaration, NexoPendingRead, NexoRegistry } from '../../src/nexo.js';
+import type { NexoEvaluator, NexoEvaluatorOptions, NexoModuleContents, NexoMemberDeclaration, NexoOperatorDeclaration, NexoPendingRead, NexoPreparation, NexoRegistry } from '../../src/nexo.js';
 
 const { createPropertyDeclaration: property } = nexo.declarations;
 
@@ -35,6 +35,15 @@ const contents: NexoModuleContents = {
 const operator: NexoOperatorDeclaration = { kind: 'operator', name: 'cast', result: 'Shelf' };
 const member: NexoMemberDeclaration = { name: 'size', kind: 'property', result: 'Number', updates: { changes: 'constant', reads: 'fresh' }, impl: ({ receiver }) => (receiver as Map<string, unknown>).size };
 const registry: NexoRegistry = nexo.createRegistry([nexo.createModule('Pantry', contents)]);
+
+// A preparation a host keeps as JSON and gives back, so its modules are created and registered without the checks it made.
+const preparation: NexoPreparation = nexo.prepare([{ name: 'Pantry', contents }]);
+const preparedRegistry: NexoRegistry = nexo.createRegistry([nexo.createModule('Pantry', contents, { prepared: preparation })], { prepared: preparation });
+
+preparedRegistry.registerModule(nexo.createModule('Shelf'), { prepared: null });
+
+// @ts-expect-error A preparation is given as prepared.
+nexo.createModule('Pantry', contents, { preparation });
 
 // @ts-expect-error An operator is a cast or a conversion.
 const misnamed: NexoOperatorDeclaration = { kind: 'operator', name: 'shout', result: 'String' };
@@ -88,4 +97,4 @@ const misupdated = nexo.declarations.createPropertyDeclaration('size', 'Number',
 // A module holds each declaration with the type parameters it declares beside its local name.
 const parameters: readonly string[] | undefined = nexo.createModule('Generic').members[0]?.typeParameters;
 
-export { operator, member, registry, misnamed, misdeclared, kinds, candidates, callPointer, prepared, helped, misupdated, parameters };
+export { operator, member, registry, preparation, preparedRegistry, misnamed, misdeclared, kinds, candidates, callPointer, prepared, helped, misupdated, parameters };

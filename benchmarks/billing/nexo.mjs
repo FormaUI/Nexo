@@ -54,11 +54,11 @@ return {
 ${Array.from({ length: LARGE_SCRIPT_FIELDS }, (_, index) => `    above${index} = customer.invoices.where(not it.paid and it.amount > ${index * 10}).sum(it.amount)`).join(',\n')}
 }`;
 
-/** Creates the billing app's module, as the README declares it. */
-export const createBillingModule = nexo => {
+/** The billing app's module's contents, as the README declares them. */
+export const createBillingContents = nexo => {
     const { createPropertyDeclaration: property } = nexo.declarations;
 
-    return nexo.createModule('Billing', {
+    return {
         types: [
             {
                 name: 'Customer',
@@ -80,5 +80,8 @@ export const createBillingModule = nexo => {
                 ],
             },
         ],
-    });
+    };
 };
+
+/** Creates the billing app's module, as the README declares it, under the options createModule takes. */
+export const createBillingModule = (nexo, options) => nexo.createModule('Billing', createBillingContents(nexo), options);

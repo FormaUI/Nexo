@@ -145,4 +145,6 @@ node benchmarks/run.mjs --baseline .sandbox/nexo-baseline
 - A round that disagrees with the rest is investigated, the machine's load and the order of the cases among the causes, and the rounds measured again. It decides nothing alone.
 - Measure on a quiet machine: a build or a test running beside the rounds moves them more than most changes do.
 
+Start-up is measured apart, since only a process's first registry runs cold. `node benchmarks/startup.mjs` times creating the billing module and its registry in processes of their own, with every check and from a preparation, alternating the two, and reports each way's median.
+
 A change made for speed or memory keeps every behaviour the tests check, and is kept only where paired runs show it helps.

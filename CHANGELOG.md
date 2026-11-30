@@ -5,6 +5,14 @@ Each release of Nexo's packages, newest first. The npm package `@formaui-net/nex
 - **An entry is dated when its release is cut,** and reads *Unreleased* until then. [Cutting a release](CONTRIBUTING.md#cut-a-release) tags its commit, and its packages are published from that tag.
 - **A change a host can notice** is listed in the newest entry while it is unreleased. Once it is released, the change opens the next version's entry, and the sources declare that version in the same commit.
 
+<a id="v1-0-0-preview-3"></a>
+
+## `1.0.0-preview.3`
+
+*Unreleased · language `1.0.0-preview.2` · definition format 38*
+
+- `nexo.prepare(modules)` checks modules and their registration once, ahead of time, answering a preparation a host keeps as JSON. `createModule`, `createRegistry` and `registerModule` take it as `prepared`, and skip the checks it made. In a build of DOMQL on this Nexo, its own module created and registered from a preparation made DOMQL's cold import 4 to 11 ms faster in Chromium, a median of about 8 of 43 to 50, and its first resolution and registrations about 1.5 ms slower, as notations are resolved as they are first read.
+
 <a id="v1-0-0-preview-2"></a>
 
 ## `1.0.0-preview.2`
