@@ -9,7 +9,7 @@ import { Names } from '../Names.mjs';
 import { Pair } from '../Pair.mjs';
 import { Declarations } from './Declarations.mjs';
 import { ItemPositions } from './ItemPositions.mjs';
-import { NexoModule } from './NexoModule.mjs';
+import { NexoModule, createOwnModule } from './NexoModule.mjs';
 import { ListOrdering } from './ListOrdering.mjs';
 import { MemberFailure } from './MemberFailure.mjs';
 
@@ -40,12 +40,23 @@ export class Vocabulary {
      * registers their members with Nexo's own module.
      */
     static get valueTypes() {
-        return Vocabulary.#valueTypes ??= Object.freeze([
-            ...NexoModule.scalarTypeNames.map(name => Object.freeze({ name, kind: 'scalar', members: Vocabulary.#createMembers(name, name, [...Vocabulary.#createConversions(name), ...Vocabulary.#createScalarMembers(name)]) })),
-            Vocabulary.#createListType(),
-            Object.freeze({ name: 'Dictionary', kind: 'generic', typeParameters: Object.freeze(['K', 'V']), variances: Object.freeze(['invariant', 'covariant']), members: Vocabulary.#createMembers('Dictionary<K, V>', 'Dictionary<K, V>', Vocabulary.#createDictionaryMembers()) }),
+        return Vocabulary.#valueTypes ??= Vocabulary.createValueTypes();
+    }
+
+    /**
+     * Nexo's own value types made anew, their members created without their checks, as `valueTypes` keeps them, or, for the tests that check them, with every check a module's declarations take; the two are the same
+     * declarations, so Nexo makes none of those checks as it starts.
+     * @param {{ isChecked?: boolean }} [options]
+     */
+    static createValueTypes({ isChecked = false } = {}) {
+        const createMembers = (name, target, members) => Vocabulary.#createMembers(name, target, members, isChecked);
+
+        return Object.freeze([
+            ...NexoModule.scalarTypeNames.map(name => Object.freeze({ name, kind: 'scalar', members: createMembers(name, name, [...Vocabulary.#createConversions(name), ...Vocabulary.#createScalarMembers(name)]) })),
+            Vocabulary.#createListType(createMembers),
+            Object.freeze({ name: 'Dictionary', kind: 'generic', typeParameters: Object.freeze(['K', 'V']), variances: Object.freeze(['invariant', 'covariant']), members: createMembers('Dictionary<K, V>', 'Dictionary<K, V>', Vocabulary.#createDictionaryMembers()) }),
             ...['Index', 'Range'].map(name => Object.freeze({ name, kind: 'position', members: Object.freeze([]) })),
-            Object.freeze({ name: 'Pair', kind: 'generic', typeParameters: Object.freeze(['K', 'V']), variances: Object.freeze(['covariant', 'covariant']), members: Vocabulary.#createMembers('Pair<K, V>', 'Pair<K, V>', Vocabulary.#createPairMembers()) }),
+            Object.freeze({ name: 'Pair', kind: 'generic', typeParameters: Object.freeze(['K', 'V']), variances: Object.freeze(['covariant', 'covariant']), members: createMembers('Pair<K, V>', 'Pair<K, V>', Vocabulary.#createPairMembers()) }),
         ]);
     }
 
@@ -143,35 +154,38 @@ export class Vocabulary {
     /**
      * Nexo's own module, each member and operator carrying its implementation: one module, created here alone, which every registry `nexo.createRegistry` makes holds and whose conversions between the language's
      * types no other module may declare. It owns the value types, whose members and operators the registry registers with it, and declares no extension. A module of its name made elsewhere is an ordinary module,
-     * so the exception belongs to this one alone.
+     * so the exception belongs to this one alone. It and its value types' members are created, and registered in every registry, without the checks a module's declarations take, which the tests make through
+     * `createValueTypes({ isChecked: true })` and `NexoRegistry.validateOwnModule()`.
      */
     static get module() {
-        return Vocabulary.#module ??= new NexoModule(Vocabulary.moduleName, {});
+        return Vocabulary.#module ??= createOwnModule(Vocabulary.moduleName, {});
     }
 
     /**
      * `List<T>`, its members and those it declares as its own for a list of lists, a receiver narrower than its own, which `receivers` gives each of them by its declaration: `flatten`, the items of each inner list
      * in order. An inner list that can be null is no list of lists, so none is ever treated as empty.
      */
-    static #createListType() {
-        const nested = Vocabulary.#createMembers('List<T>', 'List<List<T>>', [Declarations.createFunctionDeclaration('flatten', 'List<T>', { updates: DERIVED_UPDATES, impl: ({ receiver }) => receiver.flat() })]);
+    static #createListType(createMembers) {
+        const nested = createMembers('List<T>', 'List<List<T>>', [Declarations.createFunctionDeclaration('flatten', 'List<T>', { updates: DERIVED_UPDATES, impl: ({ receiver }) => receiver.flat() })]);
 
         return Object.freeze({
             name: 'List',
             kind: 'generic',
             typeParameters: Object.freeze(['T']),
             variances: Object.freeze(['covariant']),
-            members: Object.freeze([...Vocabulary.#createMembers('List<T>', 'List<T>', Vocabulary.#createListMembers()), ...nested]),
+            members: Object.freeze([...createMembers('List<T>', 'List<T>', Vocabulary.#createListMembers()), ...nested]),
             receivers: new Map(nested.map(member => [member, 'List<List<T>>'])),
         });
     }
 
     /**
-     * The members of one of Nexo's own value types, validated, copied and frozen as a module's are, by a module created for that alone and never registered: an extension of the type gives them the receiver and the
-     * scope its members read, a list's `T` among them, and no module declares Nexo's value types, whose form is Nexo's alone.
+     * The members of one of Nexo's own value types, copied and frozen as a module's are, by a module created for that alone and never registered, with every check where they are checked and without them otherwise:
+     * an extension of the type gives them the receiver and the scope its members read, a list's `T` among them, and no module declares Nexo's value types, whose form is Nexo's alone.
      */
-    static #createMembers(name, target, members) {
-        return new NexoModule(Vocabulary.moduleName, { types: [{ name, kind: 'extension', target, members }] }).types[0].members;
+    static #createMembers(name, target, members, isChecked) {
+        const contents = { types: [{ name, kind: 'extension', target, members }] };
+
+        return (isChecked ? new NexoModule(Vocabulary.moduleName, contents) : createOwnModule(Vocabulary.moduleName, contents)).types[0].members;
     }
 
     /**

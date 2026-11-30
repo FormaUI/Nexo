@@ -19,6 +19,9 @@ import { Vocabulary } from './Vocabulary.mjs';
 const NO_RECEIVER_TYPES = Object.freeze([]);
 
 export class NexoRegistry {
+    /** Whether Nexo's own module is being registered with every check, which `validateOwnModule` alone turns on, for the tests that check it. */
+    static #isCheckingOwnModule = false;
+
     /** @type {Map<string, import('./NexoModule.mjs').NexoModule>} */
     #modules = new Map();
 
@@ -76,6 +79,19 @@ export class NexoRegistry {
 
     /** The module being registered and its value types, by identity, which its own declarations name before it is registered; null between registrations. */
     #pending = null;
+
+    /**
+     * Registers Nexo's own module in a registry of its own with every check a registration makes, refusing what they refuse, and answers the registry: Nexo registers its own module without them, and its tests make them.
+     */
+    static validateOwnModule() {
+        NexoRegistry.#isCheckingOwnModule = true;
+
+        try {
+            return new NexoRegistry([Vocabulary.module]);
+        } finally {
+            NexoRegistry.#isCheckingOwnModule = false;
+        }
+    }
 
     /**
      * @param {import('./NexoModule.mjs').NexoModule[]} modules The modules registered at the start.
@@ -267,17 +283,17 @@ export class NexoRegistry {
     }
 
     /**
-     * Whether the module is registered as the preparation checked it: Nexo's own module under a preparation this implementation made, whose checks are this implementation's own; and any other one created from an entry
+     * Whether the module is registered without the checks of its declarations: Nexo's own module, under any preparation and under none, since its tests check it; and any other one created from an entry
      * the preparation holds of its name and digest, with every module the preparation registered before it registered here, of the same digest. A registration's checks read the module and the modules it names alone,
      * every name it reads unqualified its own or an import's, so modules registered beside them change none of them.
      */
     #isPrepared(module, prepared) {
-        if (!Preparation.isCurrent(prepared)) {
-            return false;
+        if (module === Vocabulary.module) {
+            return !NexoRegistry.#isCheckingOwnModule;
         }
 
-        if (module === Vocabulary.module) {
-            return true;
+        if (!Preparation.isCurrent(prepared)) {
+            return false;
         }
 
         const entry = Preparation.entryOf(prepared, module.name, Preparation.recordOf(module)?.digest ?? null);

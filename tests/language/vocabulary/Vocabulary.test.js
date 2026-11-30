@@ -29,6 +29,16 @@ describe('Vocabulary', () => {
         }
     };
 
+    it('builds its value types without their checks, the same declarations every check makes of them, which the tests make', () => {
+        /** The value types as data, each implementation marked, and a list's receivers by the name of each member. */
+        const dataOf = valueTypes => JSON.stringify(valueTypes, (key, value) => (typeof value === 'function' ? 'ƒ' : value instanceof Map ? [...value].map(([member, receiver]) => [member.name, receiver]) : value));
+        const checked = Vocabulary.createValueTypes({ isChecked: true });
+
+        expect(checked).not.toBe(Vocabulary.valueTypes);
+        expect(dataOf(checked)).toBe(dataOf(Vocabulary.valueTypes));
+        expect(dataOf(Vocabulary.createValueTypes())).toBe(dataOf(Vocabulary.valueTypes));
+    });
+
     it('is Nexo\'s own module, one module of its own name, each of its members and operators carrying its implementation', () => {
         expect(module.name).toBe('Nexo');
         expect(module).toBe(Vocabulary.module);

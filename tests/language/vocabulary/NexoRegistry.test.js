@@ -23,6 +23,15 @@ describe('NexoRegistry', () => {
         expect(new NexoRegistry([Vocabulary.module, own()]).moduleNames).toEqual(['Nexo', 'charts']);
     });
 
+    it("registers Nexo's own module with every check a registration makes, which Nexo makes none of as it registers it, and its value types resolve as they do then", () => {
+        const checked = NexoRegistry.validateOwnModule();
+        const trusted = new NexoRegistry([Vocabulary.module]);
+        const count = Vocabulary.getTypeDeclaration('List').members.find(member => member.name === 'count');
+
+        expect(checked.moduleNames).toEqual(['Nexo']);
+        expect(checked.getReceiverTypes(count).map(String)).toEqual(trusted.getReceiverTypes(count).map(String));
+    });
+
     it('gives the type or the extension a module declares under a local name, as its types hold it', () => {
         const registry = new NexoRegistry([Vocabulary.module, new NexoModule('charts', { types: [{ name: 'Chart', kind: 'structured', members: dataPropertyDeclarations({ size: 'Number' }) }, extensionDeclaration('Words', 'String', [propertyDeclaration()])] })]);
 

@@ -77,6 +77,9 @@ const MAPPING_KEYS = ['selector', 'key', 'type'];
 const OBSERVATION_TYPE_KEYS = ['name', 'contract', 'identity', 'shared', 'impl'];
 const OBSERVATION_TARGET_KEYS = ['name', 'from', 'count'];
 
+/** The option that creates a module of Nexo's own declarations, which `createOwnModule` alone gives, so no module a host holds reaches it, and no host's module is created without its checks but by a preparation. */
+const OWN = Symbol('own');
+
 export class NexoModule {
     #name;
     #typeOf;
@@ -100,7 +103,7 @@ export class NexoModule {
      * @param {object} [options]
      * @param {object | null} [options.prepared] A preparation, checked to be one `prepare` made, whose entry for a module of this name and the digest of these contents says they were checked as it was made.
      */
-    constructor(name, contents = {}, { prepared = null } = {}) {
+    constructor(name, contents = {}, { prepared = null, [OWN]: isOwn = false } = {}) {
         if (!Names.isIdentifier(name)) {
             throw NexoErrors.module('NEXO4500', 'A module is named as a name is', typeof name === 'string' ? { module: name } : {});
         }
@@ -136,10 +139,10 @@ export class NexoModule {
         }
 
         // Contents a preparation holds by their digest were checked as it was made, so their checks are not made again; they are copied and frozen as any module's are. A digest walks no deeper than data
-        // nests, so contents that reach themselves have none, and are checked.
-        const digest = prepared === null ? null : Preparation.digestOf(contents);
+        // nests, so contents that reach themselves have none, and are checked. Nexo's own declarations are checked by its tests, so none of their checks is made as Nexo starts.
+        const digest = prepared === null || isOwn ? null : Preparation.digestOf(contents);
         const entry = Preparation.entryOf(prepared, name, digest);
-        const isPrepared = entry !== null;
+        const isPrepared = isOwn || entry !== null;
 
         // Data that reaches itself is refused before anything reads into it, since validating, copying and freezing a declaration each walk its data.
         if (!isPrepared) {
@@ -175,7 +178,7 @@ export class NexoModule {
         this.#observationTypes = NexoModule.#freezeItems(observationTypeDeclarations.map(type => NexoModule.#createObservationTypeCopy(type)));
         this.#observationTargets = NexoModule.#freezeItems(observationTargetDeclarations.map(target => NexoModule.#copyOf(target)));
 
-        if (isPrepared) {
+        if (entry !== null) {
             Preparation.record(this, digest, entry);
         }
     }
@@ -1134,3 +1137,11 @@ export class NexoModule {
         }
     }
 }
+
+/**
+ * A module of Nexo's own declarations, created without their checks, which its tests make of the same declarations with every check, and copied and frozen as any module's are. It is no member of the class, so no module
+ * a host holds reaches it through its constructor; Nexo's own vocabulary alone imports it.
+ * @param {string} name
+ * @param {object} contents
+ */
+export const createOwnModule = (name, contents) => new NexoModule(name, contents, { [OWN]: true });

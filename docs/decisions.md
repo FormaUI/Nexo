@@ -1318,3 +1318,18 @@ Forty decisions were taken while implementing the declarations, member selection
   - Compiling a script to JavaScript, which would save its first evaluation's compilation too, about 5 ms in Chromium, at the cost of a second evaluator to keep exact; reading a prepared resolution saves its reading and resolving first, and compiling waits for a measured need, as the owner chose.
   - Keeping the spans of a prepared text, which only a location asked for needs, read from the text then.
   - Matching a resolution by its registry's revision, which no two processes share.
+
+<a id="d89"></a>
+
+## D89 — Nexo's own vocabulary is checked by its tests, not as it starts
+
+*November 30, 2026*
+
+- **Kind:** Implementation decision, approved: the owner chose to take on the registry's start as well as its modules' and scripts', each stage measured and kept only where it helps; this is what measured helpful.
+- **Decision:** Nexo's own module and the members of its value types are created and registered without the checks a module's declarations take, since they are Nexo's own and the same in every process of one implementation. A test builds the value types with every check and finds the same declarations, and another registers them with every check a registration makes.
+- **Why:**
+  - Every registry holds Nexo's own module, and building its value types checked each member as a host's would be, at every start. In Chromium, building them took about 6.3 ms of DOMQL's start, and about 2.5 without the checks, in four alternating rounds of eleven cold runs each; in Node, about 32 ms and 8.
+  - What the checks catch in Nexo's own declarations is a fault of its implementation, which its tests find before a release, never something a host gives.
+- **Declined:**
+  - Preparing the registry's indexes, which measured about 1.4 ms of DOMQL's start in Chromium, less than reading them back from a preparation would save.
+  - Copying a module's declarations and freezing them in one pass, and copying a type's members once rather than within the type and again as members. Each measured about 30% faster in Node, and about 1 to 1.4 ms slower in Chromium, in eight alternating rounds of fifteen cold runs, where DOMQL runs.

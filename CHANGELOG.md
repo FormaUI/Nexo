@@ -14,6 +14,7 @@ Each release of Nexo's packages, newest first. The npm package `@formaui-net/nex
 - `nexo.prepare(modules)` checks modules and their registration once, ahead of time, answering a preparation a host keeps as JSON. `createModule`, `createRegistry` and `registerModule` take it as `prepared`, and skip the checks it made. In a build of DOMQL on this Nexo, its own module created and registered from a preparation made DOMQL's cold import 4 to 11 ms faster in Chromium, a median of about 8 of 43 to 50, and its first resolution and registrations about 1.5 ms slower, as notations are resolved as they are first read.
 - A refusal of `root` written where no object expression encloses it, or read other than through its fields, says that a script parameter named root is read as `~root`.
 - `nexo.prepare(modules, { scripts })` resolves scripts ahead of time beside the modules, and `nexo.parse` and `registry.resolve` read them from the preparation, neither reading the text nor resolving it again. In a build of DOMQL on this Nexo, its module, a host's module, and their first query, subscription and run prepared, the first query and the registration and scripts after it took about 8.5 ms cold in Chromium, where they took about 16.5 with the modules alone prepared.
+- Nexo's own vocabulary is built and registered without the checks its tests make of it, which every start made: in Chromium, building its value types took about 2.5 ms of DOMQL's start where it took about 6.3, as [D89](docs/decisions.md#d89) records.
 
 <a id="v1-0-0-preview-2"></a>
 

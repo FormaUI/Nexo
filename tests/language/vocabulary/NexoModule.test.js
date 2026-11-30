@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { NexoModule } from '#nexo/language/vocabulary/NexoModule.mjs';
+import { NexoModule, createOwnModule } from '#nexo/language/vocabulary/NexoModule.mjs';
 import { Vocabulary } from '#nexo/language/vocabulary/Vocabulary.mjs';
 import { expectModuleError } from '../../support/errors.mjs';
 import { dataPropertyDeclarations, extensionDeclaration, functionDeclaration, indexerDeclaration, operatorDeclaration, parameterDeclaration, propertyDeclaration } from '../../support/declarations.mjs';
@@ -16,6 +16,15 @@ const refusal = (contents, declarationName, declarationKey, fragment) => {
 const onStrings = members => ({ types: [extensionDeclaration('Words', 'String', members)] });
 
 describe('NexoModule', () => {
+    it("creates a module of Nexo's own declarations without their checks, copied and frozen as any module's are", () => {
+        const contents = { members: [{ name: 'broken', kind: 'switch' }] };
+        const own = createOwnModule('Nexo', contents);
+
+        expect(own.members).toEqual([{ name: 'broken', kind: 'switch', parameters: [] }]);
+        expect([Object.isFrozen(own.members[0]), own.members[0] === contents.members[0]]).toEqual([true, false]);
+        expectModuleError(() => new NexoModule('Nexo', contents));
+    });
+
     it('names a member in a message as an access writes it, an unnamed indexer by its brackets', () => {
         expect(NexoModule.writtenNameOf(propertyDeclaration({ name: 'zoom' }))).toBe('zoom');
         expect(NexoModule.writtenNameOf(indexerDeclaration({ name: 'cell' }))).toBe('cell');
