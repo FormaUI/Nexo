@@ -3710,7 +3710,7 @@ export class LanguageResolver {
         const { objectRoot } = scope;
 
         if (objectRoot === null) {
-            this.#fail('NEXO2018', "'root' refers to the outermost object being built, and no object expression encloses it here", pointer);
+            this.#fail('NEXO2018', "'root' refers to the outermost object being built, and no object expression encloses it here; a script parameter named root is read as ~root", pointer);
         }
 
         return { type: Type.createObjectRootType(objectRoot.objectExpression, new Map(objectRoot.fields.slice(0, objectRoot.count))), kind: 'value', isFixed: false };
@@ -3742,7 +3742,7 @@ export class LanguageResolver {
      */
     #resolveObjectRootField(node, pointer, receiverType) {
         if (node.kind !== 'memberAccess') {
-            this.#fail(node.kind === 'call' ? 'NEXO3017' : 'NEXO3012', `'root' is read through its fields, as root.name or root.[name], and '${LanguageResolver.#accessOf(node).name ?? '[…]'}' ${node.kind === 'call' ? 'is called' : 'is an indexer'}`, pointer);
+            this.#fail(node.kind === 'call' ? 'NEXO3017' : 'NEXO3012', `'root' is read through its fields, as root.name or root.[name], and '${LanguageResolver.#accessOf(node).name ?? '[…]'}' ${node.kind === 'call' ? 'is called' : 'is an indexer'}; a script parameter named root is read as ~root`, pointer);
         }
 
         const optionKind = this.#objectRootFields.get(receiverType.objectExpression).get(node.name)?.optionKind;

@@ -214,8 +214,13 @@ describe('the structure codes of a definition', () => {
         expectNexoError(refusalOf({ kind: 'equality', left: { kind: 'body', locals: [], result: literal(1) }, right: literal(1) }), 'NEXO2017', 'structure');
     });
 
-    it('NEXO2018: a root outside every object expression', () => {
-        expectNexoError(refusalOf({ kind: 'root' }), 'NEXO2018', 'structure');
+    it('NEXO2018: a root outside every object expression, saying how a script parameter of its name is read', () => {
+        const error = refusalOf({ kind: 'root' });
+
+        expectNexoError(error, 'NEXO2018', 'structure');
+        expect(error.message).toContain('a script parameter named root is read as ~root');
+        expect(errorThrownBy(() => nexo.parse('root["lang"]')).message).toContain('a script parameter named root is read as ~root');
+        expect(errorThrownBy(() => nexo.createRegistry([]).resolve('{ lang = root["lang"] }', { root: { lang: 'en' } })).message).toContain('a script parameter named root is read as ~root');
     });
 
     it('NEXO2019: a numeric literal no finite number holds', () => {

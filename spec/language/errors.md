@@ -127,7 +127,7 @@ In this document:
 | `NEXO2016` | A function calling itself or one declared after it | A structure error |
 | `NEXO2032` | Two parameters of one name | A structure error |
 | `NEXO2017` | A body anywhere but the script's, a do block's, a function's or a conditional branch's | A structure error: `A body is the script's, a do block's, a function's or a conditional branch's, and stands nowhere else` |
-| `NEXO2018` | A `root` written outside every object expression | A structure error: `'root' refers to the outermost object being built, and no object expression encloses it here` |
+| `NEXO2018` | A `root` written outside every object expression | A structure error: `'root' refers to the outermost object being built, and no object expression encloses it here; a script parameter named root is read as ~root` |
 | `NEXO2019` | A numeric literal no finite number holds, as `1e999`, in text or in a definition | A structure error: `A literal is a string, a finite number, a Boolean or null` |
 | `NEXO2043` | Two entries of one dictionary a collection expression writes sharing a key, compared exactly | A structure error at the later entry, naming the key |
 | `NEXO2527` | An object expression holding locals within a simple expression | A structure error naming the part, which a local holds first |

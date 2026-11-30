@@ -341,7 +341,7 @@ export class DefinitionValidator {
             case 'root':
                 // The object root is a reference to the outermost object, which an object expression around the reference builds, lexically.
                 if (!this.#isInObjectExpression) {
-                    this.#fail('NEXO2018', "'root' refers to the outermost object being built, and no object expression encloses it here", pointer);
+                    this.#fail('NEXO2018', "'root' refers to the outermost object being built, and no object expression encloses it here; a script parameter named root is read as ~root", pointer);
                 }
 
                 return Object.freeze({ kind: 'root' });

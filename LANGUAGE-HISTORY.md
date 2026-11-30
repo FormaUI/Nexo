@@ -23,12 +23,17 @@ Each entry says what its version breaks:
 const prepared = nexo.prepare([{ name: 'Home', contents }]);   // Home and its registration checked once, answering a preparation kept as JSON; a TypeError before, no such function
 const home = nexo.createModule('Home', contents, { prepared }); // the same module, none of the checks the preparation made; every check before, the option left unread
 nexo.createRegistry([home], { prepared });                      // Home registered without the checks its preparation made; with every check before, the option left unread
+nexo.parse('root["lang"]');                                     // NEXO2018, now saying that a script parameter named root is read as ~root
 ```
 
 **Runtime**
 
 - [Preparing modules](spec/runtime/modules.md#modules-preparing): `nexo.prepare(modules)` creates and registers modules with every check, as `createModule` takes them, answering a preparation a host keeps as JSON, each module by its name, the digest of its contents and the modules before it. `nexo.createModule`, `nexo.createRegistry` and `registerModule` take it as `prepared`, and make none of the checks it made of contents of the same digest, registered beside the same modules, as [D87](docs/decisions.md#d87) records.
 - `nexo.prepare` given anything but a list of modules is refused with NEXO4565, and contents no digest stands for with NEXO4567; a `prepared` option of another shape is refused with NEXO4566, and one of another implementation or form holds no module.
+
+**Language**
+
+- A `root` written where no object expression encloses it, NEXO2018, and one read other than through its fields, NEXO3012 and NEXO3017, say that a script parameter named root is read as `~root`.
 
 **Breaking:** nothing a script or a host relies on.
 
