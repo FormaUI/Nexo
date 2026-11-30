@@ -17,7 +17,7 @@ Each entry says what its version breaks:
 
 ## `1.0.0-preview.2`
 
-*Unreleased · definition format 38*
+*November 30, 2026 · definition format 38*
 
 ```js
 const prepared = nexo.prepare([{ name: 'Home', contents }]);   // Home and its registration checked once, answering a preparation kept as JSON; a TypeError before, no such function
