@@ -44,6 +44,7 @@ src/language/vocabulary/ListOrdering.mjs
 src/language/vocabulary/MemberFailure.mjs
 src/language/vocabulary/NexoModule.mjs
 src/language/vocabulary/NexoRegistry.mjs
+src/language/vocabulary/Preparation.mjs
 src/language/vocabulary/TypeNameScope.mjs
 src/language/vocabulary/Vocabulary.mjs
 src/nexo.d.ts
