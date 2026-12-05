@@ -388,13 +388,13 @@ describe('the codes of syntax errors', () => {
             expect(errorThrownBy(() => nexo.parse(`0x${'F'.repeat(300)}`))).toMatchObject({ code: 'NEXO2019' });
         });
 
-        it('reads text that holds many characters that are no token in time linear in its length, a strict reading stopping at the first', () => {
-            const text = '# '.repeat(40000);
-            const start = performance.now();
+        it('reads text that holds many characters that are no token in time linear in its length, a strict reading refusing the first, at a length where time quadratic in it is a stall', () => {
+            // Read in time linear in its length, this text takes about a second. Read in time quadratic in it, as it was when each such character read the text before it, it takes many minutes, past the suite's
+            // deadline, which fails the test once the reading ends.
+            const text = '# '.repeat(500_000);
 
-            expect(Tokenizer.scan(text).length).toBe(40001);
-            expectSyntaxCode('NEXO1000', [text]);
-            expect(performance.now() - start).toBeLessThan(1000);
+            expect(Tokenizer.scan(text).length).toBe(500_001);
+            expect(errorThrownBy(() => nexo.parse(text))).toMatchObject({ code: 'NEXO1000', kind: 'syntax', location: { offset: 0, line: 1, column: 1 } });
         });
 
         it('reads an interpolation that starts a line of a block whose margin is empty, as it reads one after a margin', () => {

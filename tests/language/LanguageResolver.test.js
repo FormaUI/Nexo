@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { nexo } from '#nexo/nexo.js';
 import { LanguageResolver } from '#nexo/language/LanguageResolver.mjs';
 import { ParameterBindings } from '#nexo/language/ParameterBindings.mjs';
@@ -263,7 +263,10 @@ describe('LanguageResolver', () => {
                     Declarations.createFunctionDeclaration('plus', 'Number', { updates: constantUpdates, parameters: [Declarations.createValueParameterDeclaration('n', 'Number')], impl: ({ receiver, args }) => receiver.power + args.n }),
                 ],
             }],
-            members: [Declarations.createFunctionDeclaration('give', 'Any', { updates: constantUpdates, parameters: [Declarations.createValueParameterDeclaration('value', 'Any?', { nulls: 'accept' })], impl: ({ args }) => args.value })],
+            members: [
+                Declarations.createFunctionDeclaration('give', 'Any', { updates: constantUpdates, parameters: [Declarations.createValueParameterDeclaration('value', 'Any?', { nulls: 'accept' })], impl: ({ args }) => args.value }),
+                Declarations.createFunctionDeclaration('identity<T>', 'T', { updates: constantUpdates, parameters: [Declarations.createValueParameterDeclaration('value', 'T')], impl: ({ args }) => args.value }),
+            ],
         });
         // A box whose `any` takes a number, a candidate a string's `any` is read against, which a device refuses.
         const boxes = nexo.createModule('Boxes', { types: [{ name: 'Box', kind: 'reference', isInstance: () => false, members: [Declarations.createFunctionDeclaration('any', 'Boolean', { updates: constantUpdates, parameters: [Declarations.createValueParameterDeclaration('n', 'Number')], impl: () => true })] }] });
@@ -279,6 +282,21 @@ describe('LanguageResolver', () => {
             return resolution.createEvaluator(bindings).evaluate().value;
         };
         const refusalOf = (text, modules = [probe]) => errorThrownBy(() => resolveWith(modules, text));
+        /**
+         * How many times resolving the text reads the script parameter of the name. A resolution reads it once each time it resolves a node naming it, and once more where that node gives a computed property's name. So
+         * in a text that names no property by it, the count is how often the parts naming it are resolved.
+         */
+        const readsOf = (text, name) => {
+            const reads = vi.spyOn(ParameterBindings.prototype, 'readValue');
+
+            try {
+                resolveWith([probe], text);
+
+                return reads.mock.calls.filter(([readName]) => readName === name).length;
+            } finally {
+                reads.mockRestore();
+            }
+        };
         const power = evaluate('device.power');
         const metered = evaluate('metered');
 
@@ -353,21 +371,23 @@ describe('LanguageResolver', () => {
             expect(String(resolveWith([probe], 'do\n    let g = x => x\n    return { a = g(1), b = g("s") }\nend').resolution.type)).toBe('{ a: Number, b: String }');
         });
 
-        it('resolves a chain of functions each calling the one before twice in time linear in its length', () => {
-            const chain = length => `do\n    let f0 = x => x + 1\n${Array.from({ length }, (_, index) => `    let f${index + 1} = x => f${index}(f${index}(x))\n`).join('')}    return f${length}(0)\nend`;
-            const start = performance.now();
+        it('resolves a chain of functions each calling the one before twice in time linear in its length, the first function\'s body once whatever the length', () => {
+            // The chain is given the device's power, which no resolution fixes, so every call gives its function a value that resolves alike, and each function's calls share one body. A body resolved for each call
+            // would have the first function's resolved 2 ** length times.
+            const chain = length => `do\n    let f0 = x => x + limit\n${Array.from({ length }, (_, index) => `    let f${index + 1} = x => f${index}(f${index}(x))\n`).join('')}    return f${length}(device.power)\nend`;
 
+            expect([readsOf(chain(1), 'limit'), readsOf(chain(12), 'limit')]).toEqual([1, 1]);
             expect(String(resolveWith([probe], chain(40)).resolution.type)).toBe('Number');
-            expect(performance.now() - start).toBeLessThan(2000);
-            expect(evaluate(chain(10))).toBe(1024);
+            expect(evaluate(chain(10))).toBe(power + 2 ** 10 * values.limit);
         });
 
         it('resolves a key nested within keys, and a generic argument within arguments, once each, in time linear in their depth', () => {
-            const keys = Array.from({ length: 60 }).reduce(key => `([0][${key}] ?? 0)`, '0');
-            const start = performance.now();
+            // A level that resolved its key to select the indexer's signature, or its argument to bind the member's type parameter, and again to invoke it, would have the innermost resolved 2 ** depth times.
+            const keys = depth => Array.from({ length: depth }).reduce(key => `([0][${key}] ?? 0)`, 'count');
+            const generic = depth => Array.from({ length: depth }).reduce(argument => `Probe.identity(${argument})`, 'count');
 
-            expect(evaluate(keys)).toBe(0);
-            expect(performance.now() - start).toBeLessThan(2000);
+            expect({ keys: [readsOf(keys(1), 'count'), readsOf(keys(12), 'count')], generic: [readsOf(generic(1), 'count'), readsOf(generic(12), 'count')] }).toEqual({ keys: [1, 1], generic: [1, 1] });
+            expect([evaluate(keys(60)), evaluate(generic(60))]).toEqual([0, 3]);
         });
 
         it('binds the type parameter of a member a never meets to a never, so an empty list flattens', () => {
