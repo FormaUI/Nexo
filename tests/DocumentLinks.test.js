@@ -10,17 +10,33 @@ const SKIPPED = new Set(['.git', '.sandbox', '.vs', '.idea', 'artifacts', 'bin',
 /** A link into Nexo's own repository by its address, as the README gives one for a reader on npm or NuGet: the ref, the file's path in it, and the anchor in that file, if one is given. */
 const OWN_ADDRESS = /^https:\/\/github\.com\/FormaUI\/Nexo\/blob\/([^/]+)\/([^#]+)(?:#(.+))?$/;
 
-/** A link into FormaUI Versioning's documents, by the tag of the release it names. */
+/** A link into Dev Workflows' documents, by the tag of the release it names. */
+const DEV_WORKFLOWS_ADDRESS = /https:\/\/github\.com\/AlonSoft-net\/Dev-Workflows\/blob\/([^/]+)\//g;
+
+/** A command run from a machine's checkout of a Dev Workflows release, by the tag of the release it names. */
+const DEV_WORKFLOWS_CHECKOUT = /~\/\.dev-workflows\/(v[^/\s]+)\//g;
+
+/** An action of Dev Workflows' a workflow calls, by the commit it pins and the release its comment names. */
+const DEV_WORKFLOWS_ACTION = /uses: AlonSoft-net\/Dev-Workflows\/\S+@(\S+) # (\S+)/g;
+
+/** A link into FormaUI Versioning's documents, the rules Nexo followed before Dev Workflows, by the tag of the release it names. */
 const VERSIONING_ADDRESS = /https:\/\/github\.com\/FormaUI\/Versioning\/blob\/([^/]+)\//g;
 
-/** An action of FormaUI Versioning's a workflow calls, by the commit it pins and the release its comment names. */
-const VERSIONING_ACTION = /uses: FormaUI\/Versioning\/\S+@(\S+) # (\S+)/g;
+/** The release of FormaUI Versioning Nexo followed, and the records of the past that link into it: the releases and language versions made under it, and the decisions taken by it. */
+const VERSIONING_RELEASE = 'v1.0.0-preview.1';
+const VERSIONING_RECORDS = new Set(['CHANGELOG.md', 'LANGUAGE-HISTORY.md', 'docs/decisions.md']);
 
 /** The commits of Nexo's that a record of the past links to, each with what it holds; every other link reaches the documents as this commit holds them. */
 const RECORDED = new Map([
     ['76ddb3f39d58b0fb1327013c2a8c9690a5c4fb1e', 'the tooling draft, before it was withdrawn from main'],
     ['c9db3adc838ab8d16a6aa1626ce6df5a61b50f79', "the checklists of DOMQL's migration, before they were removed once done"],
 ]);
+
+/** A file's text, by its path from the repository's root. */
+const read = path => readFileSync(resolve(repositoryRoot, path), 'utf8');
+
+/** Each of the repository's workflows, by its path from the repository's root. */
+const workflows = () => readdirSync(resolve(repositoryRoot, '.github/workflows')).map(name => join('.github/workflows', name));
 
 /** Every Markdown document under a folder, by its path from the repository's root. */
 const documentsOf = folder =>
@@ -154,16 +170,25 @@ describe('the links of Nexo\'s documents', () => {
         expect(documents.flatMap(problemsOf)).toEqual([]);
     });
 
-    it('name one release of FormaUI Versioning, the one Nexo follows: a document by its tag, and a workflow by its full commit, with the tag beside it', () => {
-        const read = path => readFileSync(resolve(repositoryRoot, path), 'utf8');
-        const tags = documentsOf('.').flatMap(file => [...read(file).matchAll(VERSIONING_ADDRESS)].map(([, tag]) => tag));
-        const actions = readdirSync(resolve(repositoryRoot, '.github/workflows')).flatMap(name => [...read(join('.github/workflows', name)).matchAll(VERSIONING_ACTION)].map(([, commit, tag]) => ({ commit, tag })));
+    it('name one release of Dev Workflows, the one Nexo follows: a document by its tag, which CLAUDE.md names, a command by its checkout, and a workflow by its full commit, with the tag beside it', () => {
+        const tags = documentsOf('.').flatMap(file => [...read(file).matchAll(DEV_WORKFLOWS_ADDRESS), ...read(file).matchAll(DEV_WORKFLOWS_CHECKOUT)].map(([, tag]) => tag));
+        const actions = workflows().flatMap(path => [...read(path).matchAll(DEV_WORKFLOWS_ACTION)].map(([, commit, tag]) => ({ commit, tag })));
         const [tag] = tags;
 
+        expect(tag).toMatch(/^v\d+\.\d+\.\d+/);
         expect(new Set(tags)).toEqual(new Set([tag]));
+        expect(read('CLAUDE.md')).toContain(`https://github.com/AlonSoft-net/Dev-Workflows/blob/${tag}/README.md`);
         expect(actions.length).toBeGreaterThan(0);
         expect(new Set(actions.map(({ commit }) => commit)).size).toBe(1);
         actions.forEach(action => expect(action).toEqual({ commit: expect.stringMatching(/^[0-9a-f]{40}$/), tag }));
+    });
+
+    it('link into FormaUI Versioning, the rules Nexo followed before, only from a record of the past and at the release Nexo followed, and call none of its actions', () => {
+        const links = documentsOf('.').flatMap(file => [...read(file).matchAll(VERSIONING_ADDRESS)].map(([, tag]) => ({ file: file.replaceAll('\\', '/'), tag })));
+
+        expect(links.length).toBeGreaterThan(0);
+        expect(links.filter(({ file, tag }) => !VERSIONING_RECORDS.has(file) || tag !== VERSIONING_RELEASE)).toEqual([]);
+        expect(workflows().filter(path => read(path).includes('FormaUI/Versioning'))).toEqual([]);
     });
 
     it('read a heading\'s anchor as GitHub writes it, a repeated heading\'s numbered', () => {

@@ -2,6 +2,17 @@
 .SYNOPSIS
 Runs the gate: the tests, the bundle, the package project's build with no warnings, and the format check; with -Full, packs both packages and verifies them as consumers receive them.
 
+.DESCRIPTION
+The gate has two parts, which run in order where -Part names neither, and which CI runs as jobs of their own, each where a change reaches it:
+
+- Tests: the test suite, which checks the sources and every document's links and examples.
+- Packages: the bundle, the package project's build with no warnings and the format check, and with -Full, both packages packed into artifacts/ and verified.
+
+Each step's time is written once the gate ends, whether it passes or fails, and added to the job's summary in CI.
+
+.PARAMETER Part
+Runs one part of the gate alone: Tests or Packages.
+
 .PARAMETER Clean
 Removes every build output first, so the build starts from nothing.
 
@@ -13,9 +24,13 @@ Runs the full gate: the gate, then both packages packed into artifacts/ as a rel
 
 .EXAMPLE
 ./build.ps1 -Full
+
+.EXAMPLE
+./build.ps1 -Part Packages -Full
 #>
 [CmdletBinding()]
 param(
+    [ValidateSet('Tests', 'Packages')] [string] $Part,
     [switch] $Clean,
     [switch] $Full
 )
@@ -23,89 +38,160 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+if ($Full -and $Part -eq 'Tests') {
+    throw '-Full packs and verifies the packages, which -Part Tests leaves out: run ./build.ps1 -Full, or -Part Packages -Full.'
+}
+
 $root = $PSScriptRoot
 $nuget = Join-Path $root 'nuget'
 $solution = 'Forma.Nexo.slnx'
 $tests = Join-Path $root 'tests'
 $artifacts = Join-Path $root 'artifacts'
+$testing = $Part -ne 'Packages'
+$packaging = $Part -ne 'Tests'
+$steps = [System.Collections.Generic.List[object]]::new()
 
-if ($Clean) {
-    # The package project's bin and obj, its bundle, and the packed artifacts, which dotnet clean alone leaves behind.
-    Write-Host 'Cleaning'
-    Get-ChildItem $nuget -Directory -Recurse -Include 'bin', 'obj', 'wwwroot' | Remove-Item -Recurse -Force
-    if (Test-Path $artifacts) {
-        Remove-Item $artifacts -Recurse -Force
+# Runs one step of the gate, and records its time and whether it passed.
+function Invoke-Step {
+    param([Parameter(Mandatory)] [string] $Name, [Parameter(Mandatory)] [scriptblock] $Action)
+
+    Write-Host $Name
+    $watch = [System.Diagnostics.Stopwatch]::StartNew()
+    $passed = $false
+
+    try {
+        & $Action
+        $passed = $true
+    }
+    finally {
+        $steps.Add([pscustomobject]@{ Name = $Name; Seconds = $watch.Elapsed.TotalSeconds; Passed = $passed })
     }
 }
 
-foreach ($folder in $root, $tests) {
-    if (-not (Test-Path (Join-Path $folder 'node_modules'))) {
-        Write-Host "Restoring $(Split-Path $folder -Leaf)"
-        npm ci --prefix $folder --no-audit --no-fund
-        if ($LASTEXITCODE -ne 0) {
-            throw "npm ci failed for $folder."
+# Each step's time, in the output and, in CI, in the job's summary.
+function Write-StepTime {
+    $rows = foreach ($step in $steps) {
+        [pscustomobject]@{ Name = $step.Name; Time = '{0:0.0} s' -f $step.Seconds; Result = if ($step.Passed) { 'passed' } else { 'failed' } }
+    }
+
+    Write-Host "`nEach step's time"
+    foreach ($row in $rows) {
+        Write-Host ('  {0,-32} {1,8}  {2}' -f $row.Name, $row.Time, $row.Result)
+    }
+
+    # A summary that can't be written leaves the gate's own result, and its error, as they were.
+    if ($env:GITHUB_STEP_SUMMARY) {
+        $table = @('### Each step''s time', '', '| Step | Time | Result |', '| --- | --: | --- |') + @($rows | ForEach-Object { "| $($_.Name) | $($_.Time) | $($_.Result) |" }) + ''
+
+        try {
+            Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value $table
+        }
+        catch {
+            Write-Warning "The step times weren't added to the job's summary: $($_.Exception.Message)"
         }
     }
 }
 
-Write-Host 'Testing'
-npm test --prefix $tests
-if ($LASTEXITCODE -ne 0) {
-    throw 'The tests failed.'
-}
-
-# The bundle, the package and the sources all take their version from src/language/Versions.mjs.
-Write-Host 'Bundling'
-npm run bundle --prefix $root
-if ($LASTEXITCODE -ne 0) {
-    throw 'The bundle failed.'
-}
-
-# dotnet finds global.json from the working directory up, so the SDK it pins applies from the package project's folder.
-Push-Location $nuget
 try {
-    Write-Host 'Building'
-    dotnet build $solution -nologo
-    if ($LASTEXITCODE -ne 0) {
-        throw 'dotnet build failed.'
+    if ($Clean) {
+        # The package project's bin and obj, its bundle, and the packed artifacts, which dotnet clean alone leaves behind.
+        Invoke-Step 'Cleaning' {
+            Get-ChildItem $nuget -Directory -Recurse -Include 'bin', 'obj', 'wwwroot' | Remove-Item -Recurse -Force
+            if (Test-Path $artifacts) {
+                Remove-Item $artifacts -Recurse -Force
+            }
+        }
     }
 
-    Write-Host 'Checking formatting'
-    dotnet format $solution --verify-no-changes
-    if ($LASTEXITCODE -ne 0) {
-        throw 'dotnet format found changes to make; run: dotnet format Forma.Nexo.slnx from nuget/'
+    # Both parts need the root's packages, which bundle Nexo, and the tests need their own as well.
+    $restored = @($root) + @(if ($testing) { $tests })
+    foreach ($folder in $restored) {
+        if (-not (Test-Path (Join-Path $folder 'node_modules'))) {
+            Invoke-Step "Restoring $(Split-Path $folder -Leaf)" {
+                npm ci --prefix $folder --no-audit --no-fund
+                if ($LASTEXITCODE -ne 0) {
+                    throw "npm ci failed for $folder."
+                }
+            }
+        }
+    }
+
+    if ($testing) {
+        Invoke-Step 'Testing' {
+            npm test --prefix $tests
+            if ($LASTEXITCODE -ne 0) {
+                throw 'The tests failed.'
+            }
+        }
+    }
+
+    if (-not $packaging) {
+        return
+    }
+
+    # The bundle, the package and the sources all take their version from src/language/Versions.mjs.
+    Invoke-Step 'Bundling' {
+        npm run bundle --prefix $root
+        if ($LASTEXITCODE -ne 0) {
+            throw 'The bundle failed.'
+        }
+    }
+
+    # dotnet finds global.json from the working directory up, so the SDK it pins applies from the package project's folder.
+    Push-Location $nuget
+    try {
+        Invoke-Step 'Building' {
+            dotnet build $solution -nologo
+            if ($LASTEXITCODE -ne 0) {
+                throw 'dotnet build failed.'
+            }
+        }
+
+        Invoke-Step 'Checking formatting' {
+            dotnet format $solution --verify-no-changes
+            if ($LASTEXITCODE -ne 0) {
+                throw 'dotnet format found changes to make; run: dotnet format Forma.Nexo.slnx from nuget/'
+            }
+        }
+    }
+    finally {
+        Pop-Location
+    }
+
+    if (-not $Full) {
+        return
+    }
+
+    # The packages a release publishes: packed afresh, the NuGet package by a build that records its source as a release's does.
+    if (Test-Path $artifacts) {
+        Remove-Item $artifacts -Recurse -Force
+    }
+
+    Push-Location $nuget
+    try {
+        Invoke-Step 'Packing the NuGet package' {
+            dotnet pack Forma.Nexo.csproj -c Release -nologo -o $artifacts -p:ContinuousIntegrationBuild=true
+            if ($LASTEXITCODE -ne 0) {
+                throw 'dotnet pack failed.'
+            }
+        }
+    }
+    finally {
+        Pop-Location
+    }
+
+    Invoke-Step 'Packing the npm package' {
+        npm pack $root --pack-destination $artifacts --loglevel=error
+        if ($LASTEXITCODE -ne 0) {
+            throw 'npm pack failed.'
+        }
+    }
+
+    Invoke-Step 'Verifying the packages' {
+        $version = [regex]::Match((Get-Content (Join-Path $root 'src' 'language' 'Versions.mjs') -Raw), "implementation = '([^']+)'").Groups[1].Value
+        & (Join-Path $root 'scripts' 'Test-Packages.ps1') -Directory $artifacts -Version $version
     }
 }
 finally {
-    Pop-Location
+    Write-StepTime
 }
-
-if (-not $Full) {
-    return
-}
-
-# The packages a release publishes: packed afresh, the NuGet package by a build that records its source as a release's does.
-if (Test-Path $artifacts) {
-    Remove-Item $artifacts -Recurse -Force
-}
-
-Push-Location $nuget
-try {
-    Write-Host 'Packing the NuGet package'
-    dotnet pack Forma.Nexo.csproj -c Release -nologo -o $artifacts -p:ContinuousIntegrationBuild=true
-    if ($LASTEXITCODE -ne 0) {
-        throw 'dotnet pack failed.'
-    }
-}
-finally {
-    Pop-Location
-}
-
-Write-Host 'Packing the npm package'
-npm pack $root --pack-destination $artifacts --loglevel=error
-if ($LASTEXITCODE -ne 0) {
-    throw 'npm pack failed.'
-}
-
-$version = [regex]::Match((Get-Content (Join-Path $root 'src' 'language' 'Versions.mjs') -Raw), "implementation = '([^']+)'").Groups[1].Value
-& (Join-Path $root 'scripts' 'Test-Packages.ps1') -Directory $artifacts -Version $version

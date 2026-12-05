@@ -1228,7 +1228,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D84 — Nexo leaves the beta for the preview
 
-*November 5, 2026*
+*November 5, 2026, its rules moved to Dev Workflows by [D91](#d91) on December 5*
 
 - **Kind:** Process, approved.
 - **Decision:** Nexo follows [FormaUI Versioning `v1.0.0-preview.1`](https://github.com/FormaUI/Versioning/blob/v1.0.0-preview.1/README.md), whose [stages](https://github.com/FormaUI/Versioning/blob/v1.0.0-preview.1/docs/versions.md#stages) are preview, release candidate and stable. Its next release leaves the beta: the packages and the language take `1.0.0-preview.1`, which SemVer orders after every beta. The unreleased changelog entry `1.0.0-beta.3` and the language history's `1.0.0-beta.42` become `1.0.0-preview.1`, and later previews number on from it, `1.0.0-preview.N`. The released betas and their tags stay as they are.
@@ -1243,7 +1243,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D85 — Nexo releases by FormaUI Versioning's path
 
-*November 5, 2026*
+*November 5, 2026, its rules moved to Dev Workflows by [D91](#d91) on December 5*
 
 - **Kind:** Process, approved.
 - **Decision:** Nexo follows [FormaUI Versioning `v1.0.0-preview.1`](https://github.com/FormaUI/Versioning/blob/v1.0.0-preview.1/README.md) for its branches, commits, releases and packages, as it does for its stages ([D84](#d84)). [Contributing](../CONTRIBUTING.md#versions-and-releases) states what the rules leave to Nexo.
@@ -1351,3 +1351,28 @@ Forty decisions were taken while implementing the declarations, member selection
 - **Declined:**
   - `moduleManifest`, which would misname a manifest that holds a host's scripts as well as its modules.
   - Taking `prepared` beside `manifest`, which would give one concept two names.
+
+<a id="d91"></a>
+
+## D91 — Nexo follows Dev Workflows
+
+*December 5, 2026*
+
+- **Kind:** Process, approved: the owner moved every FormaUI project onto Dev Workflows, and its rules decide how CI runs.
+- **Decision:** Nexo follows [Dev Workflows `1.0.0-preview.8`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.8/README.md), FormaUI Versioning's successor, in place of the Versioning release [D84](#d84) and [D85](#d85) followed. What they decided stands, under Dev Workflows' rules.
+  - **Rules.** `CLAUDE.md` names the release and keeps only what is Nexo's own, and [contributing](../CONTRIBUTING.md#versions-and-releases) states what the rules leave to Nexo: its affected set, its platforms and its records among them.
+  - **Links.** A document links into Dev Workflows at the release's tag, and a workflow calls its actions by that release's commit, with the tag beside it. The link test holds every one to one release, and each link into Versioning to the records of the past, at the release Nexo followed.
+  - **CI.** `ci.yml` runs each part of the full gate a change reaches, through Dev Workflows' `actions/reach`, counting the change from the newest commit it passed on. The tests run on every change, since they check every document's links and a document can link to any file. The packages are built, packed and verified where a change reaches what they're built from, verified by or carry. A push to `candidate`, and a run dispatched with its reason, run every part. The last job, `Gate`, gives the run's one status, the check the rulesets and the promotion require.
+  - **Concurrency.** Each workflow cancels its run in progress on a ref when a newer one starts there. A dispatched run, which runs every part, is cancelled only by another dispatched run, since a push's run checks only what changed since the last run that passed.
+  - **Publication.** `release.yml` publishes through Dev Workflows' `publish-packages`, once for each feed, as [D86](#d86) decided: to nuget.org with the symbols, and to npm under the dist-tag of the version's stage.
+  - **The gate** records each step's time, and `./build.ps1 -Part` runs one of its parts alone.
+  - **Planned:** the nightly run, a Linux tier on the developer's machine, and the runs' budgets, as the [status overview](features-status.md#verification) records with what each needs.
+- **Why:**
+  - The owner's call: every FormaUI project follows Dev Workflows, and FormaUI Versioning is archived once each has moved.
+  - CI ran the whole gate on every change, and verified the packages on a candidate alone, so a change that broke them was found while a release was being cut.
+  - One implementation of publication, which Dev Workflows tests and other projects publish with, in place of Nexo's own copy. It checks each package's digest before it publishes it.
+- **Declined:**
+  - A part for the documents alone: the tests run every document's examples against the sources and check its links, so the suite is the documents' check, and a change to the documents reaches all of it.
+  - Verifying the packages on a candidate alone: packing and verifying adds seconds to a run that builds them, and a change that breaks them is found where it is made.
+  - A part for the build and the format check apart from the packages: both read what the packages are built from, and the build is packing's first step.
+  - Scheduling the nightly run in `ci.yml` now: GitHub would start it on `main` rather than `dev`, and a run dispatched on `dev` reaches every part, every night.
