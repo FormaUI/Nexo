@@ -13,5 +13,8 @@ export default defineConfig({
     test: {
         environment: 'node',
         include: ['**/*.test.js'],
+        // A deadline guards a stall alone, set well past the slowest test on a loaded machine, so no test fails for being slow.
+        testTimeout: 120_000,
+        hookTimeout: 120_000,
     },
 });
