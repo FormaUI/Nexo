@@ -23,7 +23,7 @@ The [specification](../spec/README.md) defines the contract; the [design](nexo-d
 | [Release](#release) | Done: `1.0.0-preview.4`, on language `1.0.0-preview.3`, is released |
 | [What 1.0 requires](#what-1-0-requires) | Five requirements: two hold, and one holds in part |
 | [Tooling](#tooling) | Follows 1.0, and waits for its design |
-| [Verification](#verification) | Three practices planned: the nightly run, a Linux tier on the developer's machine, and the runs' budgets |
+| [Verification](#verification) | The nightly run built, to run from the next release; two practices planned: a Linux tier on the developer's machine, and the runs' budgets |
 
 - **A change is a commit,** each passing the gate, and moving each aspect once: a declaration, a test or a document takes its final form the first time the aspect changes.
 - **A language version collects the changes between two releases.** A change to either contract joins the [language history](../LANGUAGE-HISTORY.md)'s newest entry while it reads *Unreleased*, and opens the next version's entry once it is released.
@@ -98,7 +98,7 @@ Each feature, the contract that states it, its state in the implementation, and 
 | Formatting that keeps a text's source form | [Tooling](#tooling) | Follows 1.0, and waits for its design | — |
 | Editor diagnostics and completion | [Tooling](#tooling) | Follows 1.0, and waits for its design | — |
 | The beta, its promise and the changelog | [Language history](../LANGUAGE-HISTORY.md#v1-0-0-beta-1), [changelog](../CHANGELOG.md) | Implemented | [`beta.1`](../LANGUAGE-HISTORY.md#v1-0-0-beta-1) |
-| The preview, the beta's promise under Dev Workflows' name for it | [Stages](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.8/docs/versions.md#stages) | Implemented, as [D84](decisions.md#d84) records | [`preview.1`](../LANGUAGE-HISTORY.md#v1-0-0-preview-1) |
+| The preview, the beta's promise under Dev Workflows' name for it | [Stages](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.9/docs/versions.md#stages) | Implemented, as [D84](decisions.md#d84) records | [`preview.1`](../LANGUAGE-HISTORY.md#v1-0-0-preview-1) |
 | Language and definition versions advanced once per release | [Versions](../spec/runtime/versions.md#runtime-versions), [cutting a release](../CONTRIBUTING.md#cut-a-release) | Implemented, as [decisions](decisions.md#d66) records | [`beta.40`](../LANGUAGE-HISTORY.md#v1-0-0-beta-40) |
 | Published packages | [Release](#release) | Implemented, as [D85](decisions.md#d85) and [D86](decisions.md#d86) record | [`preview.1`](../LANGUAGE-HISTORY.md#v1-0-0-preview-1) |
 
@@ -138,7 +138,7 @@ References: [Syntax tree](nexo-design.md#the-syntax-tree), [tooling](nexo-design
 
 **Publishing.** npm's trusted publisher names `FormaUI/Nexo`, `release.yml` and the `release` environment, and allows `npm publish`, so a release publishes to npm directly, as it does to nuget.org, and the package refuses tokens that bypass two-factor authentication, as [D86](decisions.md#d86) records. A deprecated placeholder, `@formaui-net/nexo@0.0.0`, holds npm's `latest` dist-tag until 1.0, as [D85](decisions.md#d85) records.
 
-**Preview.** Nexo entered the beta at `1.0.0-beta.1`, as [decisions](decisions.md#d27) records, and leaves it for the preview at `1.0.0-preview.1`, the stage [Dev Workflows](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.8/docs/versions.md#stages) names for a contract that may still change, with the same promise, as [D84](decisions.md#d84) records:
+**Preview.** Nexo entered the beta at `1.0.0-beta.1`, as [decisions](decisions.md#d27) records, and leaves it for the preview at `1.0.0-preview.1`, the stage [Dev Workflows](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.9/docs/versions.md#stages) names for a contract that may still change, with the same promise, as [D84](decisions.md#d84) records:
 
 - The documents and the module API were audited, and the behavior of a cast inside an optional enclosed access was settled.
 - No breaking redesign is planned. The [deferred work](#deferred) documents the remaining limitations, and [no decision is open](#open-decisions).
@@ -147,19 +147,20 @@ References: [Syntax tree](nexo-design.md#the-syntax-tree), [tooling](nexo-design
 
 ## Verification
 
-**Nexo verifies a change as [Dev Workflows' verification](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.8/docs/verification.md) sets out, with three practices planned.** CI runs each part of the full gate a change reaches, the tests on every change and the packages where a change reaches them, and every part on `candidate`, as [contributing](../CONTRIBUTING.md#the-affected-set) sets out and [D91](decisions.md#d91) records. The gate records each step's time.
+**Nexo verifies a change as [Dev Workflows' verification](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.9/docs/verification.md) sets out, with two practices planned.** A change's affected set runs on the developer's machine before it lands on `dev`, and CI runs the full gate on its occasions alone, as [contributing](../CONTRIBUTING.md#the-affected-set) sets out and [D92](decisions.md#d92) records. The gate records each step's time.
+
+The [nightly run](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.9/docs/verification.md#the-nightly-run) is built, as [contributing](../CONTRIBUTING.md#versions-and-releases) describes `ci.yml`. GitHub runs a schedule from the default branch's workflow, so it runs from the release that brings this `ci.yml` to `main`.
 
 | Planned | What it needs |
 | --- | --- |
-| [The nightly run](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.8/docs/verification.md#the-nightly-run): the full gate on `dev` each night where `dev` moved since it last passed, each failure filed as an issue, and a failure that comes back joining the issue open for it | A way to start it on `dev`: GitHub starts a scheduled run only on the default branch, `main`, and `actions/reach` counts a run dispatched on `dev` as reaching every part, so it needs Dev Workflows to count such a run from where `dev` last passed. Then a last job, with `issues: write`, that files each failed part as an issue, or comments on the one open for it |
-| [A Linux tier](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.8/docs/verification.md#platforms) on the developer's machine, so a failure only Linux shows is found before CI | A container of the `ubuntu-24.04` CI runs on, with Node 24, PowerShell and the .NET SDK `nuget/global.json` pins, and a command that runs `./build.ps1 -Full` in it on a snapshot of the commit |
-| [The runs' budgets](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.8/docs/verification.md#resources): the disk, the memory and the connections each part takes, with each run checked against them | Each part measured on the developer's machine and in CI, its budget stated in [contributing](../CONTRIBUTING.md#versions-and-releases), and a check in `build.ps1` that fails a run past it |
+| [A Linux tier](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.9/docs/verification.md#platforms) on the developer's machine, so a failure only Linux shows is found before CI | A container of the `ubuntu-24.04` CI runs on, with Node 24, PowerShell and the .NET SDK `nuget/global.json` pins, and a command that runs `./build.ps1 -Full` in it on a snapshot of the commit |
+| [The runs' budgets](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.9/docs/verification.md#resources): the disk, the memory and the connections each part takes, with each run checked against them | Each part measured on the developer's machine and in CI, its budget stated in [contributing](../CONTRIBUTING.md#versions-and-releases), and a check in `build.ps1` that fails a run past it |
 
 <a id="requests"></a>
 
 ## Requests
 
-A request another project files with Nexo, or Nexo files with another project, is kept here under Nexo's number, with what it needs and the release that answers it, as [Dev Workflows' requests](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.8/docs/requests.md) set out. None is open. DOMQL's requests during its migration are recorded with [DOMQL's migration](#domqls-migration).
+A request another project files with Nexo, or Nexo files with another project, is kept here under Nexo's number, with what it needs and the release that answers it, as [Dev Workflows' requests](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.9/docs/requests.md) set out. None is open. DOMQL's requests during its migration are recorded with [DOMQL's migration](#domqls-migration).
 
 <a id="what-1-0-requires"></a>
 

@@ -1356,7 +1356,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D91 — Nexo follows Dev Workflows
 
-*December 5, 2026*
+*December 5, 2026, the occasions its CI runs on set by [D92](#d92)*
 
 - **Kind:** Process, approved: the owner moved every FormaUI project onto Dev Workflows, and its rules decide how CI runs.
 - **Decision:** Nexo follows [Dev Workflows `1.0.0-preview.8`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.8/README.md), FormaUI Versioning's successor, in place of the Versioning release [D84](#d84) and [D85](#d85) followed. What they decided stands, under Dev Workflows' rules.
@@ -1376,3 +1376,22 @@ Forty decisions were taken while implementing the declarations, member selection
   - Verifying the packages on a candidate alone: packing and verifying adds seconds to a run that builds them, and a change that breaks them is found where it is made.
   - A part for the build and the format check apart from the packages: both read what the packages are built from, and the build is packing's first step.
   - Scheduling the nightly run in `ci.yml` now: GitHub would start it on `main` rather than `dev`, and a run dispatched on `dev` reaches every part, every night.
+
+<a id="d92"></a>
+
+## D92 — CI runs on its occasions alone
+
+*December 5, 2026*
+
+- **Kind:** Process, approved: the owner moved every FormaUI project onto Dev Workflows, whose release decides when CI runs.
+- **Decision:** Nexo follows [Dev Workflows `1.0.0-preview.9`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.9/README.md), and `ci.yml` runs on [CI's occasions](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.9/docs/verification.md#ci-runs-on-four-occasions) alone, in place of every push [D91](#d91) ran it on.
+  - **Occasions.** A push of an integration branch or of `candidate`, and a run a person dispatches with its reason, run the full gate. An outside contributor's pull request runs the fast gate. A push to `dev` or to a fix or feature branch runs nothing: the change's affected set ran before the push, and the push meets `Gate` through the admins' bypass.
+  - **The nightly run.** A schedule each night checks `dev`'s tip, and `actions/reach`, given that commit and `dev`'s ref, runs the parts `dev`'s change reaches since the gate last passed on it, or none where it didn't move. Its last job files each failed part as an issue, or adds the night to the issue open for it, through `scripts/Submit-NightlyIssue.ps1`.
+  - **What stands from D91:** the parts and what reaches each, the `Gate` job as the run's one status, a concurrency group for each ref, publication through `publish-packages`, and the link test's hold on the release's links and pins.
+- **Why:**
+  - The owner's call: Dev Workflows' release runs CI where nobody ran the gate before, and on a candidate, whose release requires it, rather than on every push.
+  - With pushes to `dev` running nothing, the nightly run is what finds a failure on `dev` that no session ran into, and `actions/reach` now counts its change from the commit the last passing run checked.
+- **Declined:**
+  - Keeping a run on each push to `dev`: it repeats the gate the push ran before it.
+  - A dispatched run superseded only by another dispatched run, as D91 had it: a push to `dev` starts no run now, so nothing a dispatch on `dev` checks is cancelled for less.
+  - Dev Workflows' shared documents check, `actions/documents`, in place of Nexo's link test: the link test also holds links to the commits a record of the past names, and the release's links and pins, which the shared check doesn't.

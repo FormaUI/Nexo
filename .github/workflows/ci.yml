@@ -1,11 +1,13 @@
 name: CI
 run-name: ${{ inputs.reason }}
 
-# The full gate's parts a change reaches, on every push but main's, which promotion fast-forwards to a commit that passed on candidate, and on every pull request, on a clean Linux machine of a fixed release, so a new image never changes a result unasked. A push to candidate, and a run a person dispatches with its reason, run every part, and candidate's keeps the packages for the release to publish.
+# The full gate on the occasions CI runs, on a clean Linux machine of a fixed release, so a new image never changes a result unasked: a push of an integration branch or of candidate, the nightly schedule where dev moved since the gate last passed on it, a dispatch with its reason, and an outside contributor's pull request, which runs the fast gate. A push to dev or to a fix or feature branch runs nothing here, since its gate ran before the push. Candidate's run keeps the packages for the release to publish.
 on:
   push:
-    branches-ignore: [main]
+    branches: [candidate, 'integration/**']
   pull_request:
+  schedule:
+    - cron: '41 1 * * *'
   workflow_dispatch:
     inputs:
       reason:
@@ -17,41 +19,56 @@ permissions:
   contents: read
   actions: read
 
-# A newer run on a ref supersedes the one in progress, which the next run makes good: it counts its change from the newest commit the workflow passed on, so what a cancelled run would have checked is checked there. A dispatched run, which runs every part, is superseded only by another dispatched run.
+# A newer run on a ref supersedes the one in progress. The nightly run checks dev from main's workflow, so it has a group of its own, and only the next night's supersedes it.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}${{ github.event_name == 'workflow_dispatch' && '-dispatched' || '' }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'schedule' && 'nightly' || github.ref }}
   cancel-in-progress: true
 
 # Each action is pinned to the commit of the release named in its comment.
 jobs:
-  reach:
-    name: Reach
+  # The commit the run checks, and the parts it runs: every part, except on the nightly schedule, which runs the parts dev's change reaches since the gate last passed on it. A pull request from the repository's own branches runs nothing, their gate having run before their push.
+  plan:
+    name: Plan
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-24.04
     outputs:
-      parts: ${{ steps.reach.outputs.parts }}
+      commit: ${{ steps.commit.outputs.commit }}
+      tests: ${{ github.event_name != 'schedule' || fromJSON(steps.reach.outputs.parts).tests }}
+      packages: ${{ github.event_name != 'schedule' || fromJSON(steps.reach.outputs.parts).packages }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
-          filter: blob:none
+          ref: ${{ github.event_name == 'schedule' && 'dev' || '' }}
+          fetch-depth: ${{ github.event_name == 'schedule' && '0' || '1' }}
+          filter: ${{ github.event_name == 'schedule' && 'blob:none' || '' }}
 
-      # The tests read every document, and a document can link to any file, so every change reaches them. The packages are built from the sources, the scripts that bundle, pack and verify them, the package project, and the files they carry beside the sources.
-      - id: reach
-        uses: AlonSoft-net/Dev-Workflows/actions/reach@c9eb2635412fefbd30c34b543bfab461738736c2 # v1.0.0-preview.8
+      - name: Read the commit the run checks
+        id: commit
+        shell: pwsh
+        run: Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "commit=$(git rev-parse HEAD)"
+
+      # The schedule runs main's workflow, so it names the dev commit it checks, and counts from the last one the gate passed on. The tests read every document, and a document can link to any file, so every change reaches them. The packages are built from the sources, the scripts that bundle, pack and verify them, the package project, and the files they carry beside the sources.
+      - name: Work out what dev's change reaches
+        id: reach
+        if: github.event_name == 'schedule'
+        uses: AlonSoft-net/Dev-Workflows/actions/reach@e4b4950a2c560d5f8fbf28a01db165540280e412 # v1.0.0-preview.9
         with:
+          commit: ${{ steps.commit.outputs.commit }}
+          ref: refs/heads/dev
           parts: |
             tests: *
-            packages: src/* scripts/* nuget/* build.ps1 package.json package-lock.json tests/package-lock.json README.md LICENSE NOTICE .editorconfig .gitattributes
+            packages: src/* scripts/bundle.mjs scripts/Test-Packages.ps1 scripts/packages/* nuget/* build.ps1 package.json package-lock.json tests/package-lock.json README.md LICENSE NOTICE .editorconfig .gitattributes
 
   tests:
     name: Tests
-    needs: reach
-    if: fromJSON(needs.reach.outputs.parts).tests
+    needs: plan
+    if: needs.plan.outputs.tests == 'true'
     runs-on: ubuntu-24.04
     steps:
       # The whole history, since the documents link to commits a record of the past names, which the link test reads.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.plan.outputs.commit }}
           fetch-depth: 0
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -68,13 +85,16 @@ jobs:
 
   packages:
     name: Packages
-    needs: reach
-    if: fromJSON(needs.reach.outputs.parts).packages
+    needs: plan
+    if: needs.plan.outputs.packages == 'true'
     runs-on: ubuntu-24.04
     env:
       CANDIDATE: ${{ github.event_name == 'push' && github.ref == 'refs/heads/candidate' }}
+      FULL: ${{ github.event_name != 'pull_request' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.commit }}
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -87,9 +107,10 @@ jobs:
         with:
           global-json-file: nuget/global.json
 
+      # The full gate's packing and verification, but on an outside contributor's pull request, which runs the fast gate.
       - name: Build, pack and verify the packages
         shell: pwsh
-        run: ./build.ps1 -Part Packages -Full
+        run: ./build.ps1 -Part Packages -Full:($env:FULL -eq 'true')
 
       # The packages candidate's run built and verified, under the name the release's checks read them by, kept as long as GitHub allows.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -103,14 +124,14 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-  # The workflow's one status, the check the rulesets require. A job its condition skips counts as passed where a check is required, so the gate passes only where every part the change reaches passed.
+  # The workflow's one status, the check the rulesets require. A job its condition skips counts as passed where a check is required, so the gate passes only where every job that ran passed. It runs only where the plan did, so a run that checks nothing costs nothing.
   gate:
     name: Gate
-    needs: [reach, tests, packages]
-    if: ${{ !cancelled() }}
+    needs: [plan, tests, packages]
+    if: ${{ !cancelled() && needs.plan.result != 'skipped' }}
     runs-on: ubuntu-24.04
     steps:
-      - name: Hold the run to its parts' results
+      - name: Hold the run to its jobs' results
         shell: pwsh
         env:
           RESULTS: ${{ toJSON(needs) }}
@@ -126,3 +147,25 @@ jobs:
           if ($failed.Count -gt 0) {
               throw "The gate failed: $($failed -join ', ') didn't pass."
           }
+
+  # The nightly run files each job that failed as an issue, or adds the night to the issue already open for it, so a failure that comes back joins its issue.
+  nightly:
+    name: Nightly issues
+    needs: [plan, tests, packages]
+    if: ${{ !cancelled() && github.event_name == 'schedule' && contains(needs.*.result, 'failure') }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: File each failure, or add it to its open issue
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULTS: ${{ toJSON(needs) }}
+          COMMIT: ${{ needs.plan.outputs.commit }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: ./scripts/Submit-NightlyIssue.ps1 -Results $env:RESULTS -Commit $env:COMMIT -Run $env:RUN
