@@ -2,7 +2,7 @@
 
 Nexo is an embeddable language with no domain of its own: the host declares the typed vocabulary, and scripts use it to compute and shape data. Nexo checks every script against that vocabulary before it runs, and evaluates it, read-only, into immutable data. Its grammar, definitions, types, resolution, functions and vocabulary contracts are the language's, and a host's modules declare the vocabulary its scripts read. Source ES modules live in `src/`; the build produces one minified bundle, distributed by the `formaui-net.Nexo` NuGet package, and the npm package `@formaui-net/nexo` ships the sources.
 
-Nexo follows [Dev Workflows `1.0.0-preview.9`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.9/README.md), whose documents at that tag govern how it versions, branches, commits, verifies, releases and packages, and what it records; [contributing](CONTRIBUTING.md#versions-and-releases) states what they leave to Nexo. This file states what is Nexo's own.
+Nexo follows [Dev Workflows `1.0.0-preview.11`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.11/README.md), whose documents at that tag govern how it versions, branches, commits, verifies, releases and packages, and what it records; [contributing](CONTRIBUTING.md#versions-and-releases) states what they leave to Nexo. This file states what is Nexo's own.
 
 ## Before making a change
 
@@ -19,7 +19,7 @@ Read the documents that govern the affected contract:
 | [Guide](docs/embedding-guide.md) | Embedding Nexo, by example |
 | `.editorconfig` | Code style; read it before writing C# |
 
-Until 1.0, add no feature: [what 1.0 requires](docs/features-status.md#what-1-0-requires) says what a change may do. Update the specification before implementing a language change, and the design before changing a module or tooling contract. The language version is the contract version of both contracts, and advances as [a contract version does](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.9/docs/versions.md#advancing-a-version): its entry in the [language history](LANGUAGE-HISTORY.md) opens with the first change to either contract after a release, and the sources and the specification declare it in the same commit. An entry leads with examples of what changed, run at the version's commit and before it, and its list below them is the reference. Cut a release only as [contributing](CONTRIBUTING.md#cut-a-release) sets out. Each subject has one home: state a rule where it belongs and link to it elsewhere. Record a gap between the design and the code in the status overview until it closes. Write each commit as [contributing](CONTRIBUTING.md#develop-a-change) sets out, its scope `nexo`.
+Until 1.0, add no feature: [what 1.0 requires](docs/features-status.md#what-1-0-requires) says what a change may do. Update the specification before implementing a language change, and the design before changing a module or tooling contract. The language version is the contract version of both contracts, and advances as [a contract version does](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.11/docs/versions.md#advancing-a-version): its entry in the [language history](LANGUAGE-HISTORY.md) opens with the first change to either contract after a release, and the sources and the specification declare it in the same commit. An entry leads with examples of what changed, run at the version's commit and before it, and its list below them is the reference. Cut a release only as [contributing](CONTRIBUTING.md#cut-a-release) sets out. Each subject has one home: state a rule where it belongs and link to it elsewhere. Write each commit as [contributing](CONTRIBUTING.md#develop-a-change) sets out, its scope `nexo`.
 
 ## Repository structure
 
@@ -31,7 +31,7 @@ Until 1.0, add no feature: [what 1.0 requires](docs/features-status.md#what-1-0-
 | `src/common/` | Object and array operations independent of the language |
 | `tests/` | Tests mirroring the source folders, run in Node |
 | `benchmarks/` | The benchmark: a billing app in plain JavaScript and in Nexo, timed and measured side by side |
-| `scripts/` | Bundling scripts, the packages' file lists and verification, and the nightly run's issues |
+| `scripts/` | Bundling scripts, and the packages' file lists and verification |
 | `nuget/` | The package project, which distributes the bundle |
 | `spec/` | The specification: `language/` and `runtime/`, one document per subject, indexed by `spec/README.md` |
 | `docs/` | The design, the guide and the status overview |
@@ -44,15 +44,13 @@ Nothing in `src/` imports from outside it or reads a browser global; a test enfo
 - Express one concept per module as a class. Supply collaborators through its constructor and use `#`-private implementation details. A family of pure helpers is a class with static members.
 - Keep the entry point responsible for composition rather than re-exporting internal modules.
 - Use native modern JavaScript in `src/`, with no external runtime libraries or polyfills. Scripts are ES modules.
-- Report failures at their origin as an error with a location. Never swallow a rejection.
-- State each cache's validity and release conditions. Measure the work it saves.
 
 ## Names and responsibilities
 
 - Distinguish what matters, and unify what is equivalent. Give one concept one term and one contract; give two things separate terms only where a difference in meaning, behaviour or responsibility requires treating them differently, and state the difference. Different syntax, origins, stages or code paths make no new concept by themselves, and representations that look alike make no shared one.
 - Keep the roles apart where the difference matters: a module's declarations and its implementations, a script's syntax and its definition, preparation, compilation, runtime execution and diagnostic metadata. One operation may coordinate several, its contract saying so; a role needs no class, namespace or layer of its own.
 - Let an operation's owner and its name together say who owns it, what it does and what it concerns. The owner is the class whose responsibility it is: never move an operation, or add a namespace or a layer, only to fit a name.
-- Name an operation by the verb its behaviour has:
+- An operation's name takes the verb this table gives its behaviour:
 
   | Verb | Meaning |
   | --- | --- |
@@ -81,4 +79,4 @@ Nothing in `src/` imports from outside it or reads a browser global; a test enfo
 
 ## Tests and verification
 
-Add or update a test for every source module changed, asserting exact definitions, error kinds and locations. Measure a change made for speed or memory with the benchmark, in paired runs against the commit before it, checked out as a worktree in `.sandbox/`, and keep it only where it helps. Link a document as this commit holds it; the gate checks every link a document gives, and a link to a past commit is one its test names as a record of the past. A link into Dev Workflows names the release this file names, at its tag, and a workflow calls its actions by that release's commit. Run `./build.ps1`, the gate: the tests, the bundle, the package project's build with no warnings, and the format check. Run `./build.ps1 -Full`, the full gate, where a change reaches the packages: it packs both and verifies them as consumers install them. `-Part` runs one of the gate's parts alone, and [contributing](CONTRIBUTING.md#the-affected-set) says which parts a change reaches, its affected set.
+Add or update a test for every source module changed, asserting exact definitions, error kinds and locations. Measure a change made for speed or memory with the benchmark, as [contributing](CONTRIBUTING.md#measure-performance) sets out. Link a document as this commit holds it; the gate checks every link a document gives, and a link to a past commit is one its test names as a record of the past. A link into Dev Workflows names the release this file names, at its tag, and a workflow calls its actions by that release's commit. Run `./build.ps1`, the gate: the tests, the bundle, the package project's build with no warnings, and the format check. Run `./build.ps1 -Full`, the full gate, where a change reaches the packages: it packs both and verifies them as consumers install them. `-Part` runs one of the gate's parts alone, and [contributing](CONTRIBUTING.md#the-affected-set) says which parts a change reaches, its affected set.

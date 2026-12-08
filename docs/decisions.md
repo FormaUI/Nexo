@@ -1381,7 +1381,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D92 — CI runs on its occasions alone
 
-*December 5, 2026*
+*December 5, 2026, its nightly issues filed through Dev Workflows' action by [D93](#d93)*
 
 - **Kind:** Process, approved: the owner moved every FormaUI project onto Dev Workflows, whose release decides when CI runs.
 - **Decision:** Nexo follows [Dev Workflows `1.0.0-preview.9`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.9/README.md), and `ci.yml` runs on [CI's occasions](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.9/docs/verification.md#ci-runs-on-four-occasions) alone, in place of every push [D91](#d91) ran it on.
@@ -1395,3 +1395,21 @@ Forty decisions were taken while implementing the declarations, member selection
   - Keeping a run on each push to `dev`: it repeats the gate the push ran before it.
   - A dispatched run superseded only by another dispatched run, as D91 had it: a push to `dev` starts no run now, so nothing a dispatch on `dev` checks is cancelled for less.
   - Dev Workflows' shared documents check, `actions/documents`, in place of Nexo's link test: the link test also holds links to the commits a record of the past names, and the release's links and pins, which the shared check doesn't.
+
+<a id="d93"></a>
+
+## D93 — Nexo takes Dev Workflows 1.0.0-preview.11
+
+*December 8, 2026*
+
+- **Kind:** Process, approved: the owner moved every FormaUI project onto Dev Workflows, whose rules have a project take each preview promptly, in a change of its own.
+- **Decision:** Nexo follows [Dev Workflows `1.0.0-preview.11`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.11/README.md), and takes `1.0.0-preview.10`'s changes with it.
+  - **The nightly run** files its issues through Dev Workflows' `actions/nightly-issues`, labeled `nightly`, in place of Nexo's own script, which it generalizes. Its concurrency group is the schedule's own, `${{ github.workflow }}-${{ github.event_name == 'schedule' && 'schedule' || github.ref }}`. `actions/reach` checks a commit a scheduled run failed on once, with one retry for a run that was cancelled or failed in the infrastructure.
+  - **A release run in progress** is never cancelled, `cancel-in-progress: false`: a newer run for the tag waits for it to end, so neither feed holds part of a release.
+  - **A long-term line's branch,** `release/X.Y`, runs the full gate on its push, and its run keeps the packages, as `candidate`'s does, for the release check of a patch on that line.
+  - **The kinds of release:** Nexo takes up the monthly and the long-term releases at its `1.0.0`, as the release asks.
+  - **`CLAUDE.md`** leaves out what the working rules now state: a failure reported where it starts and never swallowed, a cache's validity and release, an operation named by its verb, a change for speed measured in paired runs, and a gap between the design and the code kept in the status. It keeps Nexo's verbs, and its benchmark for a change made for speed or memory.
+- **Why:** Dev Workflows' rules have a project take each preview promptly until `1.0.0`, since a preview can change what the one before it set.
+- **Declined:**
+  - Publishing daily builds before `1.0.0`, which the release allows: Nexo's hosts take its previews, released when a change is ready, and a daily build would add a feed nobody installs from.
+  - Dev Workflows' `actions/documents` in place of Nexo's link test, though it now checks links at `main` and at a commit as well: the link test runs in the suite, for every contributor, with no checkout of Dev Workflows, and it holds the release's links and pins, and the links into Versioning, which the shared check doesn't. Running both would check each link twice.

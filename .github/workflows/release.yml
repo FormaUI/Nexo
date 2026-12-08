@@ -8,10 +8,10 @@ on:
 permissions:
   contents: read
 
-# A newer run for the tag supersedes the one in progress; a pushed tag never moves, so none does but a run started again.
+# A run for the tag waits for the one in progress and never cancels it, so neither feed is left holding part of a release.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 # Each action is pinned to the commit of the release named in its comment.
 jobs:
@@ -33,7 +33,7 @@ jobs:
 
       # The package version src/language/Versions.mjs declares.
       - id: check
-        uses: AlonSoft-net/Dev-Workflows/actions/release-check@e4b4950a2c560d5f8fbf28a01db165540280e412 # v1.0.0-preview.9
+        uses: AlonSoft-net/Dev-Workflows/actions/release-check@bab33842ae1494910fcda0d6a057ef99475abaa0 # v1.0.0-preview.11
         with:
           gate-workflow: ci.yml
           version-command: >-
@@ -41,7 +41,7 @@ jobs:
           packages-artifact: packages
 
       - id: packages
-        uses: AlonSoft-net/Dev-Workflows/actions/release-packages@e4b4950a2c560d5f8fbf28a01db165540280e412 # v1.0.0-preview.9
+        uses: AlonSoft-net/Dev-Workflows/actions/release-packages@bab33842ae1494910fcda0d6a057ef99475abaa0 # v1.0.0-preview.11
         with:
           gate-run-id: ${{ steps.check.outputs.gate-run-id }}
           packages-artifact: packages
@@ -65,7 +65,7 @@ jobs:
 
       # The package and its symbols, past a version nuget.org holds already.
       - name: Publish to nuget.org
-        uses: AlonSoft-net/Dev-Workflows/actions/publish-packages@e4b4950a2c560d5f8fbf28a01db165540280e412 # v1.0.0-preview.9
+        uses: AlonSoft-net/Dev-Workflows/actions/publish-packages@bab33842ae1494910fcda0d6a057ef99475abaa0 # v1.0.0-preview.11
         with:
           directory: ${{ steps.packages.outputs.directory }}
           nuget-source: https://api.nuget.org/v3/index.json
@@ -73,7 +73,7 @@ jobs:
 
       # The tarball, under the dist-tag of its stage: preview or rc for a pre-release, so no pre-release becomes the default install, and latest for a stable release alone, past a version npm holds already. npm records its provenance.
       - name: Publish to npm
-        uses: AlonSoft-net/Dev-Workflows/actions/publish-packages@e4b4950a2c560d5f8fbf28a01db165540280e412 # v1.0.0-preview.9
+        uses: AlonSoft-net/Dev-Workflows/actions/publish-packages@bab33842ae1494910fcda0d6a057ef99475abaa0 # v1.0.0-preview.11
         with:
           directory: ${{ steps.packages.outputs.directory }}
           npm: true

@@ -1,10 +1,10 @@
 name: CI
 run-name: ${{ inputs.reason }}
 
-# The full gate on the occasions CI runs, on a clean Linux machine of a fixed release, so a new image never changes a result unasked: a push of an integration branch or of candidate, the nightly schedule where dev moved since the gate last passed on it, a dispatch with its reason, and an outside contributor's pull request, which runs the fast gate. A push to dev or to a fix or feature branch runs nothing here, since its gate ran before the push. Candidate's run keeps the packages for the release to publish.
+# The full gate on the occasions CI runs, on a clean Linux machine of a fixed release, so a new image never changes a result unasked: a push of an integration branch, of candidate or of a long-term line's branch, the nightly schedule where dev moved since the gate last passed on it, a dispatch with its reason, and an outside contributor's pull request, which runs the fast gate. A push to dev or to a fix or feature branch runs nothing here, since its gate ran before the push. The run of a push to candidate or to a long-term line's branch keeps the packages for the release to publish.
 on:
   push:
-    branches: [candidate, 'integration/**']
+    branches: [candidate, 'integration/**', 'release/**']
   pull_request:
   schedule:
     - cron: '41 1 * * *'
@@ -19,9 +19,9 @@ permissions:
   contents: read
   actions: read
 
-# A newer run on a ref supersedes the one in progress. The nightly run checks dev from main's workflow, so it has a group of its own, and only the next night's supersedes it.
+# A newer run on a ref supersedes the one in progress. The scheduled run checks dev from main's workflow, so it has a group of its own, and only the next scheduled run supersedes it.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'schedule' && 'nightly' || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'schedule' && 'schedule' || github.ref }}
   cancel-in-progress: true
 
 # Each action is pinned to the commit of the release named in its comment.
@@ -51,7 +51,7 @@ jobs:
       - name: Work out what dev's change reaches
         id: reach
         if: github.event_name == 'schedule'
-        uses: AlonSoft-net/Dev-Workflows/actions/reach@e4b4950a2c560d5f8fbf28a01db165540280e412 # v1.0.0-preview.9
+        uses: AlonSoft-net/Dev-Workflows/actions/reach@bab33842ae1494910fcda0d6a057ef99475abaa0 # v1.0.0-preview.11
         with:
           commit: ${{ steps.commit.outputs.commit }}
           ref: refs/heads/dev
@@ -89,7 +89,7 @@ jobs:
     if: needs.plan.outputs.packages == 'true'
     runs-on: ubuntu-24.04
     env:
-      CANDIDATE: ${{ github.event_name == 'push' && github.ref == 'refs/heads/candidate' }}
+      RELEASED: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/candidate' || startsWith(github.ref, 'refs/heads/release/')) }}
       FULL: ${{ github.event_name != 'pull_request' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -112,9 +112,9 @@ jobs:
         shell: pwsh
         run: ./build.ps1 -Part Packages -Full:($env:FULL -eq 'true')
 
-      # The packages candidate's run built and verified, under the name the release's checks read them by, kept as long as GitHub allows.
+      # The packages a run of candidate or of a long-term line's branch built and verified, under the name the release's checks read them by, kept as long as GitHub allows.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: env.CANDIDATE == 'true'
+        if: env.RELEASED == 'true'
         with:
           name: packages
           path: |
@@ -148,24 +148,16 @@ jobs:
               throw "The gate failed: $($failed -join ', ') didn't pass."
           }
 
-  # The nightly run files each job that failed as an issue, or adds the night to the issue already open for it, so a failure that comes back joins its issue.
+  # The nightly run files each job that failed as an issue labeled nightly, or adds the night to the issue already open for it, so a failure that comes back joins its issue.
   nightly:
     name: Nightly issues
     needs: [plan, tests, packages]
     if: ${{ !cancelled() && github.event_name == 'schedule' && contains(needs.*.result, 'failure') }}
     runs-on: ubuntu-24.04
     permissions:
-      contents: read
       issues: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: File each failure, or add it to its open issue
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          RESULTS: ${{ toJSON(needs) }}
-          COMMIT: ${{ needs.plan.outputs.commit }}
-          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: ./scripts/Submit-NightlyIssue.ps1 -Results $env:RESULTS -Commit $env:COMMIT -Run $env:RUN
+      - uses: AlonSoft-net/Dev-Workflows/actions/nightly-issues@bab33842ae1494910fcda0d6a057ef99475abaa0 # v1.0.0-preview.11
+        with:
+          results: ${{ toJSON(needs) }}
+          commit: ${{ needs.plan.outputs.commit }}
