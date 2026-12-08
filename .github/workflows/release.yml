@@ -33,7 +33,7 @@ jobs:
 
       # The package version src/language/Versions.mjs declares.
       - id: check
-        uses: AlonSoft-net/Dev-Workflows/actions/release-check@bab33842ae1494910fcda0d6a057ef99475abaa0 # v1.0.0-preview.11
+        uses: AlonSoft-net/Dev-Workflows/actions/release-check@4b9da21e715a67c8d23d0893dee1078b33a87071 # v1.0.0-preview.12
         with:
           gate-workflow: ci.yml
           version-command: >-
@@ -41,7 +41,7 @@ jobs:
           packages-artifact: packages
 
       - id: packages
-        uses: AlonSoft-net/Dev-Workflows/actions/release-packages@bab33842ae1494910fcda0d6a057ef99475abaa0 # v1.0.0-preview.11
+        uses: AlonSoft-net/Dev-Workflows/actions/release-packages@4b9da21e715a67c8d23d0893dee1078b33a87071 # v1.0.0-preview.12
         with:
           gate-run-id: ${{ steps.check.outputs.gate-run-id }}
           packages-artifact: packages
@@ -65,7 +65,7 @@ jobs:
 
       # The package and its symbols, past a version nuget.org holds already.
       - name: Publish to nuget.org
-        uses: AlonSoft-net/Dev-Workflows/actions/publish-packages@bab33842ae1494910fcda0d6a057ef99475abaa0 # v1.0.0-preview.11
+        uses: AlonSoft-net/Dev-Workflows/actions/publish-packages@4b9da21e715a67c8d23d0893dee1078b33a87071 # v1.0.0-preview.12
         with:
           directory: ${{ steps.packages.outputs.directory }}
           nuget-source: https://api.nuget.org/v3/index.json
@@ -73,7 +73,7 @@ jobs:
 
       # The tarball, under the dist-tag of its stage: preview or rc for a pre-release, so no pre-release becomes the default install, and latest for a stable release alone, past a version npm holds already. npm records its provenance.
       - name: Publish to npm
-        uses: AlonSoft-net/Dev-Workflows/actions/publish-packages@bab33842ae1494910fcda0d6a057ef99475abaa0 # v1.0.0-preview.11
+        uses: AlonSoft-net/Dev-Workflows/actions/publish-packages@4b9da21e715a67c8d23d0893dee1078b33a87071 # v1.0.0-preview.12
         with:
           directory: ${{ steps.packages.outputs.directory }}
           npm: true
