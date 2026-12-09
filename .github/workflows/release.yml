@@ -56,7 +56,9 @@ jobs:
       # The SDK global.json pins, exactly, as the gate installs it.
       - name: Read the pinned SDK
         id: sdk
-        run: echo "version=$(jq -er .sdk.version global.json)" >> "$GITHUB_OUTPUT"
+        run: |
+          version=$(jq -er .sdk.version global.json)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         env:
           DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
