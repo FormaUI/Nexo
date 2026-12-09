@@ -1424,7 +1424,7 @@ Forty decisions were taken while implementing the declarations, member selection
 - **Decision:** `nuget/global.json` pins the .NET SDK 11.0.101, the newest patch of the 11.0.1xx feature band, in place of its release candidate, 11.0.100-rc.3.26522.148. It sets `rollForward` to `latestPatch` in place of `disable`, so a development machine builds with the pin or with a later patch of the band it holds. CI installs exactly the pin, alone in a folder of its own, so only a commit that moves the pin changes the SDK CI uses.
 - **Why:**
   - An update of the development machine replaced its .NET SDKs with 11.0.101 on December 9, 2026, and every `dotnet` command in `nuget/` failed with "A compatible .NET SDK was not found" until the pin moved.
-  - Dev Workflows' [SDK taker](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.14/README.md#the-sdk-taker) takes a project's patches only where its pin rolls forward to the latest patch, and its integration run tries a new patch only where CI uses the pin.
+  - Dev Workflows' [SDK taker](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.15/README.md#the-sdk-taker) takes a project's patches only where its pin rolls forward to the latest patch, and its integration run tries a new patch only where CI uses the pin.
   - DOMQL and DOMQL.NET took the same SDK the same way, so the three build with one SDK.
 - **Declined:**
   - Keeping `disable` with the pin moved: the next update that replaces a patch fails every build again.
@@ -1437,8 +1437,8 @@ Forty decisions were taken while implementing the declarations, member selection
 *December 9, 2026*
 
 - **Kind:** Process, approved.
-- **Decision:** Nexo takes each new patch of the .NET SDK it pins through Dev Workflows' [SDK taker](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.14/README.md#the-sdk-taker), and the pin moves from `nuget/global.json` to `global.json` at the repository's root, the one file the taker reads. `dotnet` finds `global.json` from its working directory up, so the pin applies in `nuget/` as before. The taker runs once the owner installs its GitHub App on the repository and the rulesets let it bypass Pull requests.
+- **Decision:** Nexo takes each new patch of the .NET SDK it pins through Dev Workflows' [SDK taker](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.15/README.md#the-sdk-taker), which reads every `global.json` on `dev`. The pin is in `global.json` at the repository's root, moved from `nuget/global.json`. `dotnet` finds `global.json` from its working directory up, so the pin applies in `nuget/` as before. The taker runs once the owner installs its GitHub App on the repository and the rulesets let it bypass Pull requests.
 - **Why:**
   - A patch then reaches `dev` within a day, through an integration run of the full gate, so CI builds with the patch a machine that takes Microsoft's updates already has, as the update [D94](#d94) answers showed.
-  - At the root, the pin sits outside the package project's folder, so the package can't carry it as content, which the project needed a rule against.
-- **Declined:** a request that Dev Workflows' taker read a `global.json` below the root: Nexo would wait on another project's release for what moving one file gives it now.
+  - At the root, the pin sits outside the package project's folder, so the package can't carry it as content, and the project file needs no rule against it.
+- **Declined:** keeping the pin in `nuget/global.json`, which the taker reads as well: the project file would again need a rule to keep the pin out of the package.

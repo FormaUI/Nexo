@@ -33,7 +33,7 @@ jobs:
 
       # The package version src/language/Versions.mjs declares.
       - id: check
-        uses: AlonSoft-net/Dev-Workflows/actions/release-check@45b26cf376cb2b0772a52ec3e75ff0c9426e1a6c # v1.0.0-preview.14
+        uses: AlonSoft-net/Dev-Workflows/actions/release-check@e8ee9c2f3690821ad831c8a803cc6c570b575b22 # v1.0.0-preview.15
         with:
           gate-workflow: ci.yml
           version-command: >-
@@ -41,7 +41,7 @@ jobs:
           packages-artifact: packages
 
       - id: packages
-        uses: AlonSoft-net/Dev-Workflows/actions/release-packages@45b26cf376cb2b0772a52ec3e75ff0c9426e1a6c # v1.0.0-preview.14
+        uses: AlonSoft-net/Dev-Workflows/actions/release-packages@e8ee9c2f3690821ad831c8a803cc6c570b575b22 # v1.0.0-preview.15
         with:
           gate-run-id: ${{ steps.check.outputs.gate-run-id }}
           packages-artifact: packages
@@ -56,7 +56,7 @@ jobs:
       # The SDK global.json pins, exactly, as the gate installs it.
       - name: Read the pinned SDK
         id: sdk
-        run: echo "version=$(jq -r .sdk.version global.json)" >> "$GITHUB_OUTPUT"
+        run: echo "version=$(jq -er .sdk.version global.json)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         env:
           DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
@@ -71,7 +71,7 @@ jobs:
 
       # The package and its symbols, past a version nuget.org holds already.
       - name: Publish to nuget.org
-        uses: AlonSoft-net/Dev-Workflows/actions/publish-packages@45b26cf376cb2b0772a52ec3e75ff0c9426e1a6c # v1.0.0-preview.14
+        uses: AlonSoft-net/Dev-Workflows/actions/publish-packages@e8ee9c2f3690821ad831c8a803cc6c570b575b22 # v1.0.0-preview.15
         with:
           directory: ${{ steps.packages.outputs.directory }}
           nuget-source: https://api.nuget.org/v3/index.json
@@ -79,7 +79,7 @@ jobs:
 
       # The tarball, under the dist-tag of its stage: preview or rc for a pre-release, so no pre-release becomes the default install, and latest for a stable release alone, past a version npm holds already. npm records its provenance.
       - name: Publish to npm
-        uses: AlonSoft-net/Dev-Workflows/actions/publish-packages@45b26cf376cb2b0772a52ec3e75ff0c9426e1a6c # v1.0.0-preview.14
+        uses: AlonSoft-net/Dev-Workflows/actions/publish-packages@e8ee9c2f3690821ad831c8a803cc6c570b575b22 # v1.0.0-preview.15
         with:
           directory: ${{ steps.packages.outputs.directory }}
           npm: true
