@@ -33,8 +33,6 @@
         <None Include="..\LICENSE" Pack="true" PackagePath="\" Visible="false" />
         <None Include="..\NOTICE" Pack="true" PackagePath="\" Visible="false" />
         <None Include="..\README.md" Pack="true" PackagePath="\" Visible="false" />
-        <!-- The SDK the build pins is the build's, never a consumer's. -->
-        <Content Update="global.json" Pack="false" />
     </ItemGroup>
 
     <!-- The version: the implementation's release version src/language/Versions.mjs declares, so the package, the bundle and the sources report one version. -->

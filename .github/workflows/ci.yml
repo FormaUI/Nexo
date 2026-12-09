@@ -57,7 +57,7 @@ jobs:
           ref: refs/heads/dev
           parts: |
             tests: *
-            packages: src/* scripts/bundle.mjs scripts/Test-Packages.ps1 scripts/packages/* nuget/* build.ps1 package.json package-lock.json tests/package-lock.json README.md LICENSE NOTICE .editorconfig .gitattributes
+            packages: src/* scripts/bundle.mjs scripts/Test-Packages.ps1 scripts/packages/* nuget/* global.json build.ps1 package.json package-lock.json tests/package-lock.json README.md LICENSE NOTICE .editorconfig .gitattributes
 
   tests:
     name: Tests
@@ -102,11 +102,11 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
-      # The SDK nuget/global.json pins, exactly, alone in a folder of its own, so only a commit that moves the pin changes the SDK the build uses.
+      # The SDK global.json pins, exactly, alone in a folder of its own, so only a commit that moves the pin changes the SDK the build uses.
       # From global-json-file, setup-dotnet would install the newest patch of the pin's feature band, since the pin rolls forward to the latest patch.
       - name: Read the pinned SDK
         id: sdk
-        run: echo "version=$(jq -r .sdk.version nuget/global.json)" >> "$GITHUB_OUTPUT"
+        run: echo "version=$(jq -r .sdk.version global.json)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         env:
           DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet

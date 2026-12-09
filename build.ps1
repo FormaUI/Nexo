@@ -137,7 +137,7 @@ try {
         }
     }
 
-    # dotnet finds global.json from the working directory up, so the SDK it pins applies from the package project's folder.
+    # The package project's folder, which holds the solution. dotnet finds global.json from the working directory up, so the SDK the root's global.json pins applies here.
     Push-Location $nuget
     try {
         Invoke-Step 'Building' {

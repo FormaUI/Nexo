@@ -23,7 +23,7 @@ The [specification](../spec/README.md) defines the contract; the [design](nexo-d
 | [Release](#release) | Done: `1.0.0-preview.4`, on language `1.0.0-preview.3`, is released |
 | [What 1.0 requires](#what-1-0-requires) | Five requirements: two hold, and one holds in part |
 | [Tooling](#tooling) | Follows 1.0, and waits for its design |
-| [Verification](#verification) | The nightly run built, to run from the next release; two practices planned: a Linux tier on the developer's machine, and the runs' budgets |
+| [Verification](#verification) | The nightly run built, to run from the next release; the SDK taker waits for its App on the repository; two practices planned: a Linux tier on the developer's machine, and the runs' budgets |
 
 - **A change is a commit,** each passing the gate, and moving each aspect once: a declaration, a test or a document takes its final form the first time the aspect changes.
 - **A language version collects the changes between two releases.** A change to either contract joins the [language history](../LANGUAGE-HISTORY.md)'s newest entry while it reads *Unreleased*, and opens the next version's entry once it is released.
@@ -153,9 +153,11 @@ References: [Syntax tree](nexo-design.md#the-syntax-tree), [tooling](nexo-design
 
 The [nightly run](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.14/docs/verification.md#the-nightly-run) is built, as [contributing](../CONTRIBUTING.md#versions-and-releases) describes `ci.yml`. GitHub runs a schedule from the default branch's workflow, so it runs from the release that brings this `ci.yml` to `main`.
 
+**The .NET SDK's patches** are taken through Dev Workflows' SDK taker, as [contributing](../CONTRIBUTING.md#versions-and-releases) sets out and [D95](decisions.md#d95) records. The taker runs once the owner installs its GitHub App on the repository and reapplies the rulesets with the App as `-TakerApp`, so it bypasses Pull requests. Until then, a patch is taken by hand, in a commit of its own.
+
 | Planned | What it needs |
 | --- | --- |
-| [A Linux tier](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.14/docs/verification.md#platforms) on the developer's machine, so a failure only Linux shows is found before CI | A container of the `ubuntu-24.04` CI runs on, with Node 24, PowerShell and the .NET SDK `nuget/global.json` pins, and a command that runs `./build.ps1 -Full` in it on a snapshot of the commit |
+| [A Linux tier](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.14/docs/verification.md#platforms) on the developer's machine, so a failure only Linux shows is found before CI | A container of the `ubuntu-24.04` CI runs on, with Node 24, PowerShell and the .NET SDK `global.json` pins, and a command that runs `./build.ps1 -Full` in it on a snapshot of the commit |
 | [The runs' budgets](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.14/docs/verification.md#resources): the disk, the memory and the connections each part takes, with each run checked against them | Each part measured on the developer's machine and in CI, its budget stated in [contributing](../CONTRIBUTING.md#versions-and-releases), and a check in `build.ps1` that fails a run past it |
 
 <a id="requests"></a>

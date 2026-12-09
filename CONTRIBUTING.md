@@ -12,7 +12,7 @@ You'll need:
 
 - Node.js and npm.
 - PowerShell to run the build scripts.
-- The .NET SDK pinned in `nuget/global.json`.
+- The .NET SDK pinned in `global.json`, or a later patch of its feature band.
 
 After cloning the repository, install the test dependencies and run the tests:
 
@@ -91,7 +91,7 @@ Nexo follows [Dev Workflows `1.0.0-preview.14`](https://github.com/AlonSoft-net/
 | Part | What it runs | What reaches it |
 | --- | --- | --- |
 | `Tests` | The test suite, which checks the sources and every document's links and examples | Every change, since a document can link to any file |
-| `Packages` | The bundle, the package project's build with no warnings and the format check, and with `-Full`, both packages packed and verified | A change to what the packages are built from, verified by or carry: `src/`, the scripts that bundle, pack and verify them, `nuget/`, `build.ps1`, the manifests and their locks, the README, the license and the notice, and the style and line endings `.editorconfig` and `.gitattributes` set |
+| `Packages` | The bundle, the package project's build with no warnings and the format check, and with `-Full`, both packages packed and verified | A change to what the packages are built from, verified by or carry: `src/`, the scripts that bundle, pack and verify them, `nuget/`, the SDK's pin in `global.json`, `build.ps1`, the manifests and their locks, the README, the license and the notice, and the style and line endings `.editorconfig` and `.gitattributes` set |
 
 A change lands on `dev` once its affected set passes on the developer's machine: the full gate where it reaches the packages, and the tests alone where it doesn't. CI runs nothing on a push to `dev`.
 
@@ -106,6 +106,8 @@ A change lands on `dev` once its affected set passes on the developer's machine:
 | `release.yml` | A `v*` tag's push, in the `release` environment, which only `v*` tags deploy to | The [release check](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.14/docs/releases.md#the-release-check), then the full gate's packages attached to the tag's GitHub release with their digests, and published through trusted publishing |
 
 `dev` and `main` require `ci.yml`'s `Gate`, and `main` the `Promotion` check too, as the [rulesets](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.14/README.md#the-rulesets-command) Dev Workflows defines hold them. A push to `dev` meets `Gate` through the admins' bypass, its gate having run before the push.
+
+**The .NET SDK's patches** reach `dev` through Dev Workflows' [SDK taker](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.14/README.md#the-sdk-taker), as [D95](docs/decisions.md#d95) records. It takes each new patch of the feature band `global.json` pins in a commit of its own, `build: take the .NET SDK <version>`, on `integration/sdk-<version>`, where `ci.yml` runs the full gate, and fast-forwards `dev` to it once that run passes.
 
 **The records.** Nexo keeps its decisions in [decisions](docs/decisions.md), each with why and what was turned down. The [status overview](docs/features-status.md) keeps where Nexo stands, the [work that remains](docs/features-status.md#remaining-work), and the [requests](docs/features-status.md#requests) Nexo files with another project or answers for one.
 

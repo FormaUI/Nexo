@@ -1418,7 +1418,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D94 — Nexo rolls forward to the SDK's latest patch
 
-*December 9, 2026*
+*December 9, 2026, its pin moved to the repository's root by [D95](#d95)*
 
 - **Kind:** Process, approved.
 - **Decision:** `nuget/global.json` pins the .NET SDK 11.0.101, the newest patch of the 11.0.1xx feature band, in place of its release candidate, 11.0.100-rc.3.26522.148. It sets `rollForward` to `latestPatch` in place of `disable`, so a development machine builds with the pin or with a later patch of the band it holds. CI installs exactly the pin, alone in a folder of its own, so only a commit that moves the pin changes the SDK CI uses.
@@ -1429,3 +1429,16 @@ Forty decisions were taken while implementing the declarations, member selection
 - **Declined:**
   - Keeping `disable` with the pin moved: the next update that replaces a patch fails every build again.
   - CI installing the SDK from `global-json-file`: setup-dotnet installs the newest patch of the band for a pin that rolls forward, so a new patch would change a result with no commit.
+
+<a id="d95"></a>
+
+## D95 — Nexo takes its SDK patches through Dev Workflows' taker
+
+*December 9, 2026*
+
+- **Kind:** Process, approved.
+- **Decision:** Nexo takes each new patch of the .NET SDK it pins through Dev Workflows' [SDK taker](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.14/README.md#the-sdk-taker), and the pin moves from `nuget/global.json` to `global.json` at the repository's root, the one file the taker reads. `dotnet` finds `global.json` from its working directory up, so the pin applies in `nuget/` as before. The taker runs once the owner installs its GitHub App on the repository and the rulesets let it bypass Pull requests.
+- **Why:**
+  - A patch then reaches `dev` within a day, through an integration run of the full gate, so CI builds with the patch a machine that takes Microsoft's updates already has, as the update [D94](#d94) answers showed.
+  - At the root, the pin sits outside the package project's folder, so the package can't carry it as content, which the project needed a rule against.
+- **Declined:** a request that Dev Workflows' taker read a `global.json` below the root: Nexo would wait on another project's release for what moving one file gives it now.

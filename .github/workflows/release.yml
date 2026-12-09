@@ -53,10 +53,10 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
 
-      # The SDK nuget/global.json pins, exactly, as the gate installs it.
+      # The SDK global.json pins, exactly, as the gate installs it.
       - name: Read the pinned SDK
         id: sdk
-        run: echo "version=$(jq -r .sdk.version nuget/global.json)" >> "$GITHUB_OUTPUT"
+        run: echo "version=$(jq -r .sdk.version global.json)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         env:
           DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet

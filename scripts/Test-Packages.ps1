@@ -129,7 +129,7 @@ try {
     Write-Host 'Installing the NuGet package into a consumer'
     $nugetConsumer = New-Item -ItemType Directory -Path (Join-Path $work 'nuget')
     Get-ChildItem -LiteralPath (Join-Path $packages 'nuget-consumer') -File | Copy-Item -Destination $nugetConsumer
-    Copy-Item -LiteralPath (Join-Path $root 'nuget' 'global.json') -Destination $nugetConsumer
+    Copy-Item -LiteralPath (Join-Path $root 'global.json') -Destination $nugetConsumer
     $feed = [System.Security.SecurityElement]::Escape($Directory)
     Set-Content -LiteralPath (Join-Path $nugetConsumer 'NuGet.config') -Value @"
 <?xml version="1.0" encoding="utf-8"?>
