@@ -102,10 +102,16 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
-      # The SDK nuget/global.json pins, which the build requires exactly.
+      # The SDK nuget/global.json pins, exactly, alone in a folder of its own, so only a commit that moves the pin changes the SDK the build uses.
+      # From global-json-file, setup-dotnet would install the newest patch of the pin's feature band, since the pin rolls forward to the latest patch.
+      - name: Read the pinned SDK
+        id: sdk
+        run: echo "version=$(jq -r .sdk.version nuget/global.json)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
         with:
-          global-json-file: nuget/global.json
+          dotnet-version: ${{ steps.sdk.outputs.version }}
 
       # The full gate's packing and verification, but on an outside contributor's pull request, which runs the fast gate.
       - name: Build, pack and verify the packages

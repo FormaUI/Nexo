@@ -1413,3 +1413,19 @@ Forty decisions were taken while implementing the declarations, member selection
 - **Declined:**
   - Publishing daily builds before `1.0.0`, which the release allows: Nexo's hosts take its previews, released when a change is ready, and a daily build would add a feed nobody installs from.
   - Dev Workflows' `actions/documents` in place of Nexo's link test, though it now checks links at `main` and at a commit as well: the link test runs in the suite, for every contributor, with no checkout of Dev Workflows, and it holds the release's links and pins, and the links into Versioning, which the shared check doesn't. Running both would check each link twice.
+
+<a id="d94"></a>
+
+## D94 — Nexo rolls forward to the SDK's latest patch
+
+*December 9, 2026*
+
+- **Kind:** Process, approved.
+- **Decision:** `nuget/global.json` pins the .NET SDK 11.0.101, the newest patch of the 11.0.1xx feature band, in place of its release candidate, 11.0.100-rc.3.26522.148. It sets `rollForward` to `latestPatch` in place of `disable`, so a development machine builds with the pin or with a later patch of the band it holds. CI installs exactly the pin, alone in a folder of its own, so only a commit that moves the pin changes the SDK CI uses.
+- **Why:**
+  - An update of the development machine replaced its .NET SDKs with 11.0.101 on December 9, 2026, and every `dotnet` command in `nuget/` failed with "A compatible .NET SDK was not found" until the pin moved.
+  - Dev Workflows' [SDK taker](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.14/README.md#the-sdk-taker) takes a project's patches only where its pin rolls forward to the latest patch, and its integration run tries a new patch only where CI uses the pin.
+  - DOMQL and DOMQL.NET took the same SDK the same way, so the three build with one SDK.
+- **Declined:**
+  - Keeping `disable` with the pin moved: the next update that replaces a patch fails every build again.
+  - CI installing the SDK from `global-json-file`: setup-dotnet installs the newest patch of the band for a pin that rolls forward, so a new patch would change a result with no commit.
