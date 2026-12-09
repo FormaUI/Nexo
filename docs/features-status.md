@@ -23,7 +23,7 @@ The [specification](../spec/README.md) defines the contract; the [design](nexo-d
 | [Release](#release) | Done: `1.0.0-preview.4`, on language `1.0.0-preview.3`, is released |
 | [What 1.0 requires](#what-1-0-requires) | Five requirements: two hold, and one holds in part |
 | [Tooling](#tooling) | Follows 1.0, and waits for its design |
-| [Verification](#verification) | The nightly run built, to run from the next release; the SDK taker waits for the owner to start it on FormaUI; two practices planned: a Linux tier on the developer's machine, and the runs' budgets |
+| [Verification](#verification) | The nightly run built, to run from the next release; the SDK taker serves Nexo from Dev Workflows `1.0.0-preview.17` on; two practices planned: a Linux tier on the developer's machine, and the runs' budgets |
 
 - **A change is a commit,** each passing the gate, and moving each aspect once: a declaration, a test or a document takes its final form the first time the aspect changes.
 - **A language version collects the changes between two releases.** A change to either contract joins the [language history](../LANGUAGE-HISTORY.md)'s newest entry while it reads *Unreleased*, and opens the next version's entry once it is released.
@@ -153,7 +153,7 @@ References: [Syntax tree](nexo-design.md#the-syntax-tree), [tooling](nexo-design
 
 The [nightly run](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.16/docs/verification.md#the-nightly-run) is built, as [contributing](../CONTRIBUTING.md#versions-and-releases) describes `ci.yml`. GitHub runs a schedule from the default branch's workflow, so it runs from the release that brings this `ci.yml` to `main`.
 
-**The .NET SDK's patches** are taken through Dev Workflows' SDK taker, as [contributing](../CONTRIBUTING.md#versions-and-releases) sets out and [D95](decisions.md#d95) records. Its GitHub App bypasses Pull requests through FormaUI's ruleset, so the rulesets hold with the App as `-TakerApp`. The taker serves Nexo once the owner starts it on FormaUI's repositories, its App installed on each. Until then, a patch is taken by hand, in a commit of its own.
+**The .NET SDK's patches** are taken through Dev Workflows' SDK taker, as [contributing](../CONTRIBUTING.md#versions-and-releases) sets out and [D95](decisions.md#d95) records. Its GitHub App bypasses Pull requests through FormaUI's ruleset, so the rulesets hold with the App as `-TakerApp`. From Dev Workflows `1.0.0-preview.17` on, the taker serves each repository its App is installed on that holds `.github/sdk-taker.json`, as Nexo does. Until then, a patch is taken by hand, in a commit of its own.
 
 | Planned | What it needs |
 | --- | --- |
