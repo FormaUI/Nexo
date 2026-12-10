@@ -4,6 +4,8 @@ Nexo is an embeddable language with no domain of its own: the host declares the 
 
 Nexo follows [Dev Workflows `1.0.0-preview.17`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.17/README.md), whose documents at that tag govern how it versions, branches, commits, verifies, releases and packages, and what it records; [contributing](CONTRIBUTING.md#versions-and-releases) states what they leave to Nexo. This file states what is Nexo's own.
 
+@.claude/dev-workflows/rules.md
+
 ## Before making a change
 
 Read the documents that govern the affected contract:
