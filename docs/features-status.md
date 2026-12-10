@@ -20,7 +20,7 @@ The [specification](../spec/README.md) defines the contract; the [design](nexo-d
 | Work | State |
 | --- | --- |
 | [DOMQL's migration](#domqls-migration) | Done: DOMQL migrated at `1.0.0-beta.3` |
-| [Release](#release) | Done: `1.0.0-preview.4`, on language `1.0.0-preview.3`, is released |
+| [Release](#release) | `1.0.0-preview.4` is released; `1.0.0-preview.5`, on language `1.0.0-preview.3`, is unreleased |
 | [What 1.0 requires](#what-1-0-requires) | Five requirements: two hold, and one holds in part |
 | [Tooling](#tooling) | Follows 1.0, and waits for its design |
 | [Verification](#verification) | The nightly run built, to run from the next release; the SDK taker takes Nexo's SDK patches; two practices planned: a Linux tier on the developer's machine, and the runs' budgets |

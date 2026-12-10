@@ -5,6 +5,14 @@ Each release of Nexo's packages, newest first. The npm package `@formaui-net/nex
 - **An entry is dated when its release is cut,** and reads *Unreleased* until then. [Cutting a release](CONTRIBUTING.md#cut-a-release) tags its commit, and its packages are published from that tag.
 - **A change a host can notice** is listed in the newest entry while it is unreleased. Once it is released, the change opens the next version's entry, and the sources declare that version in the same commit.
 
+<a id="v1-0-0-preview-5"></a>
+
+## `1.0.0-preview.5`
+
+*Unreleased · language `1.0.0-preview.3` · definition format 38*
+
+- The NuGet package is built with the .NET SDK `11.0.101`, the first patch of .NET 11's release, in place of its release candidate, `11.0.100-rc.3.26522.148`, as [D94](docs/decisions.md#d94) and [D95](docs/decisions.md#d95) record. Both packages hold the files `1.0.0-preview.4`'s held, and their API is unchanged.
+
 <a id="v1-0-0-preview-4"></a>
 
 ## `1.0.0-preview.4`
