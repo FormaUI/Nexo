@@ -1,0 +1,97 @@
+name: Checks
+
+# The full gate's checks of one commit, which ci.yml calls: from its own commit on each occasion it checks that commit, and on the nightly run from dev, so the jobs that check dev and the code they run come from the same commit. The caller names the commit and the parts that run.
+on:
+  workflow_call:
+    inputs:
+      commit:
+        description: The commit the checks check
+        required: true
+        type: string
+      tests:
+        description: Whether the tests run
+        required: true
+        type: boolean
+      packages:
+        description: Whether the packages are built, packed and verified
+        required: true
+        type: boolean
+
+permissions:
+  contents: read
+
+# Each job ends at 15 minutes, a deadline only a run that stopped making progress meets: each takes about a minute, and a test looping in synchronous code is one the test runner can't interrupt.
+jobs:
+  tests:
+    name: Tests
+    if: inputs.tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # The whole history, since the documents link to commits a record of the past names, which the link test reads.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            tests/package-lock.json
+
+      - name: Run the tests
+        shell: pwsh
+        run: ./build.ps1 -Part Tests
+
+  packages:
+    name: Packages
+    if: inputs.packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      RELEASED: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/candidate' || startsWith(github.ref, 'refs/heads/release/')) }}
+      FULL: ${{ github.event_name != 'pull_request' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit }}
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      # The SDK global.json pins, exactly, alone in a folder of its own, so only a commit that moves the pin changes the SDK the build uses.
+      # From global-json-file, setup-dotnet would install the newest patch of the pin's feature band, since the pin rolls forward to the latest patch.
+      # The pin is read in an assignment of its own, so a pin jq can't read fails the step: bash -e ignores a substitution that fails inside echo's arguments.
+      - name: Read the pinned SDK
+        id: sdk
+        run: |
+          version=$(jq -er .sdk.version global.json)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
+        with:
+          dotnet-version: ${{ steps.sdk.outputs.version }}
+
+      # The full gate's packing and verification, but on an outside contributor's pull request, which runs the fast gate.
+      - name: Build, pack and verify the packages
+        shell: pwsh
+        run: ./build.ps1 -Part Packages -Full:($env:FULL -eq 'true')
+
+      # The packages a run of candidate or of a long-term line's branch built and verified, under the name the release's checks read them by, kept as long as GitHub allows.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: env.RELEASED == 'true'
+        with:
+          name: packages
+          path: |
+            artifacts/*.tgz
+            artifacts/*.nupkg
+            artifacts/*.snupkg
+          if-no-files-found: error
+          retention-days: 90
