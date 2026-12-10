@@ -11,6 +11,7 @@ Each release of Nexo's packages, newest first. The npm package `@formaui-net/nex
 
 *December 10, 2026 · language `1.0.0-preview.3` · definition format 38*
 
+- A manifest `1.0.0-preview.4` made is read as another implementation's, so every module given it is checked and every script resolved until it is made again, as [preparing modules](spec/runtime/modules.md#modules-preparing) sets out.
 - The NuGet package is built with the .NET SDK `11.0.101`, the first patch of .NET 11's release, in place of its release candidate, `11.0.100-rc.3.26522.148`, as [D94](docs/decisions.md#d94) and [D95](docs/decisions.md#d95) record. Both packages hold the files `1.0.0-preview.4`'s held, and their API is unchanged.
 
 <a id="v1-0-0-preview-4"></a>
