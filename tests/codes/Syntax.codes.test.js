@@ -394,7 +394,9 @@ describe('the codes of syntax errors', () => {
             const text = '# '.repeat(500_000);
 
             expect(Tokenizer.scan(text).length).toBe(500_001);
-            expect(errorThrownBy(() => nexo.parse(text))).toMatchObject({ code: 'NEXO1000', kind: 'syntax', location: { offset: 0, line: 1, column: 1 } });
+            const error = errorThrownBy(() => nexo.parse(text));
+            expect(error).toBeInstanceOf(NexoError);
+            expect(error).toMatchObject({ code: 'NEXO1000', kind: 'syntax', location: { offset: 0, line: 1, column: 1 } });
         });
 
         it('reads an interpolation that starts a line of a block whose margin is empty, as it reads one after a margin', () => {
