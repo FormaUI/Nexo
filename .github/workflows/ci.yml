@@ -25,12 +25,14 @@ concurrency:
   cancel-in-progress: true
 
 # Each action is pinned to the commit of the release named in its comment.
+# Each job ends at 15 minutes, a deadline only a run that stopped making progress meets: each takes about a minute, and a test looping in synchronous code is one the test runner can't interrupt.
 jobs:
   # The commit the run checks, and the parts it runs: every part, except on the nightly schedule, which runs the parts dev's change reaches since the gate last passed on it. A pull request from the repository's own branches runs nothing, their gate having run before their push.
   plan:
     name: Plan
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     outputs:
       commit: ${{ steps.commit.outputs.commit }}
       tests: ${{ github.event_name != 'schedule' || fromJSON(steps.reach.outputs.parts).tests }}
@@ -64,6 +66,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.tests == 'true'
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       # The whole history, since the documents link to commits a record of the past names, which the link test reads.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -88,6 +91,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.packages == 'true'
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     env:
       RELEASED: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/candidate' || startsWith(github.ref, 'refs/heads/release/')) }}
       FULL: ${{ github.event_name != 'pull_request' }}
@@ -139,6 +143,7 @@ jobs:
     needs: [plan, tests, packages]
     if: ${{ !cancelled() && needs.plan.result != 'skipped' }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - name: Hold the run to its jobs' results
         shell: pwsh
@@ -163,6 +168,7 @@ jobs:
     needs: [plan, tests, packages]
     if: ${{ !cancelled() && github.event_name == 'schedule' && contains(needs.*.result, 'failure') }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       issues: write
     steps:

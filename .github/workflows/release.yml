@@ -14,10 +14,12 @@ concurrency:
   cancel-in-progress: false
 
 # Each action is pinned to the commit of the release named in its comment.
+# The job ends at 15 minutes, a deadline only a run that stopped making progress meets, since it takes about a minute.
 jobs:
   release:
     name: Release
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     # Only a v* tag deploys to the release environment, and the feeds' trusted-publishing policies name it, so only a release tag's run publishes.
     environment: release
     permissions:
