@@ -20,10 +20,10 @@ The [specification](../spec/README.md) defines the contract; the [design](nexo-d
 | Work | State |
 | --- | --- |
 | [DOMQL's migration](#domqls-migration) | Done: DOMQL migrated at `1.0.0-beta.3` |
-| [Release](#release) | `1.0.0-preview.4` is released; `1.0.0-preview.5`, on language `1.0.0-preview.3`, is unreleased |
+| [Release](#release) | `1.0.0-preview.5` is released, on language `1.0.0-preview.3` |
 | [What 1.0 requires](#what-1-0-requires) | Five requirements: two hold, and one holds in part |
 | [Tooling](#tooling) | Follows 1.0, and waits for its design |
-| [Verification](#verification) | The nightly run built, to run from the next release; the SDK taker takes Nexo's SDK patches; two practices planned: a Linux tier on the developer's machine, and the runs' budgets |
+| [Verification](#verification) | The nightly run runs from `1.0.0-preview.5` on; the SDK taker takes Nexo's SDK patches; two practices planned: a Linux tier on the developer's machine, and the runs' budgets |
 
 - **A change is a commit,** each passing the gate, and moving each aspect once: a declaration, a test or a document takes its final form the first time the aspect changes.
 - **A language version collects the changes between two releases.** A change to either contract joins the [language history](../LANGUAGE-HISTORY.md)'s newest entry while it reads *Unreleased*, and opens the next version's entry once it is released.
@@ -134,7 +134,7 @@ References: [Syntax tree](nexo-design.md#the-syntax-tree), [tooling](nexo-design
 
 **Packages.** Both carry the implementation version `src/language/Versions.mjs` declares, and [contributing](../CONTRIBUTING.md#versions-and-releases) lists them, with what each holds and how the full gate verifies it. The gate holds the packages, the README and `nexo.info.versions` to the versions the sources declare.
 
-**Releases.** Nexo releases as [cutting a release](../CONTRIBUTING.md#cut-a-release) sets out, by Dev-Workflows' path, as [D85](decisions.md#d85) and [D91](decisions.md#d91) record. `1.0.0-beta.1` and `1.0.0-beta.2` were released before then, tagged `v1.0.0-beta.1` and `v1.0.0-beta.2`, and their packages stay unpublished. `1.0.0-preview.1` is released, tagged `v1.0.0-preview.1`, and is the first release `release.yml` published: `@formaui-net/nexo` to npm under the `preview` dist-tag, with its provenance, and `formaui-net.Nexo` to nuget.org. `1.0.0-preview.2`, whose packages change only the README they carry, is released, tagged `v1.0.0-preview.2`, and published the same way, and so are `1.0.0-preview.3`, tagged `v1.0.0-preview.3`, the first on language `1.0.0-preview.2`, and `1.0.0-preview.4`, tagged `v1.0.0-preview.4`, on language `1.0.0-preview.3`.
+**Releases.** Nexo releases as [cutting a release](../CONTRIBUTING.md#cut-a-release) sets out, by Dev-Workflows' path, as [D85](decisions.md#d85), [D91](decisions.md#d91) and [D96](decisions.md#d96) record. `1.0.0-beta.1` and `1.0.0-beta.2` were released before then, tagged `v1.0.0-beta.1` and `v1.0.0-beta.2`, and their packages stay unpublished. `1.0.0-preview.1` is released, tagged `v1.0.0-preview.1`, and is the first release `release.yml` published: `@formaui-net/nexo` to npm under the `preview` dist-tag, with its provenance, and `formaui-net.Nexo` to nuget.org. `1.0.0-preview.2`, whose packages change only the README they carry, is released, tagged `v1.0.0-preview.2`, and published the same way, and so are `1.0.0-preview.3`, tagged `v1.0.0-preview.3`, the first on language `1.0.0-preview.2`, and `1.0.0-preview.4`, tagged `v1.0.0-preview.4`, on language `1.0.0-preview.3`. `1.0.0-preview.5`, tagged `v1.0.0-preview.5`, on language `1.0.0-preview.3`, is the first released by the release command, from the candidate its gate record names, and is published the same way.
 
 **Publishing.** npm's trusted publisher names `FormaUI/Nexo`, `release.yml` and the `release` environment, and allows `npm publish`, so a release publishes to npm directly, as it does to nuget.org, and the package refuses tokens that bypass two-factor authentication, as [D86](decisions.md#d86) records. A deprecated placeholder, `@formaui-net/nexo@0.0.0`, holds npm's `latest` dist-tag until 1.0, as [D85](decisions.md#d85) records.
 
@@ -151,7 +151,7 @@ References: [Syntax tree](nexo-design.md#the-syntax-tree), [tooling](nexo-design
 
 **Nexo verifies a change as [Dev-Workflows' verification](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.21/docs/verification.md) sets out, with two practices planned.** A change's affected set runs on the developer's machine before it lands on `dev`, and CI runs the full gate on its occasions alone, as [contributing](../CONTRIBUTING.md#the-affected-set) sets out and [D92](decisions.md#d92) records. The gate records each step's time.
 
-The [nightly run](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.21/docs/verification.md#the-nightly-run) is built, as [contributing](../CONTRIBUTING.md#versions-and-releases) describes `ci.yml`. GitHub runs a schedule from the default branch's workflow, so it runs from the release that brings this `ci.yml` to `main`.
+The [nightly run](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.21/docs/verification.md#the-nightly-run) runs each night from `main`'s `ci.yml`, which `1.0.0-preview.5` brought there, as [contributing](../CONTRIBUTING.md#versions-and-releases) describes it: GitHub runs a schedule from the default branch's workflow.
 
 **The .NET SDK's patches** are taken through Dev-Workflows' SDK taker, as [contributing](../CONTRIBUTING.md#versions-and-releases) sets out and [D95](decisions.md#d95) records. Its GitHub App bypasses Pull requests through FormaUI's ruleset, so the rulesets hold with the App as `-TakerApp`. The taker runs in Dev-Workflows' automation, whose App is installed on all of FormaUI's repositories, and serves each one whose `dev-workflows.json` turns it on, as Nexo's does.
 
