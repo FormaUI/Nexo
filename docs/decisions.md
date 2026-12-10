@@ -1356,7 +1356,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D91 — Nexo follows Dev Workflows
 
-*December 5, 2026, the occasions its CI runs on set by [D92](#d92)*
+*December 5, 2026, the occasions its CI runs on set by [D92](#d92), and its concurrency by [D96](#d96)*
 
 - **Kind:** Process, approved: the owner moved every FormaUI project onto Dev Workflows, and its rules decide how CI runs.
 - **Decision:** Nexo follows [Dev Workflows `1.0.0-preview.8`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.8/README.md), FormaUI Versioning's successor, in place of the Versioning release [D84](#d84) and [D85](#d85) followed. What they decided stands, under Dev Workflows' rules.
@@ -1381,7 +1381,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D92 — CI runs on its occasions alone
 
-*December 5, 2026, its nightly issues filed through Dev Workflows' action by [D93](#d93)*
+*December 5, 2026, its nightly issues filed through Dev Workflows' action by [D93](#d93), and reported by the CI watcher by [D96](#d96)*
 
 - **Kind:** Process, approved: the owner moved every FormaUI project onto Dev Workflows, whose release decides when CI runs.
 - **Decision:** Nexo follows [Dev Workflows `1.0.0-preview.9`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.9/README.md), and `ci.yml` runs on [CI's occasions](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.9/docs/verification.md#ci-runs-on-four-occasions) alone, in place of every push [D91](#d91) ran it on.
@@ -1400,7 +1400,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D93 — Nexo takes Dev Workflows 1.0.0-preview.11
 
-*December 8, 2026*
+*December 8, 2026, its nightly issues and the schedule's concurrency group replaced by [D96](#d96)*
 
 - **Kind:** Process, approved: the owner moved every FormaUI project onto Dev Workflows, whose rules have a project take each preview promptly, in a change of its own.
 - **Decision:** Nexo follows [Dev Workflows `1.0.0-preview.11`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.11/README.md), and takes `1.0.0-preview.10`'s changes with it.
@@ -1434,7 +1434,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D95 — Nexo takes its SDK patches through Dev Workflows' taker
 
-*December 9, 2026*
+*December 9, 2026, its opt-in moved to `dev-workflows.json` by [D96](#d96)*
 
 - **Kind:** Process, approved.
 - **Decision:** Nexo takes each new patch of the .NET SDK it pins through Dev Workflows' [SDK taker](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.17/README.md#the-sdk-taker), which reads every `global.json` on `dev`. The pin is in `global.json` at the repository's root, moved from `nuget/global.json`. `dotnet` finds `global.json` from its working directory up, so the pin applies in `nuget/` as before. The taker serves Nexo where its GitHub App is installed on the repository, the rulesets let it bypass Pull requests, and `dev` holds `.github/sdk-taker.json`.
@@ -1442,3 +1442,22 @@ Forty decisions were taken while implementing the declarations, member selection
   - A patch then reaches `dev` within a day, through an integration run of the full gate, so CI builds with the patch a machine that takes Microsoft's updates already has, as the update [D94](#d94) answers showed.
   - At the root, the pin sits outside the package project's folder, so the package can't carry it as content, and the project file needs no rule against it.
 - **Declined:** keeping the pin in `nuget/global.json`, which the taker reads as well: the project file would again need a rule to keep the pin out of the package.
+
+<a id="d96"></a>
+
+## D96 — Nexo takes Dev-Workflows 1.0.0-preview.21
+
+*December 10, 2026*
+
+- **Kind:** Process, approved: the owner had Nexo pilot the release's way of releasing, and release its next version through it.
+- **Decision:** Nexo follows [Dev-Workflows `1.0.0-preview.21`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.21/README.md) in place of its `1.0.0-preview.17`, migrating as each release between them says.
+  - **Releases.** A release is the candidate's commit Nexo's known consumers tested, which the [release command](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.21/README.md#the-release-command) moves `main` to and tags, with no promotion pull request. `ci.yml`'s run on a push to `candidate` keeps a record of the commit, the version it declares and each package's digest, through `actions/gate-record`, and the release command and the release check hold the release to it. `promotion.yml` is removed, and the ruleset named Promotion lets only the admins update `main`.
+  - **The checks.** `ci.yml`'s tests and packages jobs are `checks.yml`, which `ci.yml` calls with the commit and the parts that run: at its own commit, and on the nightly run at `dev`, so the nightly run takes `dev`'s checks as `dev` holds them when the run starts. `checks.yml` landed on `dev` in a commit of its own before the `ci.yml` that calls it, since GitHub loads a called workflow even where its job is skipped.
+  - **CI's reports.** Dev-Workflows' [CI watcher](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.21/README.md#the-ci-watcher), which `dev-workflows.json` turns on, reports a failed run once, naming its failed jobs, in an issue labeled `ci-watch`, so the nightly run files no issue of its own.
+  - **Concurrency.** A run cancels only the run in progress of the same event on the same ref, `${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}`, so a run dispatched on `candidate` leaves the push run the release needs to finish.
+  - **The SDK taker** runs in Dev-Workflows' automation, which reads `dev-workflows.json` in place of `.github/sdk-taker.json`, now removed.
+  - **The name** is written Dev-Workflows, with its hyphen, in the documents in force.
+- **Why:** preview.21's releases hold a release to the commit its consumers tested and the packages its gate built, by digest, and Nexo pilots them. The releases between carry what preview.21 builds on: the checks taken from `dev`, the watcher's reports and the concurrency that lets a release's push run finish.
+- **Declined:**
+  - Taking preview.18 to preview.20 one at a time: each would be a change of its own, and Nexo needed none of them before preview.21.
+  - Keeping `actions/nightly-issues` beside the watcher, which would report each nightly failure twice.

@@ -1,6 +1,6 @@
 name: Checks
 
-# The full gate's checks of one commit, which ci.yml calls: from its own commit on each occasion it checks that commit, and on the nightly run from dev, so the jobs that check dev and the code they run come from the same commit. The caller names the commit and the parts that run.
+# The full gate's checks of one commit, which ci.yml calls: from its own commit on each occasion it checks that commit, and on the nightly run at dev, so the nightly run takes dev's own checks, as dev holds them when the run starts. The caller names the commit and the parts that run.
 on:
   workflow_call:
     inputs:
@@ -20,6 +20,7 @@ on:
 permissions:
   contents: read
 
+# Each action is pinned to the commit of the release named in its comment.
 # Each job ends at 15 minutes, a deadline only a run that stopped making progress meets: each takes about a minute, and a test looping in synchronous code is one the test runner can't interrupt.
 jobs:
   tests:
@@ -95,3 +96,12 @@ jobs:
             artifacts/*.snupkg
           if-no-files-found: error
           retention-days: 90
+
+      # The record of the commit the run checked, the version it declares and each package the run keeps, by name and digest, which the release command and the release check read. artifacts/ holds the packages the run keeps alone.
+      - uses: AlonSoft-net/Dev-Workflows/actions/gate-record@eaf0bb300c4a4fe2ff781967057aed519481a15c # v1.0.0-preview.21
+        if: env.RELEASED == 'true'
+        with:
+          commit: ${{ inputs.commit }}
+          version-command: >-
+            [regex]::Match((Get-Content src/language/Versions.mjs -Raw), "implementation = '([^']+)'").Groups[1].Value
+          packages: artifacts

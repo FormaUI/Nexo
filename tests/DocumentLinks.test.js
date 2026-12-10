@@ -10,22 +10,22 @@ const SKIPPED = new Set(['.git', '.sandbox', '.vs', '.idea', 'artifacts', 'bin',
 /** A link into Nexo's own repository by its address, as the README gives one for a reader on npm or NuGet: the ref, the file's path in it, and the anchor in that file, if one is given. */
 const OWN_ADDRESS = /^https:\/\/github\.com\/FormaUI\/Nexo\/blob\/([^/]+)\/([^#]+)(?:#(.+))?$/;
 
-/** A link into Dev Workflows' documents, by the tag of the release it names. */
+/** A link into Dev-Workflows' documents, by the tag of the release it names. */
 const DEV_WORKFLOWS_ADDRESS = /https:\/\/github\.com\/AlonSoft-net\/Dev-Workflows\/blob\/([^/]+)\//g;
 
-/** A command run from a machine's checkout of a Dev Workflows release, by the tag of the release it names. */
+/** A command run from a machine's checkout of a Dev-Workflows release, by the tag of the release it names. */
 const DEV_WORKFLOWS_CHECKOUT = /~\/\.dev-workflows\/(v[^/\s]+)\//g;
 
-/** An action of Dev Workflows' a workflow calls, by the commit it pins and the release its comment names. */
+/** An action of Dev-Workflows' a workflow calls, by the commit it pins and the release its comment names. */
 const DEV_WORKFLOWS_ACTION = /uses: AlonSoft-net\/Dev-Workflows\/\S+@(\S+) # (\S+)/g;
 
-/** A link into FormaUI Versioning's documents, the rules Nexo followed before Dev Workflows, by the tag of the release it names. */
+/** A link into FormaUI Versioning's documents, the rules Nexo followed before Dev-Workflows, by the tag of the release it names. */
 const VERSIONING_ADDRESS = /https:\/\/github\.com\/FormaUI\/Versioning\/blob\/([^/]+)\//g;
 
 /** The release of FormaUI Versioning Nexo followed. */
 const VERSIONING_RELEASE = 'v1.0.0-preview.1';
 
-/** The records of the past, whose entries keep a link to the rules as it stood when a release, a language version or a decision was made: an earlier release of Dev Workflows, or FormaUI Versioning's. */
+/** The records of the past, whose entries keep a link to the rules as it stood when a release, a language version or a decision was made: an earlier release of Dev-Workflows, or FormaUI Versioning's. */
 const RECORDS = new Set(['CHANGELOG.md', 'LANGUAGE-HISTORY.md', 'docs/decisions.md']);
 
 /** The text of a document that is in force: all of it, but for a record of the past, its preamble alone, before its first entry. */
@@ -180,7 +180,7 @@ describe('the links of Nexo\'s documents', () => {
         expect(documents.flatMap(problemsOf)).toEqual([]);
     });
 
-    it('name one release of Dev Workflows, the one Nexo follows, outside the entries of the records of the past: a document by its tag, which CLAUDE.md names, a command by its checkout, and a workflow by its full commit, with the tag beside it', () => {
+    it('name one release of Dev-Workflows, the one Nexo follows, outside the entries of the records of the past: a document by its tag, which CLAUDE.md names, a command by its checkout, and a workflow by its full commit, with the tag beside it', () => {
         const tags = documentsOf('.').flatMap(file => [...inForce(file).matchAll(DEV_WORKFLOWS_ADDRESS), ...inForce(file).matchAll(DEV_WORKFLOWS_CHECKOUT)].map(([, tag]) => tag));
         const actions = workflows().flatMap(path => [...read(path).matchAll(DEV_WORKFLOWS_ACTION)].map(([, commit, tag]) => ({ commit, tag })));
         const [tag] = tags;

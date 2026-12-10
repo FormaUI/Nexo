@@ -1,7 +1,7 @@
 name: CI
 run-name: ${{ inputs.reason }}
 
-# The full gate on the occasions CI runs, on a clean Linux machine of a fixed release, so a new image never changes a result unasked: a push of an integration branch, of candidate or of a long-term line's branch, the nightly schedule where dev moved since the gate last passed on it, a dispatch with its reason, and an outside contributor's pull request, which runs the fast gate. A push to dev or to a fix or feature branch runs nothing here, since its gate ran before the push. The run of a push to candidate or to a long-term line's branch keeps the packages for the release to publish.
+# The full gate on the occasions CI runs, on a clean Linux machine of a fixed release, so a new image never changes a result unasked: a push of an integration branch, of candidate or of a long-term line's branch, the nightly schedule where dev moved since the gate last passed on it, a dispatch with its reason, and an outside contributor's pull request, which runs the fast gate. A push to dev or to a fix or feature branch runs nothing here, since its gate ran before the push. The run of a push to candidate or to a long-term line's branch keeps the packages for the release to publish, and the record of the commit it checked, its version and its packages, which the release holds to.
 on:
   push:
     branches: [candidate, 'integration/**', 'release/**']
@@ -19,13 +19,13 @@ permissions:
   contents: read
   actions: read
 
-# A newer run on a ref supersedes the one in progress. The scheduled run checks dev from main's workflow, so it has a group of its own, and only the next scheduled run supersedes it.
+# A newer run of the same event on a ref supersedes the one in progress, and a run of another event never does: a run dispatched on candidate leaves the push run the release needs to finish, and one dispatched on main leaves the nightly run's check of dev to finish.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'schedule' && 'schedule' || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 # Each action is pinned to the commit of the release named in its comment.
-# Each job ends at 15 minutes, a deadline only a run that stopped making progress meets: each takes about a minute, and a test looping in synchronous code is one the test runner can't interrupt.
+# Each job ends at 15 minutes, a deadline only a run that stopped making progress meets: each takes about a minute, and a test looping in synchronous code is one the test runner can't interrupt. checks.yml's jobs end at it too.
 jobs:
   # The commit the run checks, and the parts it runs: every part, except on the nightly schedule, which runs the parts dev's change reaches since the gate last passed on it. A pull request from the repository's own branches runs nothing, their gate having run before their push.
   plan:
@@ -53,7 +53,7 @@ jobs:
       - name: Work out what dev's change reaches
         id: reach
         if: github.event_name == 'schedule'
-        uses: AlonSoft-net/Dev-Workflows/actions/reach@2d091dce8b3253c6362c3b778da231d72c4770bc # v1.0.0-preview.17
+        uses: AlonSoft-net/Dev-Workflows/actions/reach@eaf0bb300c4a4fe2ff781967057aed519481a15c # v1.0.0-preview.21
         with:
           commit: ${{ steps.commit.outputs.commit }}
           ref: refs/heads/dev
@@ -61,86 +61,31 @@ jobs:
             tests: *
             packages: src/* scripts/bundle.mjs scripts/Test-Packages.ps1 scripts/packages/* nuget/* global.json build.ps1 package.json package-lock.json tests/package-lock.json README.md LICENSE NOTICE .editorconfig .gitattributes
 
-  tests:
-    name: Tests
+  # The checks of the commit the run checks, from checks.yml: at this commit, or on the nightly run at dev, so the jobs that check dev are dev's own and a change to them reaches the nightly run before its release. A schedule runs the default branch's workflow, which calls them at dev, and only where dev's change reaches a part.
+  checks:
+    name: Checks
     needs: plan
-    if: needs.plan.outputs.tests == 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      # The whole history, since the documents link to commits a record of the past names, which the link test reads.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ needs.plan.outputs.commit }}
-          fetch-depth: 0
+    if: github.event_name != 'schedule'
+    uses: ./.github/workflows/checks.yml
+    with:
+      commit: ${{ needs.plan.outputs.commit }}
+      tests: ${{ needs.plan.outputs.tests == 'true' }}
+      packages: ${{ needs.plan.outputs.packages == 'true' }}
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            tests/package-lock.json
-
-      - name: Run the tests
-        shell: pwsh
-        run: ./build.ps1 -Part Tests
-
-  packages:
-    name: Packages
+  checks-of-dev:
+    name: Checks of dev
     needs: plan
-    if: needs.plan.outputs.packages == 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    env:
-      RELEASED: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/candidate' || startsWith(github.ref, 'refs/heads/release/')) }}
-      FULL: ${{ github.event_name != 'pull_request' }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ needs.plan.outputs.commit }}
-
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: package-lock.json
-
-      # The SDK global.json pins, exactly, alone in a folder of its own, so only a commit that moves the pin changes the SDK the build uses.
-      # From global-json-file, setup-dotnet would install the newest patch of the pin's feature band, since the pin rolls forward to the latest patch.
-      # The pin is read in an assignment of its own, so a pin jq can't read fails the step: bash -e ignores a substitution that fails inside echo's arguments.
-      - name: Read the pinned SDK
-        id: sdk
-        run: |
-          version=$(jq -er .sdk.version global.json)
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
-        env:
-          DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
-        with:
-          dotnet-version: ${{ steps.sdk.outputs.version }}
-
-      # The full gate's packing and verification, but on an outside contributor's pull request, which runs the fast gate.
-      - name: Build, pack and verify the packages
-        shell: pwsh
-        run: ./build.ps1 -Part Packages -Full:($env:FULL -eq 'true')
-
-      # The packages a run of candidate or of a long-term line's branch built and verified, under the name the release's checks read them by, kept as long as GitHub allows.
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: env.RELEASED == 'true'
-        with:
-          name: packages
-          path: |
-            artifacts/*.tgz
-            artifacts/*.nupkg
-            artifacts/*.snupkg
-          if-no-files-found: error
-          retention-days: 90
+    if: github.event_name == 'schedule' && (needs.plan.outputs.tests == 'true' || needs.plan.outputs.packages == 'true')
+    uses: FormaUI/Nexo/.github/workflows/checks.yml@dev
+    with:
+      commit: ${{ needs.plan.outputs.commit }}
+      tests: ${{ needs.plan.outputs.tests == 'true' }}
+      packages: ${{ needs.plan.outputs.packages == 'true' }}
 
   # The workflow's one status, the check the rulesets require. A job its condition skips counts as passed where a check is required, so the gate passes only where every job that ran passed. It runs only where the plan did, so a run that checks nothing costs nothing.
   gate:
     name: Gate
-    needs: [plan, tests, packages]
+    needs: [plan, checks, checks-of-dev]
     if: ${{ !cancelled() && needs.plan.result != 'skipped' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -161,18 +106,3 @@ jobs:
           if ($failed.Count -gt 0) {
               throw "The gate failed: $($failed -join ', ') didn't pass."
           }
-
-  # The nightly run files each job that failed as an issue labeled nightly, or adds the night to the issue already open for it, so a failure that comes back joins its issue.
-  nightly:
-    name: Nightly issues
-    needs: [plan, tests, packages]
-    if: ${{ !cancelled() && github.event_name == 'schedule' && contains(needs.*.result, 'failure') }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      issues: write
-    steps:
-      - uses: AlonSoft-net/Dev-Workflows/actions/nightly-issues@2d091dce8b3253c6362c3b778da231d72c4770bc # v1.0.0-preview.17
-        with:
-          results: ${{ toJSON(needs) }}
-          commit: ${{ needs.plan.outputs.commit }}
