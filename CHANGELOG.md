@@ -9,7 +9,7 @@ Each release of Nexo's packages, newest first. The npm package `@formaui-net/nex
 
 ## `1.0.0-preview.5`
 
-*Unreleased · language `1.0.0-preview.3` · definition format 38*
+*December 10, 2026 · language `1.0.0-preview.3` · definition format 38*
 
 - The NuGet package is built with the .NET SDK `11.0.101`, the first patch of .NET 11's release, in place of its release candidate, `11.0.100-rc.3.26522.148`, as [D94](docs/decisions.md#d94) and [D95](docs/decisions.md#d95) record. Both packages hold the files `1.0.0-preview.4`'s held, and their API is unchanged.
 
