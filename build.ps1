@@ -104,8 +104,8 @@ try {
     }
 
     # Both parts need the root's packages, which bundle Nexo, and the tests need their own as well.
-    $restored = @($root) + @(if ($testing) { $tests })
-    foreach ($folder in $restored) {
+    $packageFolders = @($root) + @(if ($testing) { $tests })
+    foreach ($folder in $packageFolders) {
         if (-not (Test-Path (Join-Path $folder 'node_modules'))) {
             Invoke-Step "Restoring $(Split-Path $folder -Leaf)" {
                 npm ci --prefix $folder --no-audit --no-fund
