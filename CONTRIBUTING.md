@@ -60,7 +60,7 @@ Keep each change focused, and follow the surrounding code's conventions. Use `.e
 
 Nexo depends on no domain and no browser: nothing in `src/` imports from outside it, which a test enforces, and its tests run in Node.
 
-A change lands on `dev` as soon as it is finished and its [affected set](#the-affected-set) passes, directly or from a branch of its own, `feature/<name>` or `fix/<name>`, as [landing work](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.17/docs/branches.md#landing-work) sets out; `main` holds the latest release, and advances only by promotion. Write each commit as [Dev Workflows' commits](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.17/docs/commits.md) set out: one purpose, passing the gate, its message a Conventional Commit with the scope `nexo`, as `fix(nexo): …`, and no attribution trailer.
+A change lands on `dev` as soon as it is finished and its [affected set](#the-affected-set) passes, directly or from a branch of its own, `feature/<name>` or `fix/<name>`, as [landing work](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.17/docs/branches.md#landing-work) sets out; `main` holds the latest release, and advances only by promotion. Write each commit as [Dev Workflows' commits](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.17/docs/commits.md) set out: one purpose, passing the gate, its message a Conventional Commit with the scope `nexo`, as `fix(nexo): …`, and no attribution trailer. The [SDK taker](#versions-and-releases)'s commits are the exception, titled by Dev Workflows without a scope.
 
 <a id="versions-and-releases"></a>
 
