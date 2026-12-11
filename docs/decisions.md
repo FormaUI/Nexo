@@ -1461,3 +1461,16 @@ Forty decisions were taken while implementing the declarations, member selection
 - **Declined:**
   - Taking preview.18 to preview.20 one at a time: each would be a change of its own, and Nexo needed none of them before preview.21.
   - Keeping `actions/nightly-issues` beside the watcher, which would report each nightly failure twice.
+
+<a id="d97"></a>
+
+## D97 — A commit's scope names an area of Nexo
+
+*December 11, 2026*
+
+- **Kind:** Process, approved: the owner aligned Nexo, DOMQL and DOMQL.NET with Dev-Workflows' commits.
+- **Decision:** a commit's scope names the area of Nexo the change belongs to, in Nexo's own vocabulary, as `resolution`, and is left out where the change spans Nexo, as [Dev-Workflows' commits](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.22/docs/commits.md) set out. The commits Dev-Workflows' commands make follow the same rule, the SDK taker's and the candidate command's among them.
+- **Why:** Dev-Workflows changes only in ways that serve every project alike, so its commands write commits by its own rule, as the candidate command's `chore: release <version>` does. A scope that names the whole project departs from that rule in every commit, and tells a reader nothing the repository doesn't.
+- **Declined:**
+  - Keeping the scope `nexo` on every commit, with the commits Dev-Workflows' commands make as exceptions.
+  - A scope option in Dev-Workflows' commands, which would serve one project's departure from its rule.
