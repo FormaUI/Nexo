@@ -60,15 +60,15 @@ Keep each change focused, and follow the surrounding code's conventions. Use `.e
 
 Nexo depends on no domain and no browser: nothing in `src/` imports from outside it, which a test enforces, and its tests run in Node.
 
-A change lands on `dev` as soon as it is finished and its [affected set](#the-affected-set) passes, directly or from a branch of its own, `feature/<name>` or `fix/<name>`, as [landing work](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.21/docs/branches.md#landing-work) sets out; `main` holds the latest release, and only the release command moves it. Write each commit as [Dev-Workflows' commits](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.21/docs/commits.md) set out: one purpose, passing the gate, its message a Conventional Commit with the scope `nexo`, as `fix(nexo): …`, and no attribution trailer. The [SDK taker](#versions-and-releases)'s commits are the exception, titled by Dev-Workflows without a scope.
+A change lands on `dev` as soon as it is finished and its [affected set](#the-affected-set) passes, directly or from a branch of its own, `feature/<name>` or `fix/<name>`, as [landing work](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.22/docs/branches.md#landing-work) sets out; `main` holds the latest release, and only the release command moves it. Write each commit as [Dev-Workflows' commits](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.22/docs/commits.md) set out: one purpose, passing the gate, its message a Conventional Commit with the scope `nexo`, as `fix(nexo): …`, and no attribution trailer. The [SDK taker](#versions-and-releases)'s commits are the exception, titled by Dev-Workflows without a scope.
 
 <a id="versions-and-releases"></a>
 
 ## Versions and releases
 
-Nexo follows [Dev-Workflows `1.0.0-preview.21`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.21/README.md), the rules a project versions, branches, commits, verifies, releases and packages by, and records what outlives a session by. Nexo states here what those rules leave to a project.
+Nexo follows [Dev-Workflows `1.0.0-preview.22`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.22/README.md), the rules a project versions, branches, commits, verifies, releases and packages by, and records what outlives a session by. Nexo states here what those rules leave to a project.
 
-**The public contract,** which the [stages](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.21/docs/versions.md#stages)' promises cover:
+**The public contract,** which the [stages](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.22/docs/versions.md#stages)' promises cover:
 
 - the language's syntax and semantics, as the [language contract](spec/README.md#the-language) states them;
 - the runtime's API, as the [runtime contract](spec/README.md#the-runtime) states it and `src/nexo.d.ts` declares it;
@@ -86,7 +86,7 @@ Nexo follows [Dev-Workflows `1.0.0-preview.21`](https://github.com/AlonSoft-net/
 
 <a id="the-affected-set"></a>
 
-**The affected set.** The gate has two parts, and a change's affected set is the parts it reaches, as `ci.yml` names them to Dev-Workflows' [`actions/reach`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.21/README.md#the-checks) for the nightly run. `./build.ps1 -Part` runs one part alone.
+**The affected set.** The gate has two parts, and a change's affected set is the parts it reaches, as `ci.yml` names them to Dev-Workflows' [`actions/reach`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.22/README.md#the-checks) for the nightly run. `./build.ps1 -Part` runs one part alone.
 
 | Part | What it runs | What reaches it |
 | --- | --- | --- |
@@ -101,13 +101,13 @@ A change lands on `dev` once its affected set passes on the developer's machine:
 
 | Workflow | Runs on | What it does |
 | --- | --- | --- |
-| `ci.yml` | [CI's occasions](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.21/docs/verification.md#ci-runs-on-four-occasions) alone: a push of an integration branch, `integration/<name>`, of `candidate` or of a long-term line's branch, `release/X.Y`; the nightly schedule; a run a person dispatches, giving its reason; and an outside contributor's pull request | The full gate, through `checks.yml`, on the commit the run checks. The nightly run checks `dev` where it moved since the gate last passed on it, with `dev`'s own `checks.yml`, and runs the parts its change reaches. A commit it failed on isn't checked again until `dev` moves, but a run that was cancelled or failed in the infrastructure gets one retry. An outside contributor's pull request runs the fast gate. The run of a push to `candidate` or to a long-term line's branch keeps the packages it verified as its `packages` artifact, and its record of the commit, the version and each package's digest as its `gate-record` artifact, through Dev-Workflows' `actions/gate-record`. Its `Gate` job gives the run's one status: every part that ran passed |
+| `ci.yml` | [CI's occasions](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.22/docs/verification.md#ci-runs-on-four-occasions) alone: a push of an integration branch, `integration/<name>`, of `candidate` or of a long-term line's branch, `release/X.Y`; the nightly schedule; a run a person dispatches, giving its reason; and an outside contributor's pull request | The full gate, through `checks.yml`, on the commit the run checks. The nightly run checks `dev` where it moved since the gate last passed on it, with `dev`'s own `checks.yml`, and runs the parts its change reaches. A commit it failed on isn't checked again until `dev` moves, but a run that was cancelled or failed in the infrastructure gets one retry. An outside contributor's pull request runs the fast gate. The run of a push to `candidate` or to a long-term line's branch keeps the packages it verified as its `packages` artifact, and its record of the commit, the version and each package's digest as its `gate-record` artifact, through Dev-Workflows' `actions/gate-record`. Its `Gate` job gives the run's one status: every part that ran passed |
 | `checks.yml` | A call from `ci.yml`, given the commit and the parts that run | The full gate's parts, each a job of its own: `Tests`, and `Packages`, which builds, packs and verifies the packages |
-| `release.yml` | A `v*` tag's push, in the `release` environment, which only `v*` tags deploy to | The [release check](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.21/docs/releases.md#the-release-check), then the full gate's packages attached to the tag's GitHub release with their digests, and published through trusted publishing |
+| `release.yml` | A `v*` tag's push, in the `release` environment, which only `v*` tags deploy to | The [release check](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.22/docs/releases.md#the-release-check), then the full gate's packages attached to the tag's GitHub release with their digests, and published through trusted publishing |
 
-`dev` and `main` require `ci.yml`'s `Gate`, and only the admins update `main`, as the [rulesets](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.21/README.md#the-rulesets-command) Dev-Workflows defines hold them. A push to `dev` meets `Gate` through the admins' bypass, its gate having run before the push, and the release command moves `main`.
+`dev` and `main` require `ci.yml`'s `Gate`, and only the admins update `main`, as the [rulesets](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.22/README.md#the-rulesets-command) Dev-Workflows defines hold them. A push to `dev` meets `Gate` through the admins' bypass, its gate having run before the push, and the release command moves `main`.
 
-**The .NET SDK's patches** reach `dev` through Dev-Workflows' [SDK taker](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.21/README.md#the-sdk-taker), as [D95](docs/decisions.md#d95) records. It takes each new patch of the feature band `global.json` pins in a commit of its own, `build: take the .NET SDK <version>`, on `integration/sdk-<version>`, where `ci.yml` runs the full gate, and fast-forwards `dev` to it once that run passes. Nexo's `dev-workflows.json`, at the repository's root, turns on the taker, and Dev-Workflows' [CI watcher](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.21/README.md#the-ci-watcher) for `ci.yml`'s daily run, both in Dev-Workflows' automation. The watcher reports each failed run once, naming its failed jobs, and a nightly run that's overdue, in an issue labeled `ci-watch`.
+**The .NET SDK's patches** reach `dev` through Dev-Workflows' [SDK taker](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.22/README.md#the-sdk-taker), as [D95](docs/decisions.md#d95) records. It takes each new patch of the feature band `global.json` pins in a commit of its own, `build: take the .NET SDK <version>`, on `integration/sdk-<version>`, where `ci.yml` runs the full gate, and fast-forwards `dev` to it once that run passes. Nexo's `dev-workflows.json`, at the repository's root, turns on the taker, and Dev-Workflows' [CI watcher](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.22/README.md#the-ci-watcher) for `ci.yml`'s daily run, both in Dev-Workflows' automation. The watcher reports each failed run once, naming its failed jobs, and a nightly run that's overdue, in an issue labeled `ci-watch`.
 
 **The records.** Nexo keeps its decisions in [decisions](docs/decisions.md), each with why and what was turned down. The [status overview](docs/features-status.md) keeps where Nexo stands, the [work that remains](docs/features-status.md#remaining-work), and the [requests](docs/features-status.md#requests) Nexo files with another project or answers for one.
 
@@ -124,25 +124,25 @@ The full gate verifies each, as `scripts/Test-Packages.ps1` sets out. The [chang
 
 ## Cut a release
 
-A release is the candidate Nexo's known consumers tested, moved to `main` and tagged there, as [Dev-Workflows' releases](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.21/docs/releases.md#releasing-a-candidate) set out. Publishing its packages is the step after it. The maintainer starts a release, and runs Dev-Workflows' commands from the checkout of the release Nexo follows, in a clone of Nexo on `dev`, while work goes on landing on `dev`:
+A release is the candidate Nexo's known consumers tested, moved to `main` and tagged there, as [Dev-Workflows' releases](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.22/docs/releases.md#releasing-a-candidate) set out. Publishing its packages is the step after it. The maintainer starts a release, and runs Dev-Workflows' commands from the checkout of the release Nexo follows, in a clone of Nexo on `dev`, while work goes on landing on `dev`:
 
 1. **Set the release on `dev`.** Check that `src/language/Versions.mjs` declares the release's version and the changelog's newest entry names it, and date the language history's newest entry where it reads *Unreleased*.
-2. **Select the candidate.** The [candidate command](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.21/README.md#the-candidate-command) dates the changelog's newest entry by the day of the release, in a commit on `dev`, and moves `candidate` to `dev`'s tip, where `ci.yml` runs the full gate and records it. Run again, it says whether the gate has passed.
+2. **Select the candidate.** The [candidate command](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.22/README.md#the-candidate-command) dates the changelog's newest entry by the day of the release, in a commit on `dev`, and moves `candidate` to `dev`'s tip, where `ci.yml` runs the full gate and records it. Run again, it says whether the gate has passed.
 
    ```powershell
-   pwsh -NoProfile -File ~/.dev-workflows/v1.0.0-preview.21/commands/New-Candidate.ps1 -Repository FormaUI/Nexo -Version <version> -Path .
+   pwsh -NoProfile -File ~/.dev-workflows/v1.0.0-preview.22/commands/New-Candidate.ps1 -Repository FormaUI/Nexo -Version <version> -Path .
    ```
 
-3. **Test it.** Each known consumer tests the candidate's commit, as [pre-testing a candidate](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.21/docs/requests.md#pre-testing-a-candidate) sets out. A fix lands on `dev`, and the candidate command, run again with `-Replace` and `dev`'s tip, makes that tip the candidate, which runs its own gate and its own round of tests.
-4. **Release it.** The [release command](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.21/README.md#the-release-command), given the tested commit, holds the release to the gate's record and the release's other checks, signs the release's annotated tag, `v<version>`, and pushes it with `main` moved to that commit, in one atomic push. A pushed tag is never moved or deleted.
+3. **Test it.** Each known consumer tests the candidate's commit, as [pre-testing a candidate](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.22/docs/requests.md#pre-testing-a-candidate) sets out. A fix lands on `dev`, and the candidate command, run again with `-Replace` and `dev`'s tip, makes that tip the candidate, which runs its own gate and its own round of tests.
+4. **Release it.** The [release command](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.22/README.md#the-release-command), given the tested commit, holds the release to the gate's record and the release's other checks, signs the release's annotated tag, `v<version>`, and pushes it with `main` moved to that commit, in one atomic push. A pushed tag is never moved or deleted.
 
    ```powershell
-   pwsh -NoProfile -File ~/.dev-workflows/v1.0.0-preview.21/commands/New-Release.ps1 -Repository FormaUI/Nexo -Version <version> -Commit <the tested commit> -Path .
+   pwsh -NoProfile -File ~/.dev-workflows/v1.0.0-preview.22/commands/New-Release.ps1 -Repository FormaUI/Nexo -Version <version> -Commit <the tested commit> -Path .
    ```
 
 5. **Publish it.** The tag's push runs `release.yml`, which publishes both packages. A run that fails runs again for the same tag, and publishes what each feed lacks.
 
-After a release, the next change a host can notice opens the changelog's next entry, and the next change to either contract the language history's, as [advancing a version](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.21/docs/versions.md#advancing-a-version) sets out.
+After a release, the next change a host can notice opens the changelog's next entry, and the next change to either contract the language history's, as [advancing a version](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.22/docs/versions.md#advancing-a-version) sets out.
 
 ## Measure performance
 
