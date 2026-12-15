@@ -1,8 +1,9 @@
 # Decisions
 
-Decisions taken without stopping to ask, kept here so they can be reviewed and reversed.
+Every decision a later session must keep, the maintainer's or a session's own, kept here so it can be reviewed.
 
-- Each entry says what was decided, why, and what was declined.
+- Each entry says what was decided, who decided it and when, why, and what was declined, as [Dev-Workflows' records](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.1/docs/records.md#what-outlives-a-session) set out.
+- A decision that changes keeps its entry, whose date line names the entry that replaces it, or the part it replaces.
 - A rule a decision settles is stated in the [specification](../spec/README.md) too.
 - Questions not yet decided are in the status overview's [open decisions](features-status.md#open-decisions).
 
@@ -17,7 +18,7 @@ Each entry is of one kind, or of both contracts' where its rule is stated in eac
 | Implementation limitation | Where the implementation falls short of the contract, recorded in the status overview until it closes | The contract, once it closes |
 | Process | How versions, records and releases are kept | — |
 
-After its kind, an entry says whether the owner approved it and what led to it: `Language contract, approved.`
+The line under an entry's heading gives its date and who took the decision, with the maintainer's review beside it once there is one: `*December 15, 2026, by the maintainer*`. After its kind, an entry says what led to it. The entries up to D97 keep their form, which says after the kind whether the owner approved the decision: `Language contract, approved.`
 
 <a id="d1"></a>
 
@@ -1384,7 +1385,7 @@ Forty decisions were taken while implementing the declarations, member selection
 *December 5, 2026, its nightly issues filed through Dev Workflows' action by [D93](#d93), and reported by the CI watcher by [D96](#d96)*
 
 - **Kind:** Process, approved: the owner moved every FormaUI project onto Dev Workflows, whose release decides when CI runs.
-- **Decision:** Nexo follows [Dev Workflows `1.0.0-preview.9`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.9/README.md), and `ci.yml` runs on [CI's occasions](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.9/docs/verification.md#ci-runs-on-four-occasions) alone, in place of every push [D91](#d91) ran it on.
+- **Decision:** Nexo follows [Dev Workflows `1.0.0-preview.9`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.9/README.md), and `ci.yml` runs on [CI's occasions](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.1/docs/verification.md#when-ci-runs-each-gate) alone, in place of every push [D91](#d91) ran it on.
   - **Occasions.** A push of an integration branch or of `candidate`, and a run a person dispatches with its reason, run the full gate. An outside contributor's pull request runs the fast gate. A push to `dev` or to a fix or feature branch runs nothing: the change's affected set ran before the push, and the push meets `Gate` through the admins' bypass.
   - **The nightly run.** A schedule each night checks `dev`'s tip, and `actions/reach`, given that commit and `dev`'s ref, runs the parts `dev`'s change reaches since the gate last passed on it, or none where it didn't move. Its last job files each failed part as an issue, or adds the night to the issue open for it, through `scripts/Submit-NightlyIssue.ps1`.
   - **What stands from D91:** the parts and what reaches each, the `Gate` job as the run's one status, a concurrency group for each ref, publication through `publish-packages`, and the link test's hold on the release's links and pins.
@@ -1424,7 +1425,7 @@ Forty decisions were taken while implementing the declarations, member selection
 - **Decision:** `nuget/global.json` pins the .NET SDK 11.0.101, the newest patch of the 11.0.1xx feature band, in place of its release candidate, 11.0.100-rc.3.26522.148. It sets `rollForward` to `latestPatch` in place of `disable`, so a development machine builds with the pin or with a later patch of the band it holds. CI installs exactly the pin, alone in a folder of its own, so only a commit that moves the pin changes the SDK CI uses.
 - **Why:**
   - An update of the development machine replaced its .NET SDKs with 11.0.101 on December 9, 2026, and every `dotnet` command in `nuget/` failed with "A compatible .NET SDK was not found" until the pin moved.
-  - A machine that holds a later patch of the band builds while the pin waits for Dev Workflows' [SDK taker](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.17/README.md#the-sdk-taker) to take that patch. The taker's integration run tries a new patch only where CI installs the pin.
+  - A machine that holds a later patch of the band builds while the pin waits for Dev Workflows' [SDK taker](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.1/README.md#the-sdk-taker) to take that patch. The taker's integration run tries a new patch only where CI installs the pin.
   - DOMQL and DOMQL.NET took the same SDK the same way, so the three build with one SDK.
 - **Declined:**
   - Keeping `disable` with the pin moved: the next update that replaces a patch fails every build again.
@@ -1437,7 +1438,7 @@ Forty decisions were taken while implementing the declarations, member selection
 *December 9, 2026, its opt-in moved to `dev-workflows.json` by [D96](#d96)*
 
 - **Kind:** Process, approved.
-- **Decision:** Nexo takes each new patch of the .NET SDK it pins through Dev Workflows' [SDK taker](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.17/README.md#the-sdk-taker), which reads every `global.json` on `dev`. The pin is in `global.json` at the repository's root, moved from `nuget/global.json`. `dotnet` finds `global.json` from its working directory up, so the pin applies in `nuget/` as before. The taker serves Nexo where its GitHub App is installed on the repository, the rulesets let it bypass Pull requests, and `dev` holds `.github/sdk-taker.json`.
+- **Decision:** Nexo takes each new patch of the .NET SDK it pins through Dev Workflows' [SDK taker](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.1/README.md#the-sdk-taker), which reads every `global.json` on `dev`. The pin is in `global.json` at the repository's root, moved from `nuget/global.json`. `dotnet` finds `global.json` from its working directory up, so the pin applies in `nuget/` as before. The taker serves Nexo where its GitHub App is installed on the repository, the rulesets let it bypass Pull requests, and `dev` holds `.github/sdk-taker.json`.
 - **Why:**
   - A patch then reaches `dev` within a day, through an integration run of the full gate, so CI builds with the patch a machine that takes Microsoft's updates already has, as the update [D94](#d94) answers showed.
   - At the root, the pin sits outside the package project's folder, so the package can't carry it as content, and the project file needs no rule against it.
@@ -1451,9 +1452,9 @@ Forty decisions were taken while implementing the declarations, member selection
 
 - **Kind:** Process, approved: the owner had Nexo pilot the release's way of releasing, and release its next version through it.
 - **Decision:** Nexo follows [Dev-Workflows `1.0.0-preview.21`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.21/README.md) in place of its `1.0.0-preview.17`, migrating as each release between them says.
-  - **Releases.** A release is the candidate's commit Nexo's known consumers tested, which the [release command](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.21/README.md#the-release-command) moves `main` to and tags, with no promotion pull request. `ci.yml`'s run on a push to `candidate` keeps a record of the commit, the version it declares and each package's digest, through `actions/gate-record`, and the release command and the release check hold the release to it. `promotion.yml` is removed, and the ruleset named Promotion lets only the admins update `main`.
+  - **Releases.** A release is the candidate's commit Nexo's known consumers tested, which the [release command](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.1/README.md#the-release-command) moves `main` to and tags, with no promotion pull request. `ci.yml`'s run on a push to `candidate` keeps a record of the commit, the version it declares and each package's digest, through `actions/gate-record`, and the release command and the release check hold the release to it. `promotion.yml` is removed, and the ruleset named Promotion lets only the admins update `main`.
   - **The checks.** `ci.yml`'s tests and packages jobs are `checks.yml`, which `ci.yml` calls with the commit and the parts that run: at its own commit, and on the nightly run at `dev`, so the nightly run takes `dev`'s checks as `dev` holds them when the run starts. `checks.yml` landed on `dev` in a commit of its own before the `ci.yml` that calls it, since GitHub loads a called workflow even where its job is skipped.
-  - **CI's reports.** Dev-Workflows' [CI watcher](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.21/README.md#the-ci-watcher), which `dev-workflows.json` turns on, reports a failed run once, naming its failed jobs, in an issue labeled `ci-watch`, so the nightly run files no issue of its own.
+  - **CI's reports.** Dev-Workflows' [CI watcher](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.1/README.md#the-ci-watcher), which `dev-workflows.json` turns on, reports a failed run once, naming its failed jobs, in an issue labeled `ci-watch`, so the nightly run files no issue of its own.
   - **Concurrency.** A run cancels only the run in progress of the same event on the same ref, `${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}`, so a run dispatched on `candidate` leaves the push run the release needs to finish.
   - **The SDK taker** runs in Dev-Workflows' automation, which reads `dev-workflows.json` in place of `.github/sdk-taker.json`, now removed.
   - **The name** is written Dev-Workflows, with its hyphen, in the documents in force.
@@ -1469,7 +1470,7 @@ Forty decisions were taken while implementing the declarations, member selection
 *December 11, 2026*
 
 - **Kind:** Process, approved: the owner aligned Nexo, DOMQL and DOMQL.NET with Dev-Workflows' commits.
-- **Decision:** a commit's scope names the area of Nexo the change belongs to, in Nexo's own vocabulary, as `resolution`, and is left out where the change spans Nexo, as [Dev-Workflows' commits](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.22/docs/commits.md) set out. The commits Dev-Workflows' commands make follow the same rule, the SDK taker's and the candidate command's among them.
+- **Decision:** a commit's scope names the area of Nexo the change belongs to, in Nexo's own vocabulary, as `resolution`, and is left out where the change spans Nexo, as [Dev-Workflows' commits](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.1/docs/commits.md) set out. The commits Dev-Workflows' commands make follow the same rule, the SDK taker's and the candidate command's among them.
 - **Why:** Dev-Workflows changes only in ways that serve every project alike, so its commands write commits by its own rule, as the candidate command's `chore: release <version>` does. A scope that names the whole project departs from that rule in every commit, and tells a reader nothing the repository doesn't.
 - **Declined:**
   - Keeping the scope `nexo` on every commit, with the commits Dev-Workflows' commands make as exceptions.

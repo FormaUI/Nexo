@@ -25,7 +25,7 @@ const VERSIONING_ADDRESS = /https:\/\/github\.com\/FormaUI\/Versioning\/blob\/([
 /** The release of FormaUI Versioning Nexo followed. */
 const VERSIONING_RELEASE = 'v1.0.0-preview.1';
 
-/** The records of the past, whose entries keep a link to the rules as it stood when a release, a language version or a decision was made: an earlier release of Dev-Workflows, or FormaUI Versioning's. */
+/** The records of the past, whose entries may link to an earlier release of Dev-Workflows, or to FormaUI Versioning's: a link in an account of what happened keeps the release it happened under, and so does every link of a superseded decision, while a link in a statement of what holds now, in a decision in force too, names the release Nexo follows. The test can't tell the two apart, so it leaves the entries' links to review. */
 const RECORDS = new Set(['CHANGELOG.md', 'LANGUAGE-HISTORY.md', 'docs/decisions.md']);
 
 /** The text of a document that is in force: all of it, but for a record of the past, its preamble alone, before its first entry. */
