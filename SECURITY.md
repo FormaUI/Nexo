@@ -5,7 +5,7 @@
 Please report possible vulnerabilities privately through either of these channels:
 
 - Open the repository's **Security** tab and choose **Report a vulnerability**.
-- Email [eyal@formaui.net](mailto:eyal@formaui.net).
+- Email [security@alonsoft.net](mailto:security@alonsoft.net).
 
 Include the affected Nexo version, a description of the impact and the smallest example you can provide to reproduce it. Expression text or definitions and the vocabulary involved are helpful. Please leave out credentials and other private data.
 
