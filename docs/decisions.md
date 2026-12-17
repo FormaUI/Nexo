@@ -1475,3 +1475,19 @@ Forty decisions were taken while implementing the declarations, member selection
 - **Declined:**
   - Keeping the scope `nexo` on every commit, with the commits Dev-Workflows' commands make as exceptions.
   - A scope option in Dev-Workflows' commands, which would serve one project's departure from its rule.
+
+<a id="d98"></a>
+
+## D98 — Nexo takes Dev-Workflows 1.0.0-rc.3, not 1.0.0-rc.2
+
+*December 17, 2026, by the maintainer*
+
+- **Kind:** Process, approved: the maintainer chose the release Nexo, DOMQL and DOMQL.NET take next.
+- **Decision:** Nexo stays on Dev-Workflows `1.0.0-rc.1` until `1.0.0-rc.3` is released, then takes `1.0.0-rc.3` whole, in one commit. A Nexo release cut before then takes `1.0.0-rc.2` first. Nexo leaves `1.0.0-rc.3`'s per-package versions off, so its two packages keep the one version the [changelog](../CHANGELOG.md) states.
+- **Why:**
+  - `1.0.0-rc.2` fixes a security flaw in what Nexo uses: on `1.0.0-rc.1`, the candidate and release commands run the git hooks the clone configures, its fsmonitor hook included. A project takes a release that fixes such a flaw, as [taking a release](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.1/docs/requests.md#taking-a-release) sets out. The flaw matters only while a release is cut, and none is pending.
+  - `1.0.0-rc.3` carries the same fix, so one take serves both releases.
+  - Per-package versions publish only the packages a release changed, so one of Nexo's packages could move to a version the other never carries.
+- **Declined:**
+  - Taking `1.0.0-rc.2` now, and `1.0.0-rc.3` again soon after.
+  - Turning per-package versions on, which would break the rule that both packages carry one version.
