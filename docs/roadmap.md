@@ -17,12 +17,12 @@ Nexo `1.0.0-preview.5`, on language `1.0.0-preview.3`, is released on npm and nu
 | 7 | [Another implementation's manifest checked again, and the .NET SDK's first patch](../CHANGELOG.md#100-preview5) | `1.0.0-preview.5` | 6.3 h | ☑ Released |
 | **Released** | | | **75.4 h** | |
 | 8 | Dev-Workflows `1.0.0-rc.6`, its release workflow, and the records to its documentation standard | `1.0.0-preview.6` | 2.4 h | ☑ On dev |
-| 9 | A fuzzing test in the gate | Before `1.0.0-rc.1` | — | ☐ Later |
-| 10 | Forma's scripts on DOMQL | Before `1.0.0-rc.1` | — | ☐ Later |
-| 11 | The first release candidate | `1.0.0-rc.1` | — | ☐ Later · Blocked |
-| 12 | Tooling: a tolerant reading, formatting that keeps the source form, and editor support | After `1.0.0` | — | ☐ Later · Blocked |
-| 13 | A Linux tier on the developer's machine | — | — | ☐ Later |
-| 14 | The runs' budgets | — | — | ☐ Later |
+| 9 | A fuzzing test in the gate | Before `1.0.0-rc.1` | ~2–5 h | ☐ Later |
+| 10 | Forma's scripts on DOMQL | Before `1.0.0-rc.1` | ~2–8 h | ☐ Later |
+| 11 | The first release candidate | `1.0.0-rc.1` | ~1–3 h | ☐ Later · Blocked |
+| 12 | Tooling: a tolerant reading, formatting that keeps the source form, and editor support | After `1.0.0` | ~20–60 h | ☐ Later · Blocked |
+| 13 | A Linux tier on the developer's machine | — | ~1–3 h | ☐ Later |
+| 14 | The runs' budgets | — | ~1–3 h | ☐ Later |
 
 ## Needs a decision
 
