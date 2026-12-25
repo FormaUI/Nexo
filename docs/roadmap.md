@@ -1,6 +1,6 @@
 # Roadmap
 
-**Latest release** [`1.0.0-preview.5`](../CHANGELOG.md#100-preview5) · **On dev** [`1.0.0-preview.6`](../CHANGELOG.md#100-preview6), unreleased · [Changelog](../CHANGELOG.md) · [Decisions](../DECISIONS.md) · [Requests](../REQUESTS.md) · [Catalog](catalog.md)
+**Latest release** [`1.0.0-preview.5`](../CHANGELOG.md#100-preview5) · **On dev** [`1.0.0-preview.6`](../CHANGELOG.md#100-preview6), unreleased · [Changelog](../CHANGELOG.md) · [Decisions](../DECISIONS.md) · [Requests](../REQUESTS.md) · [Catalog](catalog.md) · [Features status, retired](https://github.com/FormaUI/Nexo/blob/de05bbdf7938bf52b464959488975f8f2e51dfed/docs/features-status.md)
 
 Nexo `1.0.0-preview.5`, on language `1.0.0-preview.3`, is released on npm and nuget.org, and DOMQL builds against it. Of [what 1.0 requires](../CONTRIBUTING.md#what-1-0-requires), two requirements hold: the contracts are settled, each [deferred](#deferred) item shown to land without a break, and each release from `1.0.0-preview.1` on is published, its packages verified as consumers install them. [A fuzzing test](#9-a-fuzzing-test-in-the-gate) and [Forma's scripts on DOMQL](#10-formas-scripts-on-domql) come next, before [the first release candidate](#11-the-first-release-candidate).
 
