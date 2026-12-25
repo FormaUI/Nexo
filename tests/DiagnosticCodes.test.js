@@ -28,7 +28,8 @@ const CATALOGS = ['spec/language/errors.md', 'spec/runtime/errors.md'];
 const retired = new Set(CATALOGS.flatMap(file => codesOfTable(file, '## Retired codes')));
 const catalogued = CATALOGS.flatMap(file => codesOfTable(file));
 const catalog = new Set(catalogued.filter(code => !retired.has(code)));
-const temporary = new Set(codesOfTable('docs/features-status.md', '## Temporary implementation coverage'));
+/** The codes the implementation raises that no catalog holds yet, each a gap the roadmap's outstanding work lists until the work that removes it lands. */
+const temporary = new Set(codesOfTable('docs/roadmap.md', '## Outstanding work'));
 const used = new Set(sourcesOf(join(repositoryRoot, 'src')).flatMap(source => [...source.matchAll(/'(NEXO\d{4})'/g)].map(match => match[1])));
 
 describe('the diagnostic codes', () => {

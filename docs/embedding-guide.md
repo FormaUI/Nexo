@@ -1,6 +1,6 @@
 # Embedding Guide
 
-This guide shows how a host uses Nexo, by example: read text, declare a domain as a module, resolve a script against it, evaluate it, and follow what the evaluation reads. Each section leads with code, which runs in the gate as it is written, and the rules below it say what the code relies on. The [runtime contract](../spec/README.md#the-runtime) gives the exact rules a host relies on, the [language contract](../spec/README.md#the-language) what a script means, and the [design](nexo-design.md) how each stage works.
+This guide shows how a host uses Nexo, by example: read text, declare a domain as a module, resolve a script against it, evaluate it, and follow what the evaluation reads. Each section leads with code, which runs in the gate as it is written, and the rules below it say what the code relies on. The [runtime contract](../spec/README.md#the-runtime) gives the exact rules a host relies on, the [language contract](../spec/README.md#the-language) what a script means, and the [design](accepted/nexo-design.md) how each stage works.
 
 ## Load it
 
@@ -181,7 +181,7 @@ reads; // ['price', 'discount', 'completed']
 - `beforeInvoke` is called before each member's implementation, `afterInvoke` after each one that answered, and `afterEvaluation` once as the evaluation ends.
 - Only the reads an evaluation reaches are reported: a branch not taken reports nothing, and each evaluation reports the branch it took.
 
-The [design](nexo-design.md#evaluation) sets out every hook, maintained members' samples among them.
+The [design](accepted/nexo-design.md#evaluation) sets out every hook, maintained members' samples among them.
 
 <a id="prepare-a-host-call"></a>
 

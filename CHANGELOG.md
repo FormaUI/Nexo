@@ -5,6 +5,16 @@ Each release of Nexo's packages, newest first. The npm package `@formaui-net/nex
 - **An entry is dated when its release is cut,** and reads *Unreleased* until then. [Cutting a release](CONTRIBUTING.md#cut-a-release) tags its commit, and its packages are published from that tag.
 - **A change a host can notice** is listed in the newest entry while it is unreleased. Once it is released, the change opens the next version's entry, and the sources declare that version in the same commit.
 
+<a id="v1-0-0-preview-6"></a>
+
+## `1.0.0-preview.6`
+
+*Unreleased · language `1.0.0-preview.3` · definition format 38*
+
+### Changed behavior
+
+- The README both packages ship links into Nexo's repository at the release it ships with, `v1.0.0-preview.6`, in place of `main`, so a package's copy keeps reaching the documents it was published with. The documents it links moved: [the roadmap](docs/roadmap.md) and [the catalog](docs/catalog.md) replace the features status, and the decisions, the requests and the design are `DECISIONS.md`, `REQUESTS.md` and `docs/accepted/nexo-design.md`, as [D101](DECISIONS.md#d101) records.
+
 <a id="v1-0-0-preview-5"></a>
 
 ## `1.0.0-preview.5`
@@ -12,7 +22,7 @@ Each release of Nexo's packages, newest first. The npm package `@formaui-net/nex
 *December 10, 2026 · language `1.0.0-preview.3` · definition format 38*
 
 - A manifest `1.0.0-preview.4` made is read as another implementation's, so every module given it is checked and every script resolved until it is made again, as [preparing modules](spec/runtime/modules.md#modules-preparing) sets out.
-- The NuGet package is built with the .NET SDK `11.0.101`, the first patch of .NET 11's release, in place of its release candidate, `11.0.100-rc.3.26522.148`, as [D94](docs/decisions.md#d94) and [D95](docs/decisions.md#d95) record. Both packages hold the files `1.0.0-preview.4`'s held, and their API is unchanged.
+- The NuGet package is built with the .NET SDK `11.0.101`, the first patch of .NET 11's release, in place of its release candidate, `11.0.100-rc.3.26522.148`, as [D94](DECISIONS.md#d94) and [D95](DECISIONS.md#d95) record. Both packages hold the files `1.0.0-preview.4`'s held, and their API is unchanged.
 
 <a id="v1-0-0-preview-4"></a>
 
@@ -31,7 +41,7 @@ Each release of Nexo's packages, newest first. The npm package `@formaui-net/nex
 - `nexo.prepare(modules)` checks modules and their registration once, ahead of time, answering a preparation a host keeps as JSON. `createModule`, `createRegistry` and `registerModule` take it as `prepared`, and skip the checks it made. In a build of DOMQL on this Nexo, its own module created and registered from a preparation made DOMQL's cold import 4 to 11 ms faster in Chromium, a median of about 8 of 43 to 50, and its first resolution and registrations about 1.5 ms slower, as notations are resolved as they are first read.
 - A refusal of `root` written where no object expression encloses it, or read other than through its fields, says that a script parameter named root is read as `~root`.
 - `nexo.prepare(modules, { scripts })` resolves scripts ahead of time beside the modules, and `nexo.parse` and `registry.resolve` read them from the preparation, neither reading the text nor resolving it again. In a build of DOMQL on this Nexo, its module, a host's module, and their first query, subscription and run prepared, the first query and the registration and scripts after it took about 8.5 ms cold in Chromium, where they took about 16.5 with the modules alone prepared.
-- Nexo's own vocabulary is built and registered without the checks its tests make of it, which every start made: in Chromium, building its value types took about 2.5 ms of DOMQL's start where it took about 6.3, as [D89](docs/decisions.md#d89) records.
+- Nexo's own vocabulary is built and registered without the checks its tests make of it, which every start made: in Chromium, building its value types took about 2.5 ms of DOMQL's start where it took about 6.3, as [D89](DECISIONS.md#d89) records.
 
 <a id="v1-0-0-preview-2"></a>
 

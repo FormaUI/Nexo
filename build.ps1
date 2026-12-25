@@ -5,7 +5,7 @@ Runs the gate: the tests, the bundle, the package project's build with no warnin
 .DESCRIPTION
 The gate has two parts, which run in order where -Part names neither, and which CI runs as jobs of their own, each where a change reaches it:
 
-- Tests: the test suite, which checks the sources and every document's links and examples.
+- Tests: the test suite, which checks the sources and every document's links and examples, then the documents against Dev-Workflows' documentation standard, by scripts/Test-DocumentStandard.ps1.
 - Packages: the bundle, the package project's build with no warnings and the format check, and with -Full, both packages packed into artifacts/ and verified.
 
 Each step's time is written once the gate ends, whether it passes or fails, and added to the job's summary in CI.
@@ -74,9 +74,12 @@ function Write-StepTime {
         [pscustomobject]@{ Name = $step.Name; Time = '{0:0.0} s' -f $step.Seconds; Result = if ($step.Passed) { 'passed' } else { 'failed' } }
     }
 
+    # The names' column is as wide as the longest, so every time lines up.
+    $width = ($rows | ForEach-Object { $_.Name.Length } | Measure-Object -Maximum).Maximum
+
     Write-Host "`nEach step's time"
     foreach ($row in $rows) {
-        Write-Host ('  {0,-32} {1,8}  {2}' -f $row.Name, $row.Time, $row.Result)
+        Write-Host ('  {0} {1,8}  {2}' -f $row.Name.PadRight($width), $row.Time, $row.Result)
     }
 
     # A summary that can't be written leaves the gate's own result, and its error, as they were.
@@ -121,6 +124,14 @@ try {
             npm test --prefix $tests
             if ($LASTEXITCODE -ne 0) {
                 throw 'The tests failed.'
+            }
+        }
+
+        # The documents' places, names and records, held to Dev-Workflows' documentation standard in a process of its own, so the module the check imports stays out of the gate's.
+        Invoke-Step 'Checking the documentation standard' {
+            pwsh -NoProfile -NonInteractive -File (Join-Path $root 'scripts' 'Test-DocumentStandard.ps1')
+            if ($LASTEXITCODE -ne 0) {
+                throw "The documents don't meet the documentation standard."
             }
         }
     }

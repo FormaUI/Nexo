@@ -1,30 +1,43 @@
 # Decisions
 
+[Roadmap](docs/roadmap.md) · [Rejected proposals](docs/roadmap.md#rejected-proposals) · [Index](#index)
+
 Every decision a later session must keep, the maintainer's or a session's own, kept here so it can be reviewed.
 
-- Each entry says what was decided, who decided it and when, why, and what was declined, as [Dev-Workflows' records](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.3/docs/records.md#what-outlives-a-session) set out.
-- A decision that changes keeps its entry, whose date line names the entry that replaces it, or the part it replaces.
-- A rule a decision settles is stated in the [specification](../spec/README.md) too.
-- Questions not yet decided are in the status overview's [open decisions](features-status.md#open-decisions).
+- Each entry says what was decided, who decided it and when, why, and what was declined, as [Dev-Workflows' records](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.6/docs/records.md#what-outlives-a-session) set out.
+- A decision that changes keeps its entry, whose line ends with the entry that replaces it, or each entry that replaces a part. The replacement carries **Supersedes:** and links back.
+- A rule a decision settles is stated in the [specification](spec/README.md) too.
+- Questions not yet decided are in the roadmap's [Needs a decision](docs/roadmap.md#needs-a-decision).
+- The [index](#index) gives the areas, and each area's entries in force are listed, newest first, at the record's end.
 
 Each entry is of one kind, or of both contracts' where its rule is stated in each:
 
 | Kind | Meaning | What a host may rely on |
 | --- | --- | --- |
-| Language contract | A rule of what a script means, which the [language contract](../spec/README.md#the-language) states | The rule, from the release that states it |
-| Runtime contract | A rule of how a host binds, resolves, evaluates, declares and registers, which the [runtime contract](../spec/README.md#the-runtime) states | The rule, from the release that states it |
+| Language contract | A rule of what a script means, which the [language contract](spec/README.md#the-language) states | The rule, from the release that states it |
+| Runtime contract | A rule of how a host binds, resolves, evaluates, declares and registers, which the [runtime contract](spec/README.md#the-runtime) states | The rule, from the release that states it |
 | Current restriction | Something the contract deliberately leaves unsupported for now, refused explicitly, which a later design may lift | The refusal, until a release lifts it |
 | Implementation decision | How the implementation meets the contract, chosen and measured, as a cache's size or a copy it skips | Nothing beyond what a contract states of it: a later release may choose otherwise, measured |
-| Implementation limitation | Where the implementation falls short of the contract, recorded in the status overview until it closes | The contract, once it closes |
+| Implementation limitation | Where the implementation falls short of the contract, recorded in the roadmap's outstanding work until it closes | The contract, once it closes |
 | Process | How versions, records and releases are kept | — |
 
-The line under an entry's heading gives its date and who took the decision, with the maintainer's review beside it once there is one: `*December 15, 2026, by the maintainer*`. After its kind, an entry says what led to it. The entries up to D97 keep their form, which says after the kind whether the owner approved the decision: `Language contract, approved.`
+The line under an entry's heading gives its date and who took the decision, with the maintainer's review beside it once there is one, and ends with its force after ` · `: *In force*, *Superseded by* the entry that replaced it, or *Superseded in part by* each entry that replaced a part, naming the part, as in `*December 15, 2026, by the maintainer · In force*`. After its kind, an entry says what led to it. The entries up to D97 keep their form, which says after the kind whether the owner approved the decision: `Language contract, approved.`
+
+## Index
+
+| Area | What it decides |
+| --- | --- |
+| [Language contract](#language-contract) | A rule of what a script means |
+| [Runtime contract](#runtime-contract) | A rule of how a host binds, resolves, evaluates, declares and registers |
+| [Both contracts](#both-contracts) | A rule each contract states |
+| [Implementation](#implementation) | How the implementation meets the contract, or where it falls short |
+| [Process](#process) | How versions, records and releases are kept |
 
 <a id="d1"></a>
 
 ## D1 — The language advances to `1.0.0-alpha.39`
 
-*October 30, 2026*
+*October 30, 2026 · Superseded in part by [D66](#d66): the rule that every version names one contract*
 
 - **Kind:** Process.
 - **Decision:** the language version is `1.0.0-alpha.39`. The definition format stays at 36.
@@ -35,7 +48,7 @@ The line under an entry's heading gives its date and who took the decision, with
 
 ## D2 — The history's earliest entry covers everything before `1.0.0-alpha.33`
 
-*October 30, 2026*
+*October 30, 2026 · In force*
 
 - **Kind:** Process.
 - **Decision:** one entry, *Before `1.0.0-alpha.33`*, tells the language's origin: DOMQL's query language, its port as Lexica, and the numbering of its versions. Every version from `1.0.0-alpha.33` on has its own entry.
@@ -46,7 +59,7 @@ The line under an entry's heading gives its date and who took the decision, with
 
 ## D3 — A change belongs to the first version whose implementation has it
 
-*October 30, 2026*
+*October 30, 2026 · In force*
 
 - **Kind:** Process.
 - **Decision:** a change is listed under the first version whose implementation follows it. So lineage is in `.35`, the verbs' removal in `.37`, and the briefly enforced capital letter in no version.
@@ -57,7 +70,7 @@ The line under an entry's heading gives its date and who took the decision, with
 
 ## D4 — A history entry covers both contracts, and what breaks
 
-*October 30, 2026*
+*October 30, 2026 · In force*
 
 - **Kind:** Process.
 - **Decision:** each entry lists the language's changes and the runtime's separately, then what the version breaks.
@@ -68,7 +81,7 @@ The line under an entry's heading gives its date and who took the decision, with
 
 ## D5 — A test and a rule keep the history current
 
-*October 30, 2026*
+*October 30, 2026 · In force*
 
 - **Kind:** Process.
 - **Decision:** the alignment test requires the history's newest entry to match the specification's version. The working instructions require a version advance to add its entry.
@@ -78,7 +91,7 @@ The line under an entry's heading gives its date and who took the decision, with
 
 ## D6 — Feature status lives in the status overview
 
-*October 30, 2026*
+*October 30, 2026 · Superseded in part by [D101](#d101): the document that holds the feature tables, now the catalog*
 
 - **Kind:** Process.
 - **Decision:** the status overview takes Roslyn's feature-table shape. No separate runtime status document is added. Roslyn's people columns are left out.
@@ -89,7 +102,7 @@ The line under an entry's heading gives its date and who took the decision, with
 
 ## D7 — A feature is dated by language version
 
-*October 30, 2026*
+*October 30, 2026 · In force*
 
 - **Kind:** Process.
 - **Decision:** each feature names the language version the implementation has followed it since.
@@ -99,7 +112,7 @@ The line under an entry's heading gives its date and who took the decision, with
 
 ## D8 — A feature's state names its gaps
 
-*October 30, 2026*
+*October 30, 2026 · In force*
 
 - **Kind:** Process.
 - **Decision:** a feature's state is *Implemented*, *Implemented, with a gap*, *Implemented in part* or *Planned*, and names the gap or deferral it links to.
@@ -109,7 +122,7 @@ The line under an entry's heading gives its date and who took the decision, with
 
 ## D9 — A clarification keeps the version
 
-*October 30, 2026, narrowed the same day*
+*October 30, 2026, narrowed the same day · In force*
 
 - **Kind:** Process, approved.
 - **Decision:** a clarification of the agreed contract keeps the version. A change to the contract, new syntax or new semantics, advances it. Making the implementation follow a rule the specification already states is a fix, which keeps it too.
@@ -120,7 +133,7 @@ The line under an entry's heading gives its date and who took the decision, with
 
 ## D10 — Extension members are read with `:` alone
 
-*October 30, 2026*
+*October 30, 2026 · In force*
 
 - **Kind:** Language contract, approved.
 - **Decision:** `.` reads a type's own members and `:` reads extension members. `device.usage` is refused, giving `device:usage` (NEXO3090). The language advances to `1.0.0-alpha.40`.
@@ -132,7 +145,7 @@ The line under an entry's heading gives its date and who took the decision, with
 
 ## D11 — The last name of the extension reference is the member
 
-*October 30, 2026, revised the same day*
+*October 30, 2026, revised the same day · In force*
 
 - **Kind:** Language contract, approved.
 - **Decision:** an extension reference writes one to three names: the member, its extension's name before it, and that extension's module's before that. Each name fills its role, whatever the spacing. The rule applies to the reference, not to every name that follows it.
@@ -143,7 +156,7 @@ The line under an entry's heading gives its date and who took the decision, with
 
 ## D12 — An access's names are read by the declarations they name
 
-*October 30, 2026, revised the same day*
+*October 30, 2026, revised the same day · In force*
 
 - **Kind:** Language contract, approved.
 - **Decision:** resolution reads the names after the colon the ways their declarations allow: the first an extension member; the first an extension declaring the second; or the first a module whose extension the second is, declaring the third. Names after the member are ordinary access of its answer. One way that fits is taken, several are refused as ambiguous (NEXO3091), and a group or a named extension writes one.
@@ -155,7 +168,7 @@ The line under an entry's heading gives its date and who took the decision, with
 
 ## D13 — A member's declaration decides how it is read
 
-*October 30, 2026, revised the same day*
+*October 30, 2026, revised the same day · In force*
 
 - **Kind:** Language contract, approved.
 - **Decision:** a member declared within a type is read with `.`, and one declared within an extension with `:`, whichever module declares it and whichever type it extends. `flatten` is declared among `List<T>`'s own members, for a list of lists, a receiver narrower than `List`'s, so `lists.flatten` reads it. Nexo's module declares no extension.
@@ -167,7 +180,7 @@ The line under an entry's heading gives its date and who took the decision, with
 
 ## D14 — An extension's indexers are named
 
-*October 30, 2026, revised the same day*
+*October 30, 2026, revised the same day · In force*
 
 - **Kind:** Language contract, approved.
 - **Decision:** an extension declares indexers, each named, read `device:setting["mode"]`, through its extension and its module as any extension member is, with its signatures. Brackets after the member are its key where the member the access selects for the receiver is a named indexer, and otherwise index the member's answer. An extension declaring an indexer without a name is refused (NEXO4564), giving the named form.
@@ -179,7 +192,7 @@ The line under an entry's heading gives its date and who took the decision, with
 
 ## D15 — The codes of the new access
 
-*October 30, 2026*
+*October 30, 2026 · In force*
 
 - **Kind:** Language contract, approved.
 - **Decision:** NEXO3090 refuses an extension member read with `.`. NEXO3091 refuses names that read more than one way, and NEXO3026 a first name that names neither an extension nor an extension member. NEXO1014 keeps a colon no name follows, now `f(a: 5)` and `a ?: 0` among it. NEXO3062 covers a member no applicable extension declares as well as one a named extension does not. NEXO4564 refuses an extension's unnamed indexer. NEXO1071, which the first reading of the names used, is retired.
@@ -190,7 +203,7 @@ The line under an entry's heading gives its date and who took the decision, with
 
 ## D16 — A bound extension reference keeps its argument kinds
 
-*October 30, 2026*
+*October 30, 2026 · In force*
 
 - **Kind:** Language contract, approved.
 - **Decision:** `let keep = words:keep` then `keep(it.length > 1)` reads its argument as `words:keep(it.length > 1)` does. The receiver is still captured once, as the reference is created.
@@ -201,7 +214,7 @@ The line under an entry's heading gives its date and who took the decision, with
 
 ## D17 — A set is captured wherever a list is declared
 
-*October 30, 2026*
+*October 30, 2026 · In force*
 
 - **Kind:** Runtime contract, approved.
 - **Decision:** a host's set is accepted wherever a value is declared `List<T>`: a declared binding, a member's answer and a host call's supplied value. Its items are captured in traversal order and checked against `T`, at every depth. The list keeps no uniqueness.
@@ -212,7 +225,7 @@ The line under an entry's heading gives its date and who took the decision, with
 
 ## D18 — A function is never a collection's item, value or key
 
-*October 30, 2026*
+*October 30, 2026 · In force*
 
 - **Kind:** Language contract, approved.
 - **Decision:** a function, an arrow function, a script's function or a reference, is never a list's item, a dictionary's value or an indexer's key. Each is reported where it is found: an arrow function in text as a syntax error (NEXO1057), one in a definition as a structure error (NEXO2027), and one resolution finds as a validation error (NEXO3082). A call answering a valid item stays allowed.
@@ -223,7 +236,7 @@ The line under an entry's heading gives its date and who took the decision, with
 
 ## D19 — The revised reading is `1.0.0-alpha.41`, definition format 38
 
-*October 30, 2026*
+*October 30, 2026 · In force*
 
 - **Kind:** Process.
 - **Decision:** reading an access's names by their declarations advances the language to `1.0.0-alpha.41` and the definition format to 38. A definition records each name as written, its first holding `extension: true` and each later one `continues: true`, and resolution assigns their roles.
@@ -235,61 +248,63 @@ The line under an entry's heading gives its date and who took the decision, with
 
 ## The implementation decisions, reviewed
 
+*October 30, 2026, reviewed together · In force*
+
 Forty decisions were taken while implementing the declarations, member selection, script text and collections, and reviewed together on October 30, 2026. Each went one of four ways:
 
 - **Specified:** the specification already states it.
 - **Now specified:** behaviour the implementation had, stated in the specification by the review.
 - **Internal:** how the work landed, private code or test fixtures, with nothing a script or a host sees.
-- **Open:** a question no one has decided, moved to the status overview's [open decisions](features-status.md#open-decisions).
+- **Open:** a question no one has decided, moved to the status overview's [open decisions](https://github.com/FormaUI/Nexo/blob/de05bbdf7938bf52b464959488975f8f2e51dfed/docs/features-status.md#open-decisions).
 
 | ID | What it settled | Outcome |
 | --- | --- | --- |
-| I1 | Where a module error stands | Specified: [locations](../spec/runtime/errors.md#validation-diagnostics) |
+| I1 | Where a module error stands | Specified: [locations](spec/runtime/errors.md#validation-diagnostics) |
 | I2 | How nested declarations landed | Internal |
-| I3 | Where a nested member's collision stands | Specified: [locations](../spec/runtime/errors.md#validation-diagnostics) |
-| I4 | A type's `members` that are not a list | Now specified: [NEXO4503](../spec/runtime/errors.md#module-errors) |
-| I5 | A data property, read and never invoked | Specified: [what an implementation receives](../spec/runtime/members.md#members-what-an-implementation-receives) |
-| I6 | A structured type with no data property | Specified: [retired codes](../spec/runtime/errors.md#runtime-retired-codes) |
-| I7 | An unnamed indexer's use, `List[]` | Specified: [resolution](../spec/runtime/resolution.md#runtime-bindings-and-resolution) |
-| I8 | The indexer helper | Specified: [declaration helpers](../spec/runtime/members.md#members-declaration-helpers) |
-| I9 | Where an unnamed indexer stands | Now specified: [locations](../spec/runtime/errors.md#validation-diagnostics) |
-| I10 | A mapping's key | Now specified: [NEXO4008 and locations](../spec/runtime/errors.md#validation-diagnostics) |
-| I11 | An internal type as an extension's target | Specified: [internal declarations](../spec/runtime/modules.md#modules-internal-declarations) |
+| I3 | Where a nested member's collision stands | Specified: [locations](spec/runtime/errors.md#validation-diagnostics) |
+| I4 | A type's `members` that are not a list | Now specified: [NEXO4503](spec/runtime/errors.md#module-errors) |
+| I5 | A data property, read and never invoked | Specified: [what an implementation receives](spec/runtime/members.md#members-what-an-implementation-receives) |
+| I6 | A structured type with no data property | Specified: [retired codes](spec/runtime/errors.md#runtime-retired-codes) |
+| I7 | An unnamed indexer's use, `List[]` | Specified: [resolution](spec/runtime/resolution.md#runtime-bindings-and-resolution) |
+| I8 | The indexer helper | Specified: [declaration helpers](spec/runtime/members.md#members-declaration-helpers) |
+| I9 | Where an unnamed indexer stands | Now specified: [locations](spec/runtime/errors.md#validation-diagnostics) |
+| I10 | A mapping's key | Now specified: [NEXO4008 and locations](spec/runtime/errors.md#validation-diagnostics) |
+| I11 | An internal type as an extension's target | Specified: [internal declarations](spec/runtime/modules.md#modules-internal-declarations) |
 | I12 | Where the scalar type names live | Internal |
 | I13 | How named extension types landed | Internal |
 | I14 | Implicit type parameters of the flat form | Internal: the flat form is gone |
 | I15 | How Nexo declares its own value types | Internal |
-| I16 | When a tolerance is checked | Now specified: [numeric tolerance](../spec/runtime/members.md#what-a-member-declares-numeric-tolerance) |
+| I16 | When a tolerance is checked | Now specified: [numeric tolerance](spec/runtime/members.md#what-a-member-declares-numeric-tolerance) |
 | I17 | How the tests moved | Internal |
-| I18 | `target` refused, and a parameter as receiver | Specified: [collisions](../spec/language/modules.md#namespaces-a-modules-own-collisions) |
-| I19 | The order of inference | Specified: [binding a call's parameters](../spec/language/types.md#types-type-parameters-binding) |
-| I20 | Owner first, then specificity | Specified: [owners and extensions](../spec/language/extensions.md#extensions-owners) |
-| I21 | A cast operator's rejection | Now specified: [NEXO5004](../spec/runtime/errors.md#runtime-evaluation-errors) |
-| I22 | Deferred calls, and a value's actual type | Specified: [deferred member selection](../spec/language/types.md#types-any-deferred-selection) |
-| I23 | The shapes of a resolution's reports | Specified: [resolution](../spec/runtime/resolution.md#runtime-bindings-and-resolution) |
-| I24 | A receiver of unknown type, evaluated | Specified: [what it answers](../spec/language/types.md#receivers-of-unknown-type-what-it-answers) |
-| I25 | A callback answering `Any` | Specified: [functions passed to members](../spec/language/functions.md#functions-passed-to-members) |
-| I26 | Line endings | Specified: [line breaks](../spec/language/lexical-structure.md#line-structure-line-breaks) |
-| I27 | `import` as a keyword | Specified: [names and reserved words](../spec/language/lexical-structure.md#names-and-reserved-words) |
-| I28 | The order and conflicts of imports | Specified: [the definition](../spec/runtime/definition.md#definition) |
-| I29 | What an import makes available | Specified: [imports](../spec/language/modules.md#scripts-imports) |
-| I30 | Extension access | Now specified: [NEXO3026 and used declarations](../spec/runtime/resolution.md#runtime-bindings-and-resolution); two questions [open](features-status.md#open-decisions) then, since settled |
-| I31 | Line structure's refusals | Now specified: [where a line breaks](../spec/language/lexical-structure.md#line-structure-where-a-line-breaks) |
-| I32 | Compact text's layout | Now specified: [canonical text](../spec/runtime/definition.md#definition-canonical-text) |
-| I33 | The order a message lists types in | Now specified: [type name lookup](../spec/language/types.md#types-type-name-lookup) |
-| I34 | Lineage | Specified: [provenance](../spec/runtime/evaluation.md#runtime-results-provenance) |
-| I35 | The collection foundation | Now specified: [parameter defaults](../spec/runtime/members.md#members-parameter-declaration-keys); one question [open](features-status.md#open-decisions) then, settled by [D38](#d38) |
-| I36 | Collection expressions | Now specified: [one-line constructs](../spec/language/lexical-structure.md#line-structure-where-a-line-breaks); one question [open](features-status.md#open-decisions) then, since settled |
-| I37 | The members of collections | Specified: [list members](../spec/language/collections.md#collections-list-members) |
-| I38 | Indexer signatures | Now specified: [unnamed indexers](../spec/language/members.md#property-access-calls-and-indexers-unnamed-indexers) |
-| I39 | Ordering | Specified: [ordering](../spec/language/collections.md#collections-list-ordering) |
+| I18 | `target` refused, and a parameter as receiver | Specified: [collisions](spec/language/modules.md#namespaces-a-modules-own-collisions) |
+| I19 | The order of inference | Specified: [binding a call's parameters](spec/language/types.md#types-type-parameters-binding) |
+| I20 | Owner first, then specificity | Specified: [owners and extensions](spec/language/extensions.md#extensions-owners) |
+| I21 | A cast operator's rejection | Now specified: [NEXO5004](spec/runtime/errors.md#runtime-evaluation-errors) |
+| I22 | Deferred calls, and a value's actual type | Specified: [deferred member selection](spec/language/types.md#types-any-deferred-selection) |
+| I23 | The shapes of a resolution's reports | Specified: [resolution](spec/runtime/resolution.md#runtime-bindings-and-resolution) |
+| I24 | A receiver of unknown type, evaluated | Specified: [what it answers](spec/language/types.md#receivers-of-unknown-type-what-it-answers) |
+| I25 | A callback answering `Any` | Specified: [functions passed to members](spec/language/functions.md#functions-passed-to-members) |
+| I26 | Line endings | Specified: [line breaks](spec/language/lexical-structure.md#line-structure-line-breaks) |
+| I27 | `import` as a keyword | Specified: [names and reserved words](spec/language/lexical-structure.md#names-and-reserved-words) |
+| I28 | The order and conflicts of imports | Specified: [the definition](spec/runtime/definition.md#definition) |
+| I29 | What an import makes available | Specified: [imports](spec/language/modules.md#scripts-imports) |
+| I30 | Extension access | Now specified: [NEXO3026 and used declarations](spec/runtime/resolution.md#runtime-bindings-and-resolution); two questions [open](https://github.com/FormaUI/Nexo/blob/de05bbdf7938bf52b464959488975f8f2e51dfed/docs/features-status.md#open-decisions) then, since settled |
+| I31 | Line structure's refusals | Now specified: [where a line breaks](spec/language/lexical-structure.md#line-structure-where-a-line-breaks) |
+| I32 | Compact text's layout | Now specified: [canonical text](spec/runtime/definition.md#definition-canonical-text) |
+| I33 | The order a message lists types in | Now specified: [type name lookup](spec/language/types.md#types-type-name-lookup) |
+| I34 | Lineage | Specified: [provenance](spec/runtime/evaluation.md#runtime-results-provenance) |
+| I35 | The collection foundation | Now specified: [parameter defaults](spec/runtime/members.md#members-parameter-declaration-keys); one question [open](https://github.com/FormaUI/Nexo/blob/de05bbdf7938bf52b464959488975f8f2e51dfed/docs/features-status.md#open-decisions) then, settled by [D38](#d38) |
+| I36 | Collection expressions | Now specified: [one-line constructs](spec/language/lexical-structure.md#line-structure-where-a-line-breaks); one question [open](https://github.com/FormaUI/Nexo/blob/de05bbdf7938bf52b464959488975f8f2e51dfed/docs/features-status.md#open-decisions) then, since settled |
+| I37 | The members of collections | Specified: [list members](spec/language/collections.md#collections-list-members) |
+| I38 | Indexer signatures | Now specified: [unnamed indexers](spec/language/members.md#property-access-calls-and-indexers-unnamed-indexers) |
+| I39 | Ordering | Specified: [ordering](spec/language/collections.md#collections-list-ordering) |
 | I40 | The examples' fixtures | Internal |
 
 <a id="d20"></a>
 
 ## D20 — Whitespace never changes an access
 
-*October 30, 2026*
+*October 30, 2026 · In force*
 
 - **Kind:** Language contract, approved.
 - **Decision:** spaces and tabs between an access expression's tokens change nothing, in a property access, a computed one and an extension access, qualified or not, and decide no name's role. Whitespace never splits a token, so `? .` is no `?.`. Line breaks follow the line structure: an extension access's colon and dots are member steps, with no continuation rule of their own.
@@ -300,7 +315,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D21 — A computed name reads a type's own members
 
-*October 30, 2026*
+*October 30, 2026 · In force*
 
 - **Kind:** Language contract, approved.
 - **Decision:** `x.[name]` reads the members `.` reads, never an extension member. A computed extension access, if one is introduced, needs a design of its own.
@@ -310,7 +325,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D22 — A chosen function's call reads the contract the functions share
 
-*October 30, 2026*
+*October 30, 2026 · In force*
 
 - **Kind:** Language contract, approved, closing an implementation limitation.
 - **Decision:** a call of a local that may hold several functions reads its arguments by the contract they share, and invokes the one the local holds. They share one where every one is a reference to a module's function, bound alike, agreeing on the argument form and each parameter's kind, type, requirement, null policy and default once their receivers bind what their types write. Where they read the arguments differently, the call is refused naming where they part (NEXO3079).
@@ -321,7 +336,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D23 — The package version waits for publication
 
-*October 30, 2026, superseded by [D27](#d27) on October 31*
+*October 30, 2026 · Superseded on October 31, 2026, by [D27](#d27)*
 
 - **Kind:** Process.
 - **Decision:** the package keeps `1.0.0-alpha.37` while nothing is published. The next published package takes the version due then. Its README names it and the language version it implements, and `nexo.info.versions` names the language and definition versions.
@@ -331,7 +346,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D24 — The README's example runs as it is written
 
-*October 30, 2026*
+*October 30, 2026 · In force*
 
 - **Kind:** Process, approved.
 - **Decision:** the README's example declares a vocabulary of its own, a billing module, rather than the examples' vocabulary the specification shares. A test runs the README's JavaScript against its script, and checks the result, the type and the refusals the README states.
@@ -343,7 +358,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D25 — A performance change keeps every behaviour
 
-*October 30, 2026, narrowed October 31 after its review*
+*October 30, 2026, narrowed October 31 after its review · Superseded in part by [D74](#d74): the rule that every round agree*
 
 - **Kind:** Process.
 - **Decision:** a change made for speed or memory keeps every behaviour the contract states, errors and their paths, hook requests, metadata and the checks among them. Each change is measured alone against the commit before it, and kept only where the benchmark shows it helps. A test pins any behaviour a change reimplements, run against the code before and after it.
@@ -362,11 +377,11 @@ Forty decisions were taken while implementing the declarations, member selection
   - Copying a result's list at its length, and listing its items' identities only once an item has some, rather than for every list. Allocation measured 1% less, within what a run against an unchanged copy shows, and time could not be measured while other builds loaded the machine.
   - Fusing a chain of Nexo's own list members into one loop. It interleaves what the members evaluate, which changes the order of host calls, the first failure and what hooks hear.
 - **Adopted after [D26](#d26):**
-  - A list member of Nexo's own that answers its receiver's items relies on the check those items had, where resolution selected it, the answer keeps the receiver's item type, and that type may hold no reference, as the [design](nexo-design.md#relying-on-a-check-of-data) sets out. Paired runs measured the account summary's evaluation 6% faster in every round. The portfolio report measured between 2% and 7% faster across four runs, with slower rounds in three, so that gain is not established. These paired runs replace the single run's tenth.
+  - A list member of Nexo's own that answers its receiver's items relies on the check those items had, where resolution selected it, the answer keeps the receiver's item type, and that type may hold no reference, as the [design](docs/accepted/nexo-design.md#relying-on-a-check-of-data) sets out. Paired runs measured the account summary's evaluation 6% faster in every round. The portfolio report measured between 2% and 7% faster across four runs, with slower rounds in three, so that gain is not established. These paired runs replace the single run's tenth.
   - Every answer of Nexo's own whose type may hold neither a reference nor a value of `Any` is neither captured nor checked, where resolution selected the member, rather than the answers of its receiver's items alone. Paired runs measured the portfolio report's evaluation 15% faster, every round agreeing, and the account summary's unchanged.
   - A function given to one of Nexo's own members relies on the check its argument had, an item of the member's receiver, under the same conditions. Paired runs measured the portfolio report's evaluation 17% faster and the account summary's 8%, every round agreeing.
-- **The second pass:** the changes kept after these, each measured alone, are listed in the [design](nexo-design.md#the-second-performance-pass). Together they made the portfolio report's evaluation 57% faster, binding its customers 59%, and the account summary's evaluation 47%.
-- **The third pass:** it prepares a script faster, as the [design](nexo-design.md#the-third-performance-pass) lists. Together its changes made resolving the account summary 32.5% faster, resolving and evaluating it once 25%, and resolving and evaluating once a script of 150 fields 67%, allocating 81% less.
+- **The second pass:** the changes kept after these, each measured alone, are listed in the [design](docs/accepted/nexo-design.md#the-second-performance-pass). Together they made the portfolio report's evaluation 57% faster, binding its customers 59%, and the account summary's evaluation 47%.
+- **The third pass:** it prepares a script faster, as the [design](docs/accepted/nexo-design.md#the-third-performance-pass) lists. Together its changes made resolving the account summary 32.5% faster, resolving and evaluating it once 25%, and resolving and evaluating once a script of 150 fields 67%, allocating 81% less.
 - **Declined in the third pass:** relying on the shape of the structures Nexo's own members answer, so their answers are not copied to their declared shape again. A cast from `Any` keeps a value as it is once it belongs to the type, extra fields among them, which a later member's copy strips today; without that copy, a result would hold them.
 - **Correction:** the commit that keeps a structure's unchanged record says it saves a quarter of the portfolio report's allocation. Measured alone, it saves 9%.
 
@@ -374,10 +389,10 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D26 — Data is read-only once it passes between Nexo and its host
 
-*October 31, 2026*
+*October 31, 2026 · In force*
 
 - **Kind:** Runtime contract, approved, as the review of the first performance pass proposed it.
-- **Decision:** data that passes between Nexo and its host, in either direction, is read-only from then on, nested data included. A host changes neither the data it is given nor the data it gave, through any alias it keeps. The rule is stated in [data shared with a host](../spec/runtime/evaluation.md#runtime-shared-data). The language advances to `1.0.0-alpha.42`, and the definition format stays 38.
+- **Decision:** data that passes between Nexo and its host, in either direction, is read-only from then on, nested data included. A host changes neither the data it is given nor the data it gave, through any alias it keeps. The rule is stated in [data shared with a host](spec/runtime/evaluation.md#runtime-shared-data). The language advances to `1.0.0-alpha.42`, and the definition format stays 38.
 - **References:** a reference is no data. The host object it identifies changes as its type's contract allows, and the rule lets Nexo rely on an earlier check of data alone, never on one of a reference's membership.
 - **The boundary:** Nexo copies a binding and a value a host call projects, so the host's own data stays its own. It doesn't copy an answer, so the rule covers what a host gave as well as what it was given.
 - **Why:** the language holds every value immutable, while the runtime left a host free to change data it shares. The rule closes that gap, whatever it saves. A check of data then holds for as long as the data does.
@@ -391,23 +406,24 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D27 — Nexo enters the beta at `1.0.0-beta.1`
 
-*October 31, 2026*
+*October 31, 2026 · Superseded in part by [D84](#d84): the numbering of later versions*
 
 - **Kind:** Process, approved.
 - **Decision:** the owner moved Nexo to the beta. The language and the packages both take `1.0.0-beta.1`. Later betas number on from it, `1.0.0-beta.N`, each version advancing for its own reason as before. The definition format stays 38.
 - **The contract:** both contracts are those of `1.0.0-alpha.42`, unchanged. The version advances because its promise does: no breaking redesign is planned, and a later version that breaks this one says how to migrate.
-- **The packages:** the sources declare `1.0.0-beta.1` before it is published, since it is the version due at publication. This supersedes [D23](#d23), which kept `1.0.0-alpha.37` until then. The [changelog](../CHANGELOG.md) records each release, and the gate holds its newest entry to the versions the sources declare.
+- **The packages:** the sources declare `1.0.0-beta.1` before it is published, since it is the version due at publication. This supersedes [D23](#d23), which kept `1.0.0-alpha.37` until then. The [changelog](CHANGELOG.md) records each release, and the gate holds its newest entry to the versions the sources declare.
 - **Why:** a host reads `nexo.info.versions.language` to learn what it can rely on. A beta package implementing an alpha language would promise a stability that its contract's version denies.
 - **Declined:**
   - A bare `1.0.0-beta` for the language, as the release plan named it. The language's second beta would then be `1.0.0-beta.1`, the name the first package already carries, for another contract.
   - Moving the packages to the beta and keeping the language at `1.0.0-alpha.42`. The promise is the contract's, and the language version names the contract.
   - An empty changelog until the first change after the beta, as the plan named it. The first release is itself an entry, and the gate can check only an entry that exists.
+- **Supersedes:** [D23](#d23)
 
 <a id="d28"></a>
 
 ## D28 — The npm package is `@formaui-net/nexo`
 
-*October 31, 2026*
+*October 31, 2026 · In force*
 
 - **Kind:** Process, approved.
 - **Decision:** the npm package is `@formaui-net/nexo`, under the npm organization `formaui-net`, and publishes as public.
@@ -418,7 +434,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D29 — A host builds module errors, and an operator has a declaration type of its own
 
-*November 1, 2026*
+*November 1, 2026 · In force*
 
 - **Kind:** Runtime contract, decided while migrating DOMQL.
 - **Decision:** `NexoError.module(code, message, location)` is one of the factories a host builds its errors with, beside `structure`, `validation` and `evaluation`, and the language advances to `1.0.0-beta.2` for it. In `nexo.d.ts`, an operator is a `NexoOperatorDeclaration`, its `impl` taking `{ value, reject }`, apart from a `NexoMemberDeclaration`, whose kind is `property`, `function` or `indexer` and whose `impl` takes the member's input.
@@ -433,7 +449,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D30 — A host call answers its candidates
 
-*November 1, 2026*
+*November 1, 2026 · In force*
 
 - **Kind:** Runtime contract, decided while reviewing DOMQL's migration.
 - **Decision:** `resolution.hostCall` answers its `pointer` and its `candidates`: its declaration alone, or, while its receiver's type is unknown, every declaration that takes the call as it is written. The language advances to `1.0.0-beta.3` for it.
@@ -449,7 +465,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D31 — A host call through a value of Any is refused as it resolves
 
-*November 1, 2026*
+*November 1, 2026 · In force*
 
 - **Kind:** Language contract, decided after DOMQL's migration.
 - **Decision:** An access on a value of `Any` whose every candidate is a host call is refused as it resolves (NEXO3092). One with other candidates still resolves, and is refused as it is evaluated where its selection is a host call (NEXO5013). The language advances to `1.0.0-beta.4`.
@@ -465,7 +481,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D32 — A module's own types are named first, whatever their names
 
-*November 1, 2026*
+*November 1, 2026 · In force*
 
 - **Kind:** Language contract, decided after DOMQL's migration.
 - **Decision:** In a module's declarations, every unqualified type name follows the lookup's tiers, the module's own types first, the names of Nexo's generic types, `Any` and `Never` included. A generic type's name written alone that reaches Nexo's own is refused at registration (NEXO4070). NEXO4512 names the notation that does not parse. The language advances to `1.0.0-beta.5`.
@@ -481,7 +497,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D33 — A namespace standing alone gives the script parameter's form
 
-*November 1, 2026*
+*November 1, 2026 · In force*
 
 - **Kind:** Runtime contract, decided after DOMQL's migration.
 - **Decision:** NEXO2520, refusing a namespace that stands where a value does, names the module's namespace and gives `~Home` for the script parameter of its name, and a local of its name for `@Home` to read. The language advances to `1.0.0-beta.6`.
@@ -492,7 +508,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D34 — Origins outlive a resolution made again
 
-*November 1, 2026*
+*November 1, 2026 · In force*
 
 - **Kind:** Runtime contract, decided after DOMQL's migration.
 - **Decision:** An origin token is kept by the definition, the pointer of its expression, the declaration its resolution selects there and the candidate selected, so every resolution of one definition gives a value the same origin where it selects the same declaration. The language advances to `1.0.0-beta.7`.
@@ -507,7 +523,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D35 — A member selected as it is evaluated declares its value's tolerance
 
-*November 1, 2026*
+*November 1, 2026 · In force*
 
 - **Kind:** Runtime contract, decided after DOMQL's migration.
 - **Decision:** An evaluation records the declaration each deferred access selects, as it records a bracket's selected name, and the value's record takes that declaration's tolerance and an origin of its own for it. The language advances to `1.0.0-beta.8`.
@@ -518,7 +534,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D36 — Nexo's own types are named `Nexo.Number` where a registry's names are read
 
-*November 1, 2026*
+*November 1, 2026, approved by the maintainer on December 25, 2026 · In force*
 
 - **Kind:** Language contract, closing an open decision.
 - **Decision:** A module's declarations and a declared binding type name Nexo's own types qualified by Nexo's module, `Nexo.Number`, `Nexo.Any` and `Nexo.Never`, as they name any registered module's type. A qualified name takes no type arguments, so a generic type stays written unqualified with them. A script names Nexo's own types unqualified, and `Nexo` in a script is a local name an import gives, as before. The language advances to `1.0.0-beta.9`.
@@ -535,7 +551,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D37 — A parameter of a type parameter takes a default every type admits
 
-*November 1, 2026*
+*November 1, 2026, approved by the maintainer on December 25, 2026 · In force*
 
 - **Kind:** Language contract, closing an open decision.
 - **Decision:** A parameter whose type writes a type parameter takes a default every type it may bind to admits: null where its type is nullable, `T?`, and a list of none of its values, `[]` for `List<T>` or `[null]` for `List<T?>`. Any other default is refused when the module is registered (NEXO4548). The language advances to `1.0.0-beta.10`.
@@ -551,7 +567,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D38 — A parameter is required and propagates null unless it says otherwise
 
-*November 1, 2026*
+*November 1, 2026, approved by the maintainer on December 25, 2026 · In force*
 
 - **Kind:** Runtime contract, closing a gap between the specification and the code.
 - **Decision:** A parameter may leave out `required` and `nulls`. Left out, `required` is `true` unless the parameter declares a `default`, and `nulls` is `propagate`, but for a function parameter, which takes none. The module's copy writes both. The language advances to `1.0.0-beta.11`.
@@ -567,7 +583,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D39 — A declaration helper writes every option it is given
 
-*November 1, 2026*
+*November 1, 2026, approved by the maintainer on December 25, 2026 · In force*
 
 - **Kind:** Runtime contract, closing gaps between the specification and the code.
 - **Decision:** Each declaration helper that takes options writes every key they give over the defaults it creates, and leaves none out, so `createModule` validates what a host wrote. `createPredicateParameterDeclaration` takes options, as `createExpressionParameterDeclaration` does. A value parameter declaring `context` is refused (NEXO4030), and a type's copy leaves out a key holding `undefined`, as every other declaration's does. The language advances to `1.0.0-beta.12`.
@@ -584,13 +600,13 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D40 — Membership and distinctness compare values of a key type alone
 
-*November 1, 2026*
+*November 1, 2026, approved by the maintainer on December 25, 2026 · In force*
 
 - **Kind:** Language contract, closing gaps between the specification and the code.
 - **Decision:** `contains`, `indexOf` and `distinct` compare the items of a list whose item type is a key type alone, and `distinctBy` keys of one; anything else is refused where it is resolved (NEXO3083), whose condition now covers every value key equality compares, and, for a call selected as it is evaluated, where its receiver's actual type is found (NEXO5042). The language advances to `1.0.0-beta.13`.
 - **Why:**
   - The specification says these members compare by key equality, which defines no equality of an object, a list, a structured value or a value of `Any`. The evaluator compared them by identity instead, so two equal lists were distinct, an answer no rule of the language gives.
-  - The equality of those values is [deferred](features-status.md#deferred): it needs its hashing, its type identity and its capture designed together. A current restriction is refused explicitly, never answered by an accident of the host language.
+  - The equality of those values is [deferred](docs/roadmap.md#deferred): it needs its hashing, its type identity and its capture designed together. A current restriction is refused explicitly, never answered by an accident of the host language.
   - A dictionary's keys already followed the rule: `toDictionary` and `groupBy` refuse a key of another type. `distinctBy`, which keys its items the same way, was the exception.
 - **Declined:**
   - Defining structural equality for these members now, which would decide alone what the deferred design decides for every key.
@@ -601,10 +617,10 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D41 — A dictionary records no lineage of its entries
 
-*November 1, 2026*
+*November 1, 2026, approved by the maintainer on December 25, 2026 · In force*
 
 - **Kind:** Runtime contract, stated where the specification was silent, closing a gap between it and the collections proposal.
-- **Decision:** A dictionary's record is its origin and its tolerance alone, whichever member answered it, its `where` and `select` among them. [Provenance](../spec/runtime/evaluation.md#runtime-results-provenance) now says so. The language version stays `1.0.0-beta.13`: every implementation of it already answers so, and no host can tell the statement from its absence.
+- **Decision:** A dictionary's record is its origin and its tolerance alone, whichever member answered it, its `where` and `select` among them. [Provenance](spec/runtime/evaluation.md#runtime-results-provenance) now says so. The language version stays `1.0.0-beta.13`: every implementation of it already answers so, and no host can tell the statement from its absence.
 - **Why:**
   - The collections proposal's decision 9 kept a retained item's metadata through filtering. The specification states that rule for a list's members, and a dictionary has nothing for it to keep: no projection builds one, `toDictionary` and `groupBy` record no lineage, and a collection expression and a binding record none, so no dictionary's entries carry records, sources or provenance.
   - A list's `select` describes its items by its own record, so a dictionary's `select` describing its values by its own record is the rule the list follows.
@@ -615,7 +631,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D42 — Each condition has its code, and a code that is never raised retires
 
-*November 1, 2026*
+*November 1, 2026, approved by the maintainer on December 25, 2026 · In force*
 
 - **Kind:** Language and runtime contracts, closing gaps between the specification and the code.
 - **Decision:** NEXO5012 keeps a deferred access whose receiver's actual type has no member of its name, and each condition it shared takes a code of its own, NEXO5043 to NEXO5050, each the evaluation's counterpart of a condition resolution codes apart. NEXO3045, NEXO3065, NEXO4021 and NEXO4067, catalogued and never raised, retire, each row of the code that identifies their condition saying so. A test holds every catalogued code to one the sources raise. The language advances to `1.0.0-beta.14`.
@@ -629,10 +645,10 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D43 — The error class declares the factories a host builds with alone
 
-*November 1, 2026*
+*November 1, 2026, approved by the maintainer on December 25, 2026 · In force*
 
 - **Kind:** Implementation limitation, closed.
-- **Decision:** `NexoError` exposes the four factories [the runtime contract](../spec/runtime/errors.md#diagnostics-and-errors) and `nexo.d.ts` declare, `structure`, `validation`, `module` and `evaluation`, and nothing else. A syntax error, which stands in text, is made by Nexo's own code alone, and where an offset stands in a text is `TextPositions`', internal to Nexo. The language version stays `1.0.0-beta.14`: the contract already said so.
+- **Decision:** `NexoError` exposes the four factories [the runtime contract](spec/runtime/errors.md#diagnostics-and-errors) and `nexo.d.ts` declare, `structure`, `validation`, `module` and `evaluation`, and nothing else. A syntax error, which stands in text, is made by Nexo's own code alone, and where an offset stands in a text is `TextPositions`', internal to Nexo. The language version stays `1.0.0-beta.14`: the contract already said so.
 - **Why:**
   - The class is the package's one export a host builds errors with, so what it exposes is a contract. `syntax` and `locate` were reachable on it, undeclared, a surface a host could come to rely on that no version promised.
   - A host reads no text of its own, as [D29](#d29) found when it declined declaring them, so it has no offset in a text to raise a syntax error at.
@@ -643,12 +659,12 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D44 — A result path is checked wherever it is given
 
-*November 1, 2026*
+*November 1, 2026, approved by the maintainer on December 25, 2026 · In force*
 
 - **Kind:** Runtime contract, closing a gap between the specification and the code.
 - **Decision:** `resolution.typeAt` and `nexo.paths.valueAt` refuse a path of another shape before they read it, as `nexo.paths.validate` does (NEXO2646), a path that is no list among it. `nexo.paths.valueAt` steps to an object field a value holds and a list's item alone, null for anything else. `nexo.paths.validate` stays, for a host checking a path before a resolution or a result is at hand. The language advances to `1.0.0-beta.15`.
 - **Why:**
-  - Every public operation of an implementation is strict, throwing its first diagnostic as an error, as [errors](../spec/runtime/errors.md#diagnostics-and-errors) set out. `typeAt` read a negative or a fractional number as an index and answered a type for a path no result has, and `valueAt` answered null for the same mistake, which a host can't tell from a path that reached null.
+  - Every public operation of an implementation is strict, throwing its first diagnostic as an error, as [errors](spec/runtime/errors.md#diagnostics-and-errors) set out. `typeAt` read a negative or a fractional number as an index and answered a type for a path no result has, and `valueAt` answered null for the same mistake, which a host can't tell from a path that reached null.
   - A path names a part of a script's result, an object field or a list's item. `valueAt` read whatever its host language reached through a value, a list's `length` and an object's `constructor` among them, which name no part of a result.
   - A string's characters iterate as steps, so `validate('rooms')` passed: a path is a list, and one that is none is of another shape.
 - **Declined:** Leaving the check to `validate` alone, as the specification said: a host that forgets it gets an answer for a path that names nothing, and the check costs a pass over a few steps.
@@ -657,7 +673,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D48 — Tooling waits for its design
 
-*November 2, 2026*
+*November 2, 2026 · Superseded in part by [D102](#d102): where the draft is kept*
 
 - **Kind:** Process.
 - **Decision:** The tooling built in languages `1.0.0-beta.16` to `1.0.0-beta.18`, tolerant reading, diagnostics, source-preserving formatting, completion and hover, is withdrawn from `main` until the owner designs it. Its commits are reverted, and the work is kept on the `tooling-draft` branch as a draft for that design. The language advances to `1.0.0-beta.19`, so no version names two contracts.
@@ -671,7 +687,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D49 — A host call's function arguments are kept by its host until it disposes the call
 
-*November 2, 2026*
+*November 2, 2026 · In force*
 
 - **Kind:** Language and runtime contracts, for DOMQL's behaviors.
 - **Decision:** A function the host invokes may declare function parameters. Preparing it gives its host each function argument as a kept function, which the host calls later, any number of times. Each call evaluates the function as an evaluation of its own, in the context preparation found: the locals before the call with their prepared values, the script's bindings and the function's own parameters, without hooks, checked against its callback contract, and refused while its evaluator evaluates or where its resolution is stale. The kept functions last until the host calls the prepared call's `dispose()`; a call after it fails with NEXO5051 at the argument. Expression and predicate parameters stay refused. The language advances to `1.0.0-beta.20`.
@@ -691,7 +707,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D50 — `and` and `or` are typed where their value is used
 
-*November 3, 2026*
+*November 3, 2026 · In force*
 
 - **Kind:** Language contract, approved.
 - **Decision:** `and` and `or` mean the same in every expression, and are evaluated as before, left to right, stopping at the operand that decides. Their values must share a type only where the value is used:
@@ -714,7 +730,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D51 — A malformed number is one invalid token
 
-*November 3, 2026*
+*November 3, 2026 · Superseded in part by [D73](#d73): its reading of `1else`*
 
 - **Kind:** Language contract, approved.
 - **Decision:** A number is written as in JSON. Where a zero is followed by a digit, or an exponent has no digits, the whole run is one invalid token, NEXO1000, "A number is written as in JSON". An `e` that starts a longer name is that name, by the longest match, so `1else` stays `1` and `else`, and `1ex` stays a member written without its dot, NEXO1011.
@@ -728,7 +744,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D52 — A value of `Any` is one value, which may be false
 
-*November 3, 2026*
+*November 3, 2026 · In force*
 
 - **Kind:** Language contract, approved.
 - **Decision:**
@@ -747,7 +763,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D53 — Nexo's own members answer finite numbers, and data holds each key once
 
-*November 3, 2026*
+*November 3, 2026 · In force*
 
 - **Kind:** Language and runtime contracts, approved.
 - **Decision:**
@@ -767,7 +783,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D54 — Only a maintained member is pending, and its result can be null
 
-*November 3, 2026*
+*November 3, 2026 · In force*
 
 - **Kind:** Runtime contract, approved.
 - **Decision:**
@@ -785,7 +801,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D55 — A compilation compiles through an evaluator of its own
 
-*November 3, 2026*
+*November 3, 2026 · In force*
 
 - **Kind:** Implementation decision, measured.
 - **Decision:** The functions a resolved definition compiles to are compiled by an evaluator of the compilation's own, which holds empty bindings and an empty environment. A deferred access keeps the selections of the first 32 types it meets, and a value's metadata shares object records within its own description alone.
@@ -801,7 +817,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D56 — A resolution key holds what can decide a resolution, unambiguously
 
-*November 3, 2026*
+*November 3, 2026 · In force*
 
 - **Kind:** Runtime contract, closing a gap between the specification and the code.
 - **Decision:**
@@ -818,7 +834,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D57 — A script nests at most 256 levels
 
-*November 3, 2026*
+*November 3, 2026 · In force*
 
 - **Kind:** Language and runtime contracts, approved.
 - **Decision:** A script nests at most 256 levels, each expression within another a level deeper. The parser refuses text nesting deeper where it does, NEXO1072, and validation refuses a definition at its node, NEXO2046, a chain of operators nesting a level for each operator after its first. Validation refuses a node that holds itself, and an array with a missing entry, NEXO2000. The data a host gives is bounded as [D60](#d60) records.
@@ -833,7 +849,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D58 — A fixed parameter is required
 
-*November 3, 2026*
+*November 3, 2026 · In force*
 
 - **Kind:** Runtime contract, closing a gap between the specification and the code.
 - **Decision:** A fixed parameter is required and takes no default, NEXO4072: a script always writes the argument that selects what it selects.
@@ -844,7 +860,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D59 — Resolution reads each part of a script once
 
-*November 3, 2026*
+*November 3, 2026 · In force*
 
 - **Kind:** Implementation decision, measured.
 - **Decision:** An argument resolved ahead of its invocation, an overloaded indexer's key and a generic member's value argument, is handed to the invocation rather than resolved again, where its parameter's type is no structure it could construct. A script function's body is resolved once for each set of argument results its calls give it, and calls giving the same set share that body's copy.
@@ -858,7 +874,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D60 — Data nests at most 1,000 levels
 
-*November 3, 2026*
+*November 3, 2026 · In force*
 
 - **Kind:** Runtime contract, approved.
 - **Decision:** Data a host gives nests at most 1,000 levels. Binding refuses deeper data, NEXO2047, capturing a supplied value NEXO5015, typing a value of `Any` a deferred access reads fails it, and a result holding deeper data is refused, NEXO5052. A value a host call declared `Any` supplies is captured as it is.
@@ -872,7 +888,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D61 — Every public operation refuses what it doesn't take
 
-*November 3, 2026*
+*November 3, 2026 · In force*
 
 - **Kind:** Runtime contract, closing a gap between the specification and the code.
 - **Decision:** Options and hooks holding a key their operation takes none of are refused, NEXO2048, and so is a hook that is no function. A `typeOf` answering nothing is a fault, NEXO5002.
@@ -885,7 +901,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D62 — A value of `Any` converts by the type it turns out to be
 
-*November 3, 2026*
+*November 3, 2026 · In force*
 
 - **Kind:** Language contract, approved.
 - **Decision:** A conversion of a value of `Any` resolves to its target, and selects its operator as it is evaluated, by the value's actual type, among the conversions to its target the imports make available, the most specific where several apply. A value already of its target is itself. One no conversion applies to fails with NEXO5053, within `try` too, which answers null for a rejection alone.
@@ -898,7 +914,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D63 — A computed name reads alike through a namespace however it is written
 
-*November 3, 2026*
+*November 3, 2026 · In force*
 
 - **Kind:** Language contract, approved.
 - **Decision:** A computed property access after a namespace's name is read by its chain, as one after `@` and the name is. `Home.["rooms"]` is `Home.rooms`, and `Home.[p]` is refused at its name, NEXO2521.
@@ -911,7 +927,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D64 — Every string a script writes is well-formed
 
-*November 3, 2026*
+*November 3, 2026 · In force*
 
 - **Kind:** Language and runtime contracts, approved.
 - **Decision:** A surrogate standing alone in a string's literal text, raw or not, is a syntax error, NEXO1049. A string a definition holds as a value, a literal's, an interpolated string's text and a dictionary's key, holding one is a structure error, NEXO2000.
@@ -928,7 +944,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D65 — Canonical text lays out the arguments after a block on lines of their own
 
-*November 3, 2026*
+*November 3, 2026 · In force*
 
 - **Kind:** Runtime contract, approved.
 - **Decision:** Where a call's argument or a list's item follows one ending in a block's `end`, canonical text writes each on a line of its own, a level within its brackets, which close on the line after the last. A last item that spans lines keeps its lines after the opening, `items.map(x => {`.
@@ -941,7 +957,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D66 — A language version collects the changes between two releases
 
-*November 3, 2026*
+*November 3, 2026 · In force*
 
 - **Kind:** Process, approved.
 - **Decision:**
@@ -957,16 +973,17 @@ Forty decisions were taken while implementing the declarations, member selection
   - Renumbering the versions before `1.0.0-beta.40` into one, which DOMQL's records and these decisions name.
   - An entry named *Unreleased* with no number, which the sources could not declare, so a build of an unreleased commit couldn't say which contract it follows.
   - Dating a release when its packages are published, which leaves a host nothing to pin until a registry holds them.
+- **Supersedes:** in part, [D1](#d1): the rule that every version names one contract
 
 <a id="d67"></a>
 
 ## D67 — 1.0 waits for five requirements, and no new feature comes before it
 
-*November 3, 2026*
+*November 3, 2026 · In force*
 
 - **Kind:** Process, approved.
 - **Decision:**
-  - Nexo is 1.0 once its contracts are settled, it is fuzzed, a release is published, DOMQL runs Forma's scripts on it, and a release candidate breaks nothing, as [what 1.0 requires](features-status.md#what-1-0-requires) sets out.
+  - Nexo is 1.0 once its contracts are settled, it is fuzzed, a release is published, DOMQL runs Forma's scripts on it, and a release candidate breaks nothing, as [what 1.0 requires](CONTRIBUTING.md#what-1-0-requires) sets out.
   - Until then, a change fixes, explains, speeds up or documents, or meets a requirement. A feature lands only where a host's real use needs it, as a decision records.
   - Tooling follows 1.0: it adds an API, and changes no contract a script or a host relies on.
 - **Why:**
@@ -982,10 +999,10 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D68 — The embedding guide leads with code, which the gate runs
 
-*November 3, 2026*
+*November 3, 2026 · In force*
 
 - **Kind:** Process, approved.
-- **Decision:** Each section of the [embedding guide](embedding-guide.md) leads with its code, and the rules the code relies on follow it as a list. The gate runs the guide's JavaScript in order, as a host would, and checks each value its comments state. The guide shows a host call too.
+- **Decision:** Each section of the [embedding guide](docs/embedding-guide.md) leads with its code, and the rules the code relies on follow it as a list. The gate runs the guide's JavaScript in order, as a host would, and checks each value its comments state. The guide shows a host call too.
 - **Why:**
   - A reader learns the API from the code, and the rules read best once the code shows what they concern.
   - The guide's examples were never run, and its prose had gone stale in one place: a resolution is no longer keyed by its bindings' numbers.
@@ -996,7 +1013,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D69 — The gate checks every link a document gives
 
-*November 3, 2026*
+*November 3, 2026 · Superseded in part by [D101](#d101): the README's addresses, at the release being made*
 
 - **Kind:** Process.
 - **Decision:** A test reads every Markdown document and checks each link it gives within Nexo: the document is there, and so is the anchor, an `<a id>` or a heading's as GitHub writes it. A link names a document as this commit holds it, the README's addresses on `main` among them. A link to a past commit is a record of the past, which the test names with what the commit holds, and reads from the history; CI checks out the whole history for it.
@@ -1009,10 +1026,10 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D70 — A history entry leads with examples of what changed
 
-*November 3, 2026*
+*November 3, 2026 · In force*
 
 - **Kind:** Process, approved.
-- **Decision:** From `1.0.0-beta.1` on, each entry of the [language history](../LANGUAGE-HISTORY.md) leads with examples of what its version changed: a script's in a `nexo` block, a host's in a `js` block. Each line's comment says what it does at that version and what it did before. The entry's list follows them as the reference. Each example is run at its version's commit and at the one before it when its entry is written; the gate doesn't run them.
+- **Decision:** From `1.0.0-beta.1` on, each entry of the [language history](LANGUAGE-HISTORY.md) leads with examples of what its version changed: a script's in a `nexo` block, a host's in a `js` block. Each line's comment says what it does at that version and what it did before. The entry's list follows them as the reference. Each example is run at its version's commit and at the one before it when its entry is written; the gate doesn't run them.
 - **Why:**
   - The list states each change precisely, but a reader migrating needs the line to write.
   - Running the examples at each version's commit found eight entries, and a table of the specification, that misstated what changed.
@@ -1024,7 +1041,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D71 — A value of `Any` enters a structure as its data shape alone
 
-*November 4, 2026*
+*November 4, 2026 · In force*
 
 - **Kind:** Language and runtime contracts.
 - **Decision:** Where a type is declared for a value of `Any`, a member's argument, a property of a structure a script constructs, or a function's argument or result a callback contract declares, and that type is a structured type or holds one, the value enters it as the structure's data shape alone, as a value a host supplies is captured. Every value of a structured type then holds exactly its data shape. The language advances to `1.0.0-beta.41`.
@@ -1044,7 +1061,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D72 — A host bounds the lists Nexo's own members make
 
-*November 4, 2026*
+*November 4, 2026 · In force*
 
 - **Kind:** Runtime contract.
 - **Decision:** `createEvaluator(bindings, env, { limits: { items } })` bounds what each of the evaluator's evaluations makes. A list one of Nexo's own members makes where its size is not its receiver's, `sequence`'s count and the two lists `concat` joins, is refused at the call before it is made where it would hold more than `items`, with NEXO5054, and the evaluator goes on evaluating. An evaluator has no limit unless its host sets one. Options it takes none of are refused, NEXO2048, and options or limits that are no object, or an `items` that is no whole number from 0 to 4294967295, NEXO2049.
@@ -1063,30 +1080,32 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D73 — A number and a name after it stand apart
 
-*November 4, 2026*
+*November 4, 2026 · Superseded in part by [D81](#d81): its refusal of `0x10` and `0b1`*
 
 - **Kind:** Language contract.
 - **Decision:** A letter right after a number makes the number and the name it starts one invalid token, NEXO1000, "A number stands apart from a name after it", so `1else`, `2end` and `3px` are refused, and `0x10` and `0b1` are told a number is written in decimal digits. A space between them reads a number and a name, and a dot a member of the number, `1.e3`. It replaces [D51](#d51)'s reading of `1else`.
 - **Why:** The review asked that `1else` be decided on how it reads and on the rule's consistency alone, not on breaking text. `1else` reads as one word, and the rule already refuses a zero a digit follows and an exponent with no digits over their whole run, so a letter after a number is refused as they are, as JSON and JavaScript readers refuse it. Canonical text always wrote a space, and neither DOMQL's queries nor the scripts Forma's plan writes hold such a run.
 - **Declined:** Keeping `1else` as `1` and `else`, which D51 kept partly so as to break no text.
 - **Replaced in part:** [D81](#d81) reads `0x10` as a hexadecimal number, and a letter after a number stays refused.
+- **Supersedes:** in part, [D51](#d51): the reading of `1else`
 
 <a id="d74"></a>
 
 ## D74 — A gain is judged against the noise and by its size
 
-*November 4, 2026*
+*November 4, 2026 · In force*
 
 - **Kind:** Process.
-- **Decision:** A change made for speed or memory is kept where paired runs put its median beyond the noise a run against an unchanged copy shows, by an effect large enough to matter to a host: a few percent of a case, or a cost a host pays at every evaluation. A round that disagrees is investigated and measured again, never a veto alone, and the rounds run on a quiet machine. It revises [D25](#d25)'s rule that every round agree, which [contributing](../CONTRIBUTING.md#measure-performance) now states.
+- **Decision:** A change made for speed or memory is kept where paired runs put its median beyond the noise a run against an unchanged copy shows, by an effect large enough to matter to a host: a few percent of a case, or a cost a host pays at every evaluation. A round that disagrees is investigated and measured again, never a veto alone, and the rounds run on a quiet machine. It revises [D25](#d25)'s rule that every round agree, which [contributing](CONTRIBUTING.md#measure-performance) now states.
 - **Why:** A design review found "every round agrees" the wrong test both ways: a gain of a fraction of a percent can win every noisy round and matter to no one, and a real gain can lose one round to a build running beside it. Rounds measured during this work beside another session's runs spread from −30% to +130%, so the machine's load decides more than the change unless it is quiet.
 - **Declined:** A fixed threshold for every case, which a case of microseconds and one of seconds can't share.
+- **Supersedes:** in part, [D25](#d25): the rule that every round agree
 
 <a id="d75"></a>
 
 ## D75 — The first release candidate is the compatibility boundary
 
-*November 4, 2026*
+*November 4, 2026 · In force*
 
 - **Kind:** Process.
 - **Decision:** From `1.0.0-rc.1` on, nothing breaks before 2.0. Until it, a decision may be replaced where a host's experience, correctness or a measured cost justifies it, a decision records it, its version's entry says how to migrate, and DOMQL and Forma move with it. Versions stay collected by release, as [D66](#d66) has them, and 1.0 still waits for DOMQL to run Forma's own scripts, as [D67](#d67) requires.
@@ -1097,7 +1116,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D76 — An entry's kind says what a host may rely on
 
-*November 4, 2026*
+*November 4, 2026 · In force*
 
 - **Kind:** Process.
 - **Decision:** Each entry is a language contract, a runtime contract, both, a current restriction, an implementation decision, an implementation limitation, or process, as the table at the top defines, whether the owner approved it said after its kind. An implementation decision binds no later release: a host relies on what a contract states of it, as a bound on memory, and never on the choice, as [D55](#d55)'s 32 shapes.
@@ -1107,7 +1126,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D77 — A property names what its receiver is, and a function does work
 
-*November 4, 2026*
+*November 4, 2026 · In force*
 
 - **Kind:** Language contract, approved.
 - **Decision:** A property names what its receiver is, has or is in: a part, a measure or a state, as a list's `count` and `first`, a pair's `key`, a text's `length` and a device's `active`. A function does work or takes the arguments it needs, as rounding, trimming and reversing make a value of their receiver. Nexo's own members follow it: `round()`, `floor()`, `ceiling()`, `truncate()` and `abs()` of a number, `trim()`, `lowercase()` and `uppercase()` of a text, and `reverse()`, `distinct()` and `flatten()` of a list are functions, each a property before. A state a module declares is a Boolean property, and a test that does work a function, as the examples' `device.ping()` is. It replaces the rule that a member taking nothing is a property, and the one that a test is declared as a function so that a script can pass it by reference.
@@ -1123,7 +1142,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D78 — A disposed function, a result and an error keep nothing of their evaluation
 
-*November 4, 2026*
+*November 4, 2026 · In force*
 
 - **Kind:** Runtime contract.
 - **Decision:** A kept function its host disposed holds nothing of its context, though the host keeps it: its locals, the bindings and the environment are let go of with the prepared call, and it only refuses to be called (NEXO5051). A result keeps neither the evaluator that made it nor that evaluator's bindings or environment alive, its metadata read or not, and an error Nexo raises keeps nothing of its evaluation either.
@@ -1140,7 +1159,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D79 — A copy returns a structure Nexo made of its type
 
-*November 4, 2026*
+*November 4, 2026 · In force*
 
 - **Kind:** Implementation decision, measured.
 - **Decision:** Copying a value to a structured type returns the value as it is where `StructureTypes` recorded it as that type, a structure Nexo made: a copy, a construction or a capture. A host's own object is copied as before.
@@ -1154,7 +1173,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D80 — A deferred access keeps the types it met most recently
 
-*November 4, 2026*
+*November 4, 2026 · In force*
 
 - **Kind:** Implementation decision, measured.
 - **Decision:** A deferred access keeps its selections, and the invocations they compile, for the 32 types it met most recently. Once 32 are kept, a type enters at its second miss among the 64 misses it remembers, and the type used least recently leaves. The invocations resolution's calls compile are kept apart from an access's, by their result type's text.
@@ -1175,7 +1194,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D81 — A number may be written in hexadecimal, octal or binary
 
-*November 4, 2026*
+*November 4, 2026 · In force*
 
 - **Kind:** Language contract, approved.
 - **Decision:** A number is written in decimal as JSON writes it, or as a whole number after `0x`, `0o` or `0b` in hexadecimal, octal or binary, as ECMAScript writes it, and a `_` may stand between two digits of any number, as ECMAScript's separators do: `0xFF`, `0o17`, `0b1010` and `1_000_000`. Its value is the nearest number to its digits, as ECMAScript reads the text, and canonical text writes it in decimal. A prefix in capitals or with no digits, a digit or a fraction its base lacks, and a `_` anywhere but between two digits are refused over their run (NEXO1000). It replaces [D73](#d73)'s refusal of `0x10`, and a letter right after a number stays refused, `0x1G` among it.
@@ -1189,12 +1208,13 @@ Forty decisions were taken while implementing the declarations, member selection
   - Keeping a number's base in its definition so canonical text writes it back, which would change the definition format for a spelling.
   - Reading text a host gives in another base, as `"0xFF" to Number`, which converts a host's data in decimal as before: text that happens to begin `0x` would otherwise change its meaning.
   - A BigInt's `n` suffix, since the language has one number type.
+- **Supersedes:** in part, [D73](#d73): the refusal of `0x10` and `0b1`
 
 <a id="d82"></a>
 
 ## D82 — A pending result names the reads it waits for
 
-*November 4, 2026*
+*November 4, 2026 · In force*
 
 - **Kind:** Runtime contract, approved.
 - **Decision:** Where a member an evaluation read was pending, the result's own metadata record holds `pending`: one frozen entry for each distinct read whose sample was pending, the request its host's `beforeInvoke` answered pending for and the origin of the value it gave. A result none of whose reads was pending has no `pending`. The evaluation keeps the requests alone, and only where a read is pending, and the entries are made when the metadata is first read.
@@ -1213,7 +1233,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D83 — Canonical text sets a body's result apart from its locals
 
-*November 5, 2026*
+*November 5, 2026 · In force*
 
 - **Kind:** Runtime contract, approved.
 - **Decision:** Canonical text writes an empty line between a body's last local and its `return`, at every level: a script's body, a `do` block's, a function's and a conditional branch's. A body with no locals writes its `return` alone, and the empty line holds no indentation. Compact text, `quote`'s, writes none, as it writes none after the imports. The language advances to `1.0.0-preview.1`.
@@ -1229,7 +1249,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D84 — Nexo leaves the beta for the preview
 
-*November 5, 2026, its rules moved to Dev Workflows by [D91](#d91) on December 5*
+*November 5, 2026, its rules moved to Dev Workflows by [D91](#d91) on December 5 · Superseded in part by [D91](#d91): the rules Nexo follows, FormaUI Versioning's*
 
 - **Kind:** Process, approved.
 - **Decision:** Nexo follows [FormaUI Versioning `v1.0.0-preview.1`](https://github.com/FormaUI/Versioning/blob/v1.0.0-preview.1/README.md), whose [stages](https://github.com/FormaUI/Versioning/blob/v1.0.0-preview.1/docs/versions.md#stages) are preview, release candidate and stable. Its next release leaves the beta: the packages and the language take `1.0.0-preview.1`, which SemVer orders after every beta. The unreleased changelog entry `1.0.0-beta.3` and the language history's `1.0.0-beta.42` become `1.0.0-preview.1`, and later previews number on from it, `1.0.0-preview.N`. The released betas and their tags stay as they are.
@@ -1239,15 +1259,16 @@ Forty decisions were taken while implementing the declarations, member selection
 - **Declined:**
   - Keeping the betas until the release candidate, which would leave Nexo outside the rules its hosts follow.
   - Renumbering the released betas, whose tags can't move and which DOMQL's records name.
+- **Supersedes:** in part, [D27](#d27): the numbering of later versions
 
 <a id="d85"></a>
 
 ## D85 — Nexo releases by FormaUI Versioning's path
 
-*November 5, 2026, its rules moved to Dev Workflows by [D91](#d91) on December 5*
+*November 5, 2026, its rules moved to Dev Workflows by [D91](#d91) on December 5 · Superseded in part by [D91](#d91): the rules Nexo follows, FormaUI Versioning's · Superseded in part by [D92](#d92): the pushes the fast gate runs on · Superseded in part by [D96](#d96): the promotion pull request into `main`, and its check · Superseded in part by [D102](#d102): the tooling draft's branch*
 
 - **Kind:** Process, approved.
-- **Decision:** Nexo follows [FormaUI Versioning `v1.0.0-preview.1`](https://github.com/FormaUI/Versioning/blob/v1.0.0-preview.1/README.md) for its branches, commits, releases and packages, as it does for its stages ([D84](#d84)). [Contributing](../CONTRIBUTING.md#versions-and-releases) states what the rules leave to Nexo.
+- **Decision:** Nexo follows [FormaUI Versioning `v1.0.0-preview.1`](https://github.com/FormaUI/Versioning/blob/v1.0.0-preview.1/README.md) for its branches, commits, releases and packages, as it does for its stages ([D84](#d84)). [Contributing](CONTRIBUTING.md#versions-and-releases) states what the rules leave to Nexo.
   - **Branches.** `dev` holds the integrated work, `candidate` the release's candidate, and `main` the latest release, advancing only by promotion. `dev` and `main` require `ci.yml`'s `Gate`, and `main` the `Promotion` check too, as DOMQL's do. `tooling-draft` is `feature/tooling-draft`.
   - **Gates.** The fast gate, `./build.ps1`, runs on every push but `main`'s and on every pull request. The full gate, `./build.ps1 -Full`, runs on a push to `candidate`: it packs both packages, checks each against the files `scripts/packages` lists, installs each outside the repository from a local feed, and keeps them for the release.
   - **Releases.** A pull request into `main` runs Versioning's promotion check, and a release tag's push its release check. `release.yml` then publishes the packages the full gate built, attached to the tag's GitHub release with their digests, through trusted publishing: to npm under the dist-tag of the version's stage, and to nuget.org. It runs in the `release` environment, which only `v*` tags deploy to, and the feeds' policies name it.
@@ -1267,7 +1288,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D86 — A release publishes to npm directly
 
-*November 5, 2026*
+*November 5, 2026 · In force*
 
 - **Kind:** Process, approved.
 - **Decision:** npm's trusted publisher for `@formaui-net/nexo` allows `npm publish`, so `release.yml` publishes a release's npm package directly, as it publishes the NuGet package, rather than staging it for an approval on npmjs.com. It allows no `npm dist-tag`: a publish sets its stage's dist-tag itself. The package's publishing access requires two-factor authentication and refuses tokens that bypass it, so nothing but the trusted publisher publishes without an owner's second factor.
@@ -1280,9 +1301,9 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D87 — A host checks its modules once, ahead of time
 
-*November 30, 2026, its preparation named a manifest by [D90](#d90)*
+*November 30, 2026, its preparation named a manifest by [D90](#d90) · Superseded in part by [D90](#d90): the name of what a host prepares, a manifest*
 
-- **Kind:** Contract; a feature a host's real use needs, as [what 1.0 requires](features-status.md#what-1-0-requires) allows.
+- **Kind:** Contract; a feature a host's real use needs, as [what 1.0 requires](CONTRIBUTING.md#what-1-0-requires) allows.
 - **Decision:**
   - `nexo.prepare(modules)` creates and registers modules with every check, and answers a preparation: plain data a host keeps as JSON, each module by its name, the digest of its contents and the modules before it.
   - `createModule`, `createRegistry` and `registerModule` take it as `prepared`. They make none of the checks it made of contents of the same digest, registered beside every module the preparation registered before them, of the same digests, in any order.
@@ -1303,9 +1324,9 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D88 — A host resolves its scripts once, ahead of time
 
-*November 30, 2026, its preparation named a manifest by [D90](#d90)*
+*November 30, 2026, its preparation named a manifest by [D90](#d90) · Superseded in part by [D90](#d90): the name of what a host prepares, a manifest*
 
-- **Kind:** Runtime contract, approved: the owner chose to prepare a host's start at build time, its scripts with its modules; a feature a host's real use needs, as [what 1.0 requires](features-status.md#what-1-0-requires) allows.
+- **Kind:** Runtime contract, approved: the owner chose to prepare a host's start at build time, its scripts with its modules; a feature a host's real use needs, as [what 1.0 requires](CONTRIBUTING.md#what-1-0-requires) allows.
 - **Decision:**
   - `nexo.prepare(modules, { scripts })` resolves each script against the modules, as `registry.resolve` takes it, and the preparation holds each script's definition and its resolutions, one for each resolution key, each written as data with the modules it read, by name and digest.
   - A binding a script declares a type for and gives no value stands for a value of that type that decides nothing, as a reference, a number and data do, so a host prepares a script whose bindings are references no build has. A string, a Boolean and null decide by their value, so a binding declared `String` or `Boolean` is given its value (NEXO2050), and one bound to null is given null.
@@ -1314,7 +1335,7 @@ Forty decisions were taken while implementing the declarations, member selection
   - DOMQL starts Forma's culture and theme coordinators before Blazor's first render, each a query, a subscription or a run, and reading and resolving its first scripts cold was most of a first query's cost: about 4 ms to read one, and 4 ms to resolve it, in Chromium.
   - In a build of DOMQL on this Nexo, its module, a host's module, and their first query, subscription and run prepared, the first query, the host module's registration and the two scripts after it took about 8.5 ms cold in Chromium, where they took about 16.5 with the modules alone prepared, in four alternating rounds of eleven cold runs each, and the import was unchanged. That build reads a call's location only where a failure asks for it, since a subscription and a run that read theirs as they started read their text again. With its first query alone prepared, the scripts after it are read and resolved cold, about 9 ms of its registration, so a host prepares every script its start runs.
   - Reading a prepared definition without validating it again saved about 1 ms of the first query, and a preparation is already trusted as given, as [D87](#d87) records. A resolution is written by the places of its declarations, so a registry of the same modules reads it back as its own, and the whole suite passes with every resolution written and read back before it is used.
-  - What a resolution reads beyond its imports is the modules before them, which their notations name, and what a registration after it changes is recognition alone, as [reusing a resolution](../spec/runtime/resolution.md#runtime-reuse) sets out, so a resolution read from a preparation is current exactly where one made at its reading would be.
+  - What a resolution reads beyond its imports is the modules before them, which their notations name, and what a registration after it changes is recognition alone, as [reusing a resolution](spec/runtime/resolution.md#runtime-reuse) sets out, so a resolution read from a preparation is current exactly where one made at its reading would be.
 - **Declined:**
   - Compiling a script to JavaScript, which would save its first evaluation's compilation too, about 5 ms in Chromium, at the cost of a second evaluator to keep exact; reading a prepared resolution saves its reading and resolving first, and compiling waits for a measured need, as the owner chose.
   - Keeping the spans of a prepared text, which only a location asked for needs, read from the text then.
@@ -1324,7 +1345,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D89 — Nexo's own vocabulary is checked by its tests, not as it starts
 
-*November 30, 2026*
+*November 30, 2026 · In force*
 
 - **Kind:** Implementation decision, approved: the owner chose to take on the registry's start as well as its modules' and scripts', each stage measured and kept only where it helps; this is what measured helpful.
 - **Decision:** Nexo's own module and the members of its value types are created and registered without the checks a module's declarations take, since they are Nexo's own and the same in every process of one implementation. A test builds the value types with every check and finds the same declarations, and another registers them with every check a registration makes.
@@ -1339,7 +1360,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D90 — What a host prepares is a manifest
 
-*November 30, 2026*
+*November 30, 2026 · In force*
 
 - **Kind:** Runtime contract, approved: the owner named it.
 - **Decision:**
@@ -1348,26 +1369,27 @@ Forty decisions were taken while implementing the declarations, member selection
 - **Why:**
   - "Preparation" named two things: the data a host keeps, and preparing a host call, which `prepareHostCall` does and a skipped preparation names. A manifest is the record a build makes of what it checked and resolved, and names the data alone.
   - DOMQL keeps what `nexo.prepare` answers for its own module as its module manifest, and gives it to Nexo as `manifest`.
-  - `1.0.0-preview.3` released the name minutes before, so a host that took it renames one option, as the [language history](../LANGUAGE-HISTORY.md#v1-0-0-preview-3) sets out.
+  - `1.0.0-preview.3` released the name minutes before, so a host that took it renames one option, as the [language history](LANGUAGE-HISTORY.md#v1-0-0-preview-3) sets out.
 - **Declined:**
   - `moduleManifest`, which would misname a manifest that holds a host's scripts as well as its modules.
   - Taking `prepared` beside `manifest`, which would give one concept two names.
+- **Supersedes:** in part, [D87](#d87) and [D88](#d88): the name of what a host prepares, a manifest
 
 <a id="d91"></a>
 
 ## D91 — Nexo follows Dev Workflows
 
-*December 5, 2026, the occasions its CI runs on set by [D92](#d92), its concurrency by [D96](#d96), and its publishing once for each feed replaced by [D99](#d99)*
+*December 5, 2026, the occasions its CI runs on set by [D92](#d92), its concurrency by [D96](#d96), and its publishing once for each feed replaced by [D99](#d99) · Superseded in part by [D92](#d92): the release Nexo follows, and the occasions CI runs on · Superseded in part by [D96](#d96): its concurrency · Superseded in part by [D99](#d99): its publishing once for each feed · Superseded in part by [D101](#d101): the parts a push to `candidate` runs*
 
 - **Kind:** Process, approved: the owner moved every FormaUI project onto Dev Workflows, and its rules decide how CI runs.
 - **Decision:** Nexo follows [Dev Workflows `1.0.0-preview.8`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.8/README.md), FormaUI Versioning's successor, in place of the Versioning release [D84](#d84) and [D85](#d85) followed. What they decided stands, under Dev Workflows' rules.
-  - **Rules.** `CLAUDE.md` names the release and keeps only what is Nexo's own, and [contributing](../CONTRIBUTING.md#versions-and-releases) states what the rules leave to Nexo: its affected set, its platforms and its records among them.
+  - **Rules.** `CLAUDE.md` names the release and keeps only what is Nexo's own, and [contributing](CONTRIBUTING.md#versions-and-releases) states what the rules leave to Nexo: its affected set, its platforms and its records among them.
   - **Links.** A document links into Dev Workflows at the release's tag, and a workflow calls its actions by that release's commit, with the tag beside it. The link test holds every one to one release, and each link into Versioning to the records of the past, at the release Nexo followed.
   - **CI.** `ci.yml` runs each part of the full gate a change reaches, through Dev Workflows' `actions/reach`, counting the change from the newest commit it passed on. The tests run on every change, since they check every document's links and a document can link to any file. The packages are built, packed and verified where a change reaches what they're built from, verified by or carry. A push to `candidate`, and a run dispatched with its reason, run every part. The last job, `Gate`, gives the run's one status, the check the rulesets and the promotion require.
   - **Concurrency.** Each workflow cancels its run in progress on a ref when a newer one starts there. A dispatched run, which runs every part, is cancelled only by another dispatched run, since a push's run checks only what changed since the last run that passed.
   - **Publication.** `release.yml` publishes through Dev Workflows' `publish-packages`, once for each feed, as [D86](#d86) decided: to nuget.org with the symbols, and to npm under the dist-tag of the version's stage.
   - **The gate** records each step's time, and `./build.ps1 -Part` runs one of its parts alone.
-  - **Planned:** the nightly run, a Linux tier on the developer's machine, and the runs' budgets, as the [status overview](features-status.md#verification) records with what each needs.
+  - **Planned:** the nightly run, a Linux tier on the developer's machine, and the runs' budgets, as the [roadmap](docs/roadmap.md#the-work) records with what each needs.
 - **Why:**
   - The owner's call: every FormaUI project follows Dev Workflows, and FormaUI Versioning is archived once each has moved.
   - CI ran the whole gate on every change, and verified the packages on a candidate alone, so a change that broke them was found while a release was being cut.
@@ -1377,15 +1399,16 @@ Forty decisions were taken while implementing the declarations, member selection
   - Verifying the packages on a candidate alone: packing and verifying adds seconds to a run that builds them, and a change that breaks them is found where it is made.
   - A part for the build and the format check apart from the packages: both read what the packages are built from, and the build is packing's first step.
   - Scheduling the nightly run in `ci.yml` now: GitHub would start it on `main` rather than `dev`, and a run dispatched on `dev` reaches every part, every night.
+- **Supersedes:** in part, [D84](#d84) and [D85](#d85): the rules Nexo follows, FormaUI Versioning's
 
 <a id="d92"></a>
 
 ## D92 — CI runs on its occasions alone
 
-*December 5, 2026, its nightly issues filed through Dev Workflows' action by [D93](#d93), and reported by the CI watcher by [D96](#d96)*
+*December 5, 2026, its nightly issues filed through Dev Workflows' action by [D93](#d93), and reported by the CI watcher by [D96](#d96) · Superseded in part by [D93](#d93): the release Nexo follows, and how a nightly failure is filed · Superseded in part by [D96](#d96): how a nightly failure is reported · Superseded in part by [D101](#d101): the parts a push to `candidate` runs*
 
 - **Kind:** Process, approved: the owner moved every FormaUI project onto Dev Workflows, whose release decides when CI runs.
-- **Decision:** Nexo follows [Dev Workflows `1.0.0-preview.9`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.9/README.md), and `ci.yml` runs on [CI's occasions](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.3/docs/verification.md#when-ci-runs-each-gate) alone, in place of every push [D91](#d91) ran it on.
+- **Decision:** Nexo follows [Dev Workflows `1.0.0-preview.9`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.9/README.md), and `ci.yml` runs on [CI's occasions](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.6/docs/verification.md#when-ci-runs-each-gate) alone, in place of every push [D91](#d91) ran it on.
   - **Occasions.** A push of an integration branch or of `candidate`, and a run a person dispatches with its reason, run the full gate. An outside contributor's pull request runs the fast gate. A push to `dev` or to a fix or feature branch runs nothing: the change's affected set ran before the push, and the push meets `Gate` through the admins' bypass.
   - **The nightly run.** A schedule each night checks `dev`'s tip, and `actions/reach`, given that commit and `dev`'s ref, runs the parts `dev`'s change reaches since the gate last passed on it, or none where it didn't move. Its last job files each failed part as an issue, or adds the night to the issue open for it, through `scripts/Submit-NightlyIssue.ps1`.
   - **What stands from D91:** the parts and what reaches each, the `Gate` job as the run's one status, a concurrency group for each ref, publication through `publish-packages`, and the link test's hold on the release's links and pins.
@@ -1396,12 +1419,13 @@ Forty decisions were taken while implementing the declarations, member selection
   - Keeping a run on each push to `dev`: it repeats the gate the push ran before it.
   - A dispatched run superseded only by another dispatched run, as D91 had it: a push to `dev` starts no run now, so nothing a dispatch on `dev` checks is cancelled for less.
   - Dev Workflows' shared documents check, `actions/documents`, in place of Nexo's link test: the link test also holds links to the commits a record of the past names, and the release's links and pins, which the shared check doesn't.
+- **Supersedes:** in part, [D91](#d91): the release Nexo follows, and the occasions CI runs on; [D85](#d85): the pushes the fast gate runs on
 
 <a id="d93"></a>
 
 ## D93 — Nexo takes Dev Workflows 1.0.0-preview.11
 
-*December 8, 2026, its nightly issues and the schedule's concurrency group replaced by [D96](#d96), and its release run's concurrency by [D99](#d99)*
+*December 8, 2026, its nightly issues and the schedule's concurrency group replaced by [D96](#d96), and its release run's concurrency by [D99](#d99) · Superseded in part by [D96](#d96): the release Nexo follows, its nightly issues and the schedule's concurrency group · Superseded in part by [D99](#d99): its release run's concurrency*
 
 - **Kind:** Process, approved: the owner moved every FormaUI project onto Dev Workflows, whose rules have a project take each preview promptly, in a change of its own.
 - **Decision:** Nexo follows [Dev Workflows `1.0.0-preview.11`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.11/README.md), and takes `1.0.0-preview.10`'s changes with it.
@@ -1414,18 +1438,19 @@ Forty decisions were taken while implementing the declarations, member selection
 - **Declined:**
   - Publishing daily builds before `1.0.0`, which the release allows: Nexo's hosts take its previews, released when a change is ready, and a daily build would add a feed nobody installs from.
   - Dev Workflows' `actions/documents` in place of Nexo's link test, though it now checks links at `main` and at a commit as well: the link test runs in the suite, for every contributor, with no checkout of Dev Workflows, and it holds the release's links and pins, and the links into Versioning, which the shared check doesn't. Running both would check each link twice.
+- **Supersedes:** in part, [D92](#d92): the release Nexo follows, and how a nightly failure is filed
 
 <a id="d94"></a>
 
 ## D94 — Nexo rolls forward to the SDK's latest patch
 
-*December 9, 2026, its pin moved to the repository's root by [D95](#d95)*
+*December 9, 2026, its pin moved to the repository's root by [D95](#d95) · Superseded in part by [D95](#d95): where the pin is kept*
 
 - **Kind:** Process, approved.
 - **Decision:** `nuget/global.json` pins the .NET SDK 11.0.101, the newest patch of the 11.0.1xx feature band, in place of its release candidate, 11.0.100-rc.3.26522.148. It sets `rollForward` to `latestPatch` in place of `disable`, so a development machine builds with the pin or with a later patch of the band it holds. CI installs exactly the pin, alone in a folder of its own, so only a commit that moves the pin changes the SDK CI uses.
 - **Why:**
   - An update of the development machine replaced its .NET SDKs with 11.0.101 on December 9, 2026, and every `dotnet` command in `nuget/` failed with "A compatible .NET SDK was not found" until the pin moved.
-  - A machine that holds a later patch of the band builds while the pin waits for Dev Workflows' [SDK taker](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.3/README.md#the-sdk-taker) to take that patch. The taker's integration run tries a new patch only where CI installs the pin.
+  - A machine that holds a later patch of the band builds while the pin waits for Dev Workflows' [SDK taker](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.6/README.md#the-sdk-taker) to take that patch. The taker's integration run tries a new patch only where CI installs the pin.
   - DOMQL and DOMQL.NET took the same SDK the same way, so the three build with one SDK.
 - **Declined:**
   - Keeping `disable` with the pin moved: the next update that replaces a patch fails every build again.
@@ -1435,26 +1460,27 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D95 — Nexo takes its SDK patches through Dev Workflows' taker
 
-*December 9, 2026, its opt-in moved to `dev-workflows.json` by [D96](#d96)*
+*December 9, 2026, its opt-in moved to `dev-workflows.json` by [D96](#d96) · Superseded in part by [D96](#d96): where Nexo opts in to the taker*
 
 - **Kind:** Process, approved.
-- **Decision:** Nexo takes each new patch of the .NET SDK it pins through Dev Workflows' [SDK taker](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.3/README.md#the-sdk-taker), which reads every `global.json` on `dev`. The pin is in `global.json` at the repository's root, moved from `nuget/global.json`. `dotnet` finds `global.json` from its working directory up, so the pin applies in `nuget/` as before. The taker serves Nexo where its GitHub App is installed on the repository, the rulesets let it bypass Pull requests, and `dev` holds `.github/sdk-taker.json`.
+- **Decision:** Nexo takes each new patch of the .NET SDK it pins through Dev Workflows' [SDK taker](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.6/README.md#the-sdk-taker), which reads every `global.json` on `dev`. The pin is in `global.json` at the repository's root, moved from `nuget/global.json`. `dotnet` finds `global.json` from its working directory up, so the pin applies in `nuget/` as before. The taker serves Nexo where its GitHub App is installed on the repository, the rulesets let it bypass Pull requests, and `dev` holds `.github/sdk-taker.json`.
 - **Why:**
   - A patch then reaches `dev` within a day, through an integration run of the full gate, so CI builds with the patch a machine that takes Microsoft's updates already has, as the update [D94](#d94) answers showed.
   - At the root, the pin sits outside the package project's folder, so the package can't carry it as content, and the project file needs no rule against it.
 - **Declined:** keeping the pin in `nuget/global.json`, which the taker reads as well: the project file would again need a rule to keep the pin out of the package.
+- **Supersedes:** in part, [D94](#d94): where the pin is kept
 
 <a id="d96"></a>
 
 ## D96 — Nexo takes Dev-Workflows 1.0.0-preview.21
 
-*December 10, 2026, the release it follows replaced by `1.0.0-rc.1`, and then by [D99](#d99)*
+*December 10, 2026, the release it follows replaced by `1.0.0-rc.1`, and then by [D99](#d99) · Superseded in part by [D99](#d99): the release Nexo follows*
 
 - **Kind:** Process, approved: the owner had Nexo pilot the release's way of releasing, and release its next version through it.
 - **Decision:** Nexo follows [Dev-Workflows `1.0.0-preview.21`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-preview.21/README.md) in place of its `1.0.0-preview.17`, migrating as each release between them says.
-  - **Releases.** A release is the candidate's commit Nexo's known consumers tested, which the [release command](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.3/README.md#the-release-command) moves `main` to and tags, with no promotion pull request. `ci.yml`'s run on a push to `candidate` keeps a record of the commit, the version it declares and each package's digest, through `actions/gate-record`, and the release command and the release check hold the release to it. `promotion.yml` is removed, and the ruleset named Promotion lets only the admins update `main`.
+  - **Releases.** A release is the candidate's commit Nexo's known consumers tested, which the [release command](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.6/README.md#the-release-command) moves `main` to and tags, with no promotion pull request. `ci.yml`'s run on a push to `candidate` keeps a record of the commit, the version it declares and each package's digest, through `actions/gate-record`, and the release command and the release check hold the release to it. `promotion.yml` is removed, and the ruleset named Promotion lets only the admins update `main`.
   - **The checks.** `ci.yml`'s tests and packages jobs are `checks.yml`, which `ci.yml` calls with the commit and the parts that run: at its own commit, and on the nightly run at `dev`, so the nightly run takes `dev`'s checks as `dev` holds them when the run starts. `checks.yml` landed on `dev` in a commit of its own before the `ci.yml` that calls it, since GitHub loads a called workflow even where its job is skipped.
-  - **CI's reports.** Dev-Workflows' [CI watcher](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.3/README.md#the-ci-watcher), which `dev-workflows.json` turns on, reports a failed run once, naming its failed jobs, in an issue labeled `ci-watch`, so the nightly run files no issue of its own.
+  - **CI's reports.** Dev-Workflows' [CI watcher](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.6/README.md#the-ci-watcher), which `dev-workflows.json` turns on, reports a failed run once, naming its failed jobs, in an issue labeled `ci-watch`, so the nightly run files no issue of its own.
   - **Concurrency.** A run cancels only the run in progress of the same event on the same ref, `${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}`, so a run dispatched on `candidate` leaves the push run the release needs to finish.
   - **The SDK taker** runs in Dev-Workflows' automation, which reads `dev-workflows.json` in place of `.github/sdk-taker.json`, now removed.
   - **The name** is written Dev-Workflows, with its hyphen, in the documents in force.
@@ -1462,15 +1488,16 @@ Forty decisions were taken while implementing the declarations, member selection
 - **Declined:**
   - Taking preview.18 to preview.20 one at a time: each would be a change of its own, and Nexo needed none of them before preview.21.
   - Keeping `actions/nightly-issues` beside the watcher, which would report each nightly failure twice.
+- **Supersedes:** in part, [D91](#d91): the concurrency of CI's runs; [D92](#d92): how a nightly failure is reported; [D93](#d93): the release Nexo follows, the nightly issues and the schedule's concurrency group; [D85](#d85): the promotion pull request into `main`, and its check; [D95](#d95): where Nexo opts in to the taker
 
 <a id="d97"></a>
 
 ## D97 — A commit's scope names an area of Nexo
 
-*December 11, 2026*
+*December 11, 2026 · In force*
 
 - **Kind:** Process, approved: the owner aligned Nexo, DOMQL and DOMQL.NET with Dev-Workflows' commits.
-- **Decision:** a commit's scope names the area of Nexo the change belongs to, in Nexo's own vocabulary, as `resolution`, and is left out where the change spans Nexo, as [Dev-Workflows' commits](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.3/docs/commits.md) set out. The commits Dev-Workflows' commands make follow the same rule, the SDK taker's and the candidate command's among them.
+- **Decision:** a commit's scope names the area of Nexo the change belongs to, in Nexo's own vocabulary, as `resolution`, and is left out where the change spans Nexo, as [Dev-Workflows' commits](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.6/docs/commits.md) set out. The commits Dev-Workflows' commands make follow the same rule, the SDK taker's and the candidate command's among them.
 - **Why:** Dev-Workflows changes only in ways that serve every project alike, so its commands write commits by its own rule, as the candidate command's `chore: release <version>` does. A scope that names the whole project departs from that rule in every commit, and tells a reader nothing the repository doesn't.
 - **Declined:**
   - Keeping the scope `nexo` on every commit, with the commits Dev-Workflows' commands make as exceptions.
@@ -1480,10 +1507,10 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D98 — Nexo takes Dev-Workflows 1.0.0-rc.3, not 1.0.0-rc.2
 
-*December 17, 2026, by the maintainer, and carried out by [D99](#d99)*
+*December 17, 2026, by the maintainer, and carried out by [D99](#d99) · In force*
 
 - **Kind:** Process, approved: the maintainer chose the release Nexo, DOMQL and DOMQL.NET take next.
-- **Decision:** Nexo stays on Dev-Workflows `1.0.0-rc.1` until `1.0.0-rc.3` is released, then takes `1.0.0-rc.3` whole, in one commit. A Nexo release cut before then takes `1.0.0-rc.2` first. Nexo leaves `1.0.0-rc.3`'s per-package versions off, so its two packages keep the one version the [changelog](../CHANGELOG.md) states.
+- **Decision:** Nexo stays on Dev-Workflows `1.0.0-rc.1` until `1.0.0-rc.3` is released, then takes `1.0.0-rc.3` whole, in one commit. A Nexo release cut before then takes `1.0.0-rc.2` first. Nexo leaves `1.0.0-rc.3`'s per-package versions off, so its two packages keep the one version the [changelog](CHANGELOG.md) states.
 - **Why:**
   - `1.0.0-rc.2` fixes a security flaw in what Nexo uses: on `1.0.0-rc.1`, the candidate and release commands run the git hooks the clone configures, its fsmonitor hook included. A project takes a release that fixes such a flaw, as [taking a release](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.3/docs/requests.md#taking-a-release) sets out. The flaw matters only while a release is cut, and none is pending.
   - `1.0.0-rc.3` carries the same fix, so one take serves both releases.
@@ -1496,7 +1523,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ## D99 — Nexo takes Dev-Workflows 1.0.0-rc.3
 
-*December 20, 2026, by the maintainer, as [D98](#d98) planned; its jobs' timeout by a session; its `release` environment's rules replaced by [D100](#d100)*
+*December 20, 2026, by the maintainer, as [D98](#d98) planned; its jobs' timeout by a session; its `release` environment's rules replaced by [D100](#d100) · Superseded in part by [D100](#d100): its `release` environment's rules · Superseded in part by [D101](#d101): the release Nexo follows, and its jobs' timeout*
 
 - **Kind:** Process, approved: the maintainer had Nexo take `1.0.0-rc.3` once it was released.
 - **Decision:** Nexo follows [Dev-Workflows `1.0.0-rc.3`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.3/README.md) in place of `1.0.0-rc.1`, taken whole, in one commit. Its rules and skills change only the release they name.
@@ -1519,12 +1546,13 @@ Forty decisions were taken while implementing the declarations, member selection
 - **Declined:**
   - Keeping the release job's 15 minutes.
   - Leaving the timeout out, which lets a run that stalls hold the release's concurrency group for GitHub's six hours.
+- **Supersedes:** in part, [D91](#d91): publishing once for each feed; [D93](#d93): the release run's concurrency; [D96](#d96): the release Nexo follows
 
 <a id="d100"></a>
 
 ## D100 — The `release` environment admits `main`
 
-*December 22, 2026, by the maintainer*
+*December 22, 2026, by the maintainer · In force*
 
 - **Kind:** Process, approved: the maintainer had the `release` environment admit `main`, and the `NUGET_USER` variable removed, in Nexo, DOMQL and DOMQL.NET.
 - **Decision:** The `release` environment's deployment rules admit the branch `main` and the tags `v*`, and nothing else, in place of [D99](#d99)'s `v*` tags alone. The repository holds no `NUGET_USER` variable, which nothing has read since D99 moved the account into `dev-workflows.json`.
@@ -1533,3 +1561,161 @@ Forty decisions were taken while implementing the declarations, member selection
   - The release check accepts an environment that admits the default branch, the `v*` tags or both, and nothing else.
   - Only an organization admin moves `main`, as the `Promotion` ruleset holds, so a run on `main` runs only what an admin put there.
 - **Declined:** Keeping `v*` tags alone, which leaves the fill unable to run.
+- **Supersedes:** in part, [D99](#d99): the `release` environment's rules
+
+<a id="d101"></a>
+
+## D101 — Nexo takes Dev-Workflows 1.0.0-rc.6 and its documentation standard
+
+*December 25, 2026, by the maintainer; how the gate runs the check, and the jobs' timeout, by a session · In force*
+
+- **Kind:** Process, approved: the maintainer had Nexo, DOMQL and DOMQL.NET take Dev-Workflows `1.0.0-rc.6` once their work ended, each adopting the documentation standard in the same commit, in place of taking it much later.
+- **Decision:** Nexo follows [Dev-Workflows `1.0.0-rc.6`](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.6/README.md) in place of `1.0.0-rc.3`, migrating as each release between them says, and holds its documents to its [documentation standard](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.6/docs/records.md#the-documentation-standard):
+  - **The records:** this record is `DECISIONS.md`, at the root, each entry's line ending with its force, with an [index](#index) by area. The requests are [`REQUESTS.md`](REQUESTS.md), and the design is [`docs/accepted/nexo-design.md`](docs/accepted/nexo-design.md).
+  - **The roadmap and the catalog,** in place of the features status, whose last copy is at [`de05bbd`](https://github.com/FormaUI/Nexo/blob/de05bbdf7938bf52b464959488975f8f2e51dfed/docs/features-status.md). The [roadmap](docs/roadmap.md) holds where Nexo stands and what comes next, a row for each release measured between its tags. The [catalog](docs/catalog.md) holds the feature tables, which the roadmap's header links.
+  - **What 1.0 requires,** and what a change before it may do, are in [contributing](CONTRIBUTING.md#what-1-0-requires), and where each requirement stands is in the roadmap. A diagnostic no catalog of the specification holds is listed by its code in the roadmap's [outstanding work](docs/roadmap.md#outstanding-work), which the diagnostic codes' test reads, in place of the features status's temporary coverage.
+  - **The check:** the gate's tests part runs `scripts/Test-DocumentStandard.ps1`, which runs Dev-Workflows' `Test-DocumentStandard` from the checkout of the release `CLAUDE.md` names, in the machine's Dev-Workflows home, cloning it there where it's missing, as CI's runner does.
+  - **The README,** which both packages ship, links into Nexo at the tag of the version it ships with, `v<version>`, in place of `main`, and the link test holds it there. A relative link in it names an anchor of its own alone.
+  - **The version:** the packages declare `1.0.0-preview.6`, on the maintainer's word, so the README names the tag of the release it ships in, and its changelog entry opens with the README's move. The link test reads a link at the release being made as this commit holds it until its tag is cut, and from the tag once it is.
+  - **CI:** a push to `candidate` runs the parts its change reaches, counted from the newest commit it holds that the workflow passed on, in place of every part. It packs, verifies and records the packages whatever it reaches, since the release publishes them.
+  - **The release workflow's jobs** end at 120 minutes, Dev-Workflows' default where `dev-workflows.json` gives no `timeoutMinutes`, in place of 60.
+- **Why:**
+  - Dev-Workflows `1.0.0-rc.5` holds every repository to the standard, and `1.0.0-rc.6` fixes its documents action, which GitHub failed to load.
+  - Nexo's own tests check its links and examples, and its CI calls no documents action, so the gate runs the standard's check beside them, on the machine and in CI alike. A process of its own keeps the module it imports out of the gate's.
+  - A registry can take an hour to list a package it accepted, which `publish-packages` waits for, so a job of 60 minutes could end a release still pushing. Leaving the timeout out no longer means GitHub's six hours, which [D99](#d99) declined.
+- **Declined:**
+  - Staying on `1.0.0-rc.3` until Nexo needs a later release, the maintainer's earlier word.
+  - Checking the standard through Dev-Workflows' documents action in CI alone, which a push to `dev`, which runs nothing in CI, would pass unchecked.
+  - Dev-Workflows checked out inside Nexo's working tree in CI, whose documents Nexo's own link test would read as Nexo's.
+- **Supersedes:** in part, [D6](#d6): the document that holds the feature tables, now the catalog; [D69](#d69): the README's addresses, at the release being made; [D91](#d91) and [D92](#d92): the parts a push to `candidate` runs; [D99](#d99): the release Nexo follows, and the release jobs' timeout
+
+<a id="d102"></a>
+
+## D102 — The cleanup runs as a session starts, and the tooling draft is a commit
+
+*December 25, 2026, by the maintainer · In force*
+
+- **Kind:** Process, approved: the maintainer's word on the cleanup's first listing.
+- **Decision:** A session runs Dev-Workflows' `Remove-Leftover` in Nexo as it starts, without `-WhatIf`, as [Leftovers](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.6/docs/agents.md#leftovers) sets out.
+  - **Its first listing,** with `-WhatIf`, found one leftover, the branch `feature/tooling-draft`, local and remote, and the cleanup removes it.
+  - **The tooling draft** is commit `76ddb3f` on `dev`, which `5633f49` reverted, as the language history links it. It's where [the tooling's work](docs/roadmap.md#12-tooling-a-tolerant-reading-formatting-that-keeps-the-source-form-and-editor-support) starts.
+  - **What stays:** the gate's worktree slot, `.sandbox/worktrees/gate`, locked with its reason. Nothing else in `.sandbox` needs a `.keep`.
+- **Why:** Every commit on the branch is on `dev`, so the draft stays reachable without it, and the cleanup keeps no branch whose commits `dev` holds.
+- **Declined:** A tag at `76ddb3f` in the branch's place, which the cleanup would never remove, since `dev` already keeps the commit.
+- **Supersedes:** in part, [D48](#d48): where the draft is kept; [D85](#d85): the tooling draft's branch
+
+## Decisions by area
+
+### Language contract
+
+- [D81 — A number may be written in hexadecimal, octal or binary](#d81)
+- [D77 — A property names what its receiver is, and a function does work](#d77)
+- [D73 — A number and a name after it stand apart](#d73)
+- [D63 — A computed name reads alike through a namespace however it is written](#d63)
+- [D62 — A value of `Any` converts by the type it turns out to be](#d62)
+- [D52 — A value of `Any` is one value, which may be false](#d52)
+- [D51 — A malformed number is one invalid token](#d51)
+- [D50 — `and` and `or` are typed where their value is used](#d50)
+- [D40 — Membership and distinctness compare values of a key type alone](#d40)
+- [D37 — A parameter of a type parameter takes a default every type admits](#d37)
+- [D36 — Nexo's own types are named `Nexo.Number` where a registry's names are read](#d36)
+- [D32 — A module's own types are named first, whatever their names](#d32)
+- [D31 — A host call through a value of Any is refused as it resolves](#d31)
+- [D22 — A chosen function's call reads the contract the functions share](#d22)
+- [D21 — A computed name reads a type's own members](#d21)
+- [D20 — Whitespace never changes an access](#d20)
+- [D18 — A function is never a collection's item, value or key](#d18)
+- [D16 — A bound extension reference keeps its argument kinds](#d16)
+- [D15 — The codes of the new access](#d15)
+- [D14 — An extension's indexers are named](#d14)
+- [D13 — A member's declaration decides how it is read](#d13)
+- [D12 — An access's names are read by the declarations they name](#d12)
+- [D11 — The last name of the extension reference is the member](#d11)
+- [D10 — Extension members are read with `:` alone](#d10)
+
+### Runtime contract
+
+- [D90 — What a host prepares is a manifest](#d90)
+- [D88 — A host resolves its scripts once, ahead of time](#d88)
+- [D87 — A host checks its modules once, ahead of time](#d87)
+- [D83 — Canonical text sets a body's result apart from its locals](#d83)
+- [D82 — A pending result names the reads it waits for](#d82)
+- [D78 — A disposed function, a result and an error keep nothing of their evaluation](#d78)
+- [D72 — A host bounds the lists Nexo's own members make](#d72)
+- [D65 — Canonical text lays out the arguments after a block on lines of their own](#d65)
+- [D61 — Every public operation refuses what it doesn't take](#d61)
+- [D60 — Data nests at most 1,000 levels](#d60)
+- [D58 — A fixed parameter is required](#d58)
+- [D56 — A resolution key holds what can decide a resolution, unambiguously](#d56)
+- [D54 — Only a maintained member is pending, and its result can be null](#d54)
+- [D44 — A result path is checked wherever it is given](#d44)
+- [D41 — A dictionary records no lineage of its entries](#d41)
+- [D39 — A declaration helper writes every option it is given](#d39)
+- [D38 — A parameter is required and propagates null unless it says otherwise](#d38)
+- [D35 — A member selected as it is evaluated declares its value's tolerance](#d35)
+- [D34 — Origins outlive a resolution made again](#d34)
+- [D33 — A namespace standing alone gives the script parameter's form](#d33)
+- [D30 — A host call answers its candidates](#d30)
+- [D29 — A host builds module errors, and an operator has a declaration type of its own](#d29)
+- [D26 — Data is read-only once it passes between Nexo and its host](#d26)
+- [D17 — A set is captured wherever a list is declared](#d17)
+
+### Both contracts
+
+- [D71 — A value of `Any` enters a structure as its data shape alone](#d71)
+- [D64 — Every string a script writes is well-formed](#d64)
+- [D57 — A script nests at most 256 levels](#d57)
+- [D53 — Nexo's own members answer finite numbers, and data holds each key once](#d53)
+- [D49 — A host call's function arguments are kept by its host until it disposes the call](#d49)
+- [D42 — Each condition has its code, and a code that is never raised retires](#d42)
+
+### Implementation
+
+- [D89 — Nexo's own vocabulary is checked by its tests, not as it starts](#d89)
+- [D80 — A deferred access keeps the types it met most recently](#d80)
+- [D79 — A copy returns a structure Nexo made of its type](#d79)
+- [D59 — Resolution reads each part of a script once](#d59)
+- [D55 — A compilation compiles through an evaluator of its own](#d55)
+- [D43 — The error class declares the factories a host builds with alone](#d43)
+- [The implementation decisions, reviewed](#implementation-decisions-reviewed)
+
+### Process
+
+- [D102 — The cleanup runs as a session starts, and the tooling draft is a commit](#d102)
+- [D101 — Nexo takes Dev-Workflows 1.0.0-rc.6 and its documentation standard](#d101)
+- [D100 — The `release` environment admits `main`](#d100)
+- [D99 — Nexo takes Dev-Workflows 1.0.0-rc.3](#d99)
+- [D98 — Nexo takes Dev-Workflows 1.0.0-rc.3, not 1.0.0-rc.2](#d98)
+- [D97 — A commit's scope names an area of Nexo](#d97)
+- [D96 — Nexo takes Dev-Workflows 1.0.0-preview.21](#d96)
+- [D95 — Nexo takes its SDK patches through Dev Workflows' taker](#d95)
+- [D94 — Nexo rolls forward to the SDK's latest patch](#d94)
+- [D93 — Nexo takes Dev Workflows 1.0.0-preview.11](#d93)
+- [D92 — CI runs on its occasions alone](#d92)
+- [D91 — Nexo follows Dev Workflows](#d91)
+- [D86 — A release publishes to npm directly](#d86)
+- [D85 — Nexo releases by FormaUI Versioning's path](#d85)
+- [D84 — Nexo leaves the beta for the preview](#d84)
+- [D76 — An entry's kind says what a host may rely on](#d76)
+- [D75 — The first release candidate is the compatibility boundary](#d75)
+- [D74 — A gain is judged against the noise and by its size](#d74)
+- [D70 — A history entry leads with examples of what changed](#d70)
+- [D69 — The gate checks every link a document gives](#d69)
+- [D68 — The embedding guide leads with code, which the gate runs](#d68)
+- [D67 — 1.0 waits for five requirements, and no new feature comes before it](#d67)
+- [D66 — A language version collects the changes between two releases](#d66)
+- [D48 — Tooling waits for its design](#d48)
+- [D28 — The npm package is `@formaui-net/nexo`](#d28)
+- [D27 — Nexo enters the beta at `1.0.0-beta.1`](#d27)
+- [D25 — A performance change keeps every behaviour](#d25)
+- [D24 — The README's example runs as it is written](#d24)
+- [D19 — The revised reading is `1.0.0-alpha.41`, definition format 38](#d19)
+- [D9 — A clarification keeps the version](#d9)
+- [D8 — A feature's state names its gaps](#d8)
+- [D7 — A feature is dated by language version](#d7)
+- [D6 — Feature status lives in the status overview](#d6)
+- [D5 — A test and a rule keep the history current](#d5)
+- [D4 — A history entry covers both contracts, and what breaks](#d4)
+- [D3 — A change belongs to the first version whose implementation has it](#d3)
+- [D2 — The history's earliest entry covers everything before `1.0.0-alpha.33`](#d2)
+- [D1 — The language advances to `1.0.0-alpha.39`](#d1)

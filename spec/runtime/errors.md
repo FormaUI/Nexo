@@ -292,7 +292,7 @@ A module whose declarations break the declaration contract, a type or a member n
 
 ## Tolerant reading
 
-Tooling reads text that is still being written, so it reads tolerantly: text that is not a token becomes an invalid token holding its diagnostic, `{ code, message, offset }`, and reading goes on after it, so the tokens cover the whole text whatever it holds. A strict reading meets the same diagnostic and throws it as a syntax error. One reader serves both, so a diagnostic says the same thing whichever way it is reached; the [design](../../docs/nexo-design.md#the-syntax-tree) sets out how the syntax tree builds on it.
+Tooling reads text that is still being written, so it reads tolerantly: text that is not a token becomes an invalid token holding its diagnostic, `{ code, message, offset }`, and reading goes on after it, so the tokens cover the whole text whatever it holds. A strict reading meets the same diagnostic and throws it as a syntax error. One reader serves both, so a diagnostic says the same thing whichever way it is reached; the [design](../../docs/accepted/nexo-design.md#the-syntax-tree) sets out how the syntax tree builds on it.
 
 <a id="runtime-retired-codes"></a>
 

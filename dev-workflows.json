@@ -10,7 +10,6 @@
         "packagesArtifact": "packages",
         "name": "Nexo",
         "environment": "release",
-        "nugetUser": "soyeyalon",
-        "timeoutMinutes": 60
+        "nugetUser": "soyeyalon"
     }
 }

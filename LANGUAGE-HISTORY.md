@@ -11,7 +11,7 @@ Each entry says what its version breaks:
 
 - **Before the beta,** a version could break what the one before it allowed, with no guidance on migrating.
 - **From `1.0.0-beta.1` until the first release candidate,** through the betas and the previews, a decision may be replaced where a host's experience, correctness or a measured cost justifies it, and DOMQL and Forma move with it. A version that breaks what the one before it allowed says, beside each break, how a host or a script migrates.
-- **From `1.0.0-rc.1` on,** nothing breaks before 2.0, as [Dev-Workflows' stages](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.3/docs/versions.md#stages) promise and [D75](docs/decisions.md#d75) records.
+- **From `1.0.0-rc.1` on,** nothing breaks before 2.0, as [Dev-Workflows' stages](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.6/docs/versions.md#stages) promise and [D75](DECISIONS.md#d75) records.
 
 <a id="v1-0-0-preview-3"></a>
 
@@ -29,7 +29,7 @@ registry.resolve(text, bindings, { imports: ['Home'], manifest }); // the script
 
 **Runtime**
 
-- [Preparing modules](spec/runtime/modules.md#modules-preparing) and [preparing scripts](spec/runtime/resolution.md#runtime-preparing-scripts): what `nexo.prepare` answers is a **manifest**, and `nexo.createModule`, `nexo.createRegistry`, `registerModule`, `nexo.parse` and `registry.resolve` take it as `manifest`, which `1.0.0-preview.2` named `prepared`, as [D90](docs/decisions.md#d90) records. Its form is unchanged, and `resolve` given `manifest: null` reads none, as it read none given `prepared: null`.
+- [Preparing modules](spec/runtime/modules.md#modules-preparing) and [preparing scripts](spec/runtime/resolution.md#runtime-preparing-scripts): what `nexo.prepare` answers is a **manifest**, and `nexo.createModule`, `nexo.createRegistry`, `registerModule`, `nexo.parse` and `registry.resolve` take it as `manifest`, which `1.0.0-preview.2` named `prepared`, as [D90](DECISIONS.md#d90) records. Its form is unchanged, and `resolve` given `manifest: null` reads none, as it read none given `prepared: null`.
 - The declarations name it `NexoManifest`, the options `NexoManifestOptions` and `NexoManifestScriptOptions`, and a script it holds `NexoManifestScript`, which were `NexoPreparation`, `NexoPreparedOptions`, `NexoPreparedScriptOptions` and `NexoPreparedScript`.
 
 **Breaking:** `prepared` is refused as an option the operation takes none of (NEXO2048), and the four declarations above are named anew.
@@ -56,10 +56,10 @@ registry.resolve('return light.level', { light }, { imports: ['Home'], prepared:
 
 **Runtime**
 
-- [Preparing modules](spec/runtime/modules.md#modules-preparing): `nexo.prepare(modules)` creates and registers modules with every check, as `createModule` takes them, answering a preparation a host keeps as JSON, each module by its name, the digest of its contents and the modules before it. `nexo.createModule`, `nexo.createRegistry` and `registerModule` take it as `prepared`, and make none of the checks it made of contents of the same digest, registered beside the same modules, as [D87](docs/decisions.md#d87) records.
+- [Preparing modules](spec/runtime/modules.md#modules-preparing): `nexo.prepare(modules)` creates and registers modules with every check, as `createModule` takes them, answering a preparation a host keeps as JSON, each module by its name, the digest of its contents and the modules before it. `nexo.createModule`, `nexo.createRegistry` and `registerModule` take it as `prepared`, and make none of the checks it made of contents of the same digest, registered beside the same modules, as [D87](DECISIONS.md#d87) records.
 - `nexo.prepare` given anything but a list of modules is refused with NEXO4565, and contents no digest stands for with NEXO4567; a `prepared` option of another shape is refused with NEXO4566, and one of another implementation or form holds no module.
-- [Preparing scripts](spec/runtime/resolution.md#runtime-preparing-scripts): `nexo.prepare(modules, { scripts })` resolves each script, `{ script, imports, bindings, types }` as `registry.resolve` and `createBindings` take them, against the modules, and the preparation holds, in `scripts`, each one's definition and its resolutions, one for each resolution key, each with the modules it read, by name and digest. A binding declared a type and given no value stands for a value of that type that decides nothing, as a reference does. `nexo.parse` and `registry.resolve` take the preparation as `prepared`, `resolve` reading its registry's where it is given none: a text it holds is read from its definition there, and a resolution from it where it stands for the one the registry would make, as [D88](docs/decisions.md#d88) records.
-- [Nexo's own module](spec/runtime/modules.md#modules-registries-own-module) is created and registered without the checks a module's declarations take, under any preparation and under none, its tests making them, as [D89](docs/decisions.md#d89) records.
+- [Preparing scripts](spec/runtime/resolution.md#runtime-preparing-scripts): `nexo.prepare(modules, { scripts })` resolves each script, `{ script, imports, bindings, types }` as `registry.resolve` and `createBindings` take them, against the modules, and the preparation holds, in `scripts`, each one's definition and its resolutions, one for each resolution key, each with the modules it read, by name and digest. A binding declared a type and given no value stands for a value of that type that decides nothing, as a reference does. `nexo.parse` and `registry.resolve` take the preparation as `prepared`, `resolve` reading its registry's where it is given none: a text it holds is read from its definition there, and a resolution from it where it stands for the one the registry would make, as [D88](DECISIONS.md#d88) records.
+- [Nexo's own module](spec/runtime/modules.md#modules-registries-own-module) is created and registered without the checks a module's declarations take, under any preparation and under none, its tests making them, as [D89](DECISIONS.md#d89) records.
 - A binding a prepared script declares `String` or `Boolean` and gives no value is refused with NEXO2050, scripts of another shape with NEXO4568, and a resolution a preparation writes none of with NEXO4569; NEXO4566 refuses a script or a resolution of another shape too.
 
 **Language**
@@ -80,11 +80,11 @@ nexo.format('do\n    let x = 1\n    return x\nend'); // 'do\n    let x = 1\n\n  
 nexo.quote('let owed = 3\nreturn owed * 2');         // 'let owed = 3\nreturn owed * 2', as before
 ```
 
-The first preview: the language leaves the beta with the same promise, as [FormaUI Versioning's stages](https://github.com/FormaUI/Versioning/blob/v1.0.0-preview.1/docs/versions.md#stages) name it, and [D84](docs/decisions.md#d84) records.
+The first preview: the language leaves the beta with the same promise, as [FormaUI Versioning's stages](https://github.com/FormaUI/Versioning/blob/v1.0.0-preview.1/docs/versions.md#stages) name it, and [D84](DECISIONS.md#d84) records.
 
 **Runtime**
 
-- [Canonical text](spec/runtime/definition.md#bodies-definition-and-canonical-text) writes an empty line between a body's last local and its `return`, at every level, so a body's result stands apart from what it is computed from, where `return` followed the last local, as [D83](docs/decisions.md#d83) records. Compact text, `quote`'s, writes none, as it writes none after the imports.
+- [Canonical text](spec/runtime/definition.md#bodies-definition-and-canonical-text) writes an empty line between a body's last local and its `return`, at every level, so a body's result stands apart from what it is computed from, where `return` followed the last local, as [D83](DECISIONS.md#d83) records. Compact text, `quote`'s, writes none, as it writes none after the imports.
 
 **Breaking:** nothing a script relies on. The canonical text of a body with locals changes, and reads back as the same definition. A host that keeps canonical text to compare formats it again.
 
@@ -119,18 +119,18 @@ stocking.evaluate(hooks).metadata.pending;             // [{ declaration, receiv
 
 **Language**
 
-- [A property names what its receiver is, has or is in, and a function does work](spec/language/vocabulary.md#vocabulary-boolean-functions), as [D77](docs/decisions.md#d77) records. Nexo's own members that make a value of their receiver are functions: a number's `round()`, `floor()`, `ceiling()`, `truncate()` and `abs()`, a text's `trim()`, `lowercase()` and `uppercase()`, and a list's `reverse()`, `distinct()` and `flatten()`, each a property before. A state a module declares is a Boolean property, `device.active`, where a test was declared as a function so a script could pass it by reference; a test that does work stays a function, `device.ping()`.
-- [A value of `Any` enters a structure as its data shape alone](spec/language/types.md#types-any-into-a-structure), wherever a type is declared for it: a member's argument, a property of a structure a script constructs, and a function's argument or result a callback contract declares. A member was given it as it was, the properties its structure doesn't declare among them, while a member's answer was copied to the shape, so one parameter gave a host two shapes, as [D71](docs/decisions.md#d71) records.
-- [A number and a name after it stand apart](spec/language/lexical-structure.md#numbers-and-the-minus-sign): a letter right after a number makes the number and the name it starts one invalid token, NEXO1000, so `1else`, `2end` and `3px` are refused. The longest match read `1else` as `1` and `else`, and a name after a number as a member written without its dot, NEXO1011, as [D73](docs/decisions.md#d73) records.
-- [A number is written in hexadecimal, octal or binary too](spec/language/lexical-structure.md#tokens-and-whitespace-numbers-and-the-minus-sign), a whole number after `0x`, `0o` or `0b`, as `0xFF`, `0o17` and `0b1010`, and a `_` may stand between two digits of any number, as `1_000_000`, as ECMAScript writes them. Canonical text writes the value in decimal, so `0xFF` reads back as `255`, as [D81](docs/decisions.md#d81) records. `0x10` read as `0` and a member `x10` written without its dot, NEXO1011, and a `_` was no token.
-- [A string a script's text writes](spec/language/lexical-structure.md#escapes) is well-formed, and one a host gives may hold a surrogate standing alone, which the specification said of every string a script holds; nothing changes, as [D64](docs/decisions.md#d64) now says.
+- [A property names what its receiver is, has or is in, and a function does work](spec/language/vocabulary.md#vocabulary-boolean-functions), as [D77](DECISIONS.md#d77) records. Nexo's own members that make a value of their receiver are functions: a number's `round()`, `floor()`, `ceiling()`, `truncate()` and `abs()`, a text's `trim()`, `lowercase()` and `uppercase()`, and a list's `reverse()`, `distinct()` and `flatten()`, each a property before. A state a module declares is a Boolean property, `device.active`, where a test was declared as a function so a script could pass it by reference; a test that does work stays a function, `device.ping()`.
+- [A value of `Any` enters a structure as its data shape alone](spec/language/types.md#types-any-into-a-structure), wherever a type is declared for it: a member's argument, a property of a structure a script constructs, and a function's argument or result a callback contract declares. A member was given it as it was, the properties its structure doesn't declare among them, while a member's answer was copied to the shape, so one parameter gave a host two shapes, as [D71](DECISIONS.md#d71) records.
+- [A number and a name after it stand apart](spec/language/lexical-structure.md#numbers-and-the-minus-sign): a letter right after a number makes the number and the name it starts one invalid token, NEXO1000, so `1else`, `2end` and `3px` are refused. The longest match read `1else` as `1` and `else`, and a name after a number as a member written without its dot, NEXO1011, as [D73](DECISIONS.md#d73) records.
+- [A number is written in hexadecimal, octal or binary too](spec/language/lexical-structure.md#tokens-and-whitespace-numbers-and-the-minus-sign), a whole number after `0x`, `0o` or `0b`, as `0xFF`, `0o17` and `0b1010`, and a `_` may stand between two digits of any number, as `1_000_000`, as ECMAScript writes them. Canonical text writes the value in decimal, so `0xFF` reads back as `255`, as [D81](DECISIONS.md#d81) records. `0x10` read as `0` and a member `x10` written without its dot, NEXO1011, and a `_` was no token.
+- [A string a script's text writes](spec/language/lexical-structure.md#escapes) is well-formed, and one a host gives may hold a surrogate standing alone, which the specification said of every string a script holds; nothing changes, as [D64](DECISIONS.md#d64) now says.
 
 **Runtime**
 
-- [An evaluator's limits](spec/runtime/evaluation.md#runtime-evaluation), `createEvaluator(bindings, env, { limits: { items } })`: a list `sequence` or `concat` would make past `items` is refused at the call before it is made, NEXO5054, and the evaluator goes on evaluating. Options it takes none of are refused, NEXO2048, and options or limits that are no object, or an `items` that is no whole number a list can hold, NEXO2049, as [D72](docs/decisions.md#d72) records.
-- [A pending result names the reads it waits for](spec/runtime/evaluation.md#runtime-results-pending-reads): where a member the evaluation read was pending, the result's own metadata record holds `pending`, each read whose sample was pending, the request its host answered pending for and the origin of the value it gave, where a result told only that it was pending, as [D82](docs/decisions.md#d82) records. A result none of whose reads was pending has none.
+- [An evaluator's limits](spec/runtime/evaluation.md#runtime-evaluation), `createEvaluator(bindings, env, { limits: { items } })`: a list `sequence` or `concat` would make past `items` is refused at the call before it is made, NEXO5054, and the evaluator goes on evaluating. Options it takes none of are refused, NEXO2048, and options or limits that are no object, or an `items` that is no whole number a list can hold, NEXO2049, as [D72](DECISIONS.md#d72) records.
+- [A pending result names the reads it waits for](spec/runtime/evaluation.md#runtime-results-pending-reads): where a member the evaluation read was pending, the result's own metadata record holds `pending`, each read whose sample was pending, the request its host answered pending for and the origin of the value it gave, where a result told only that it was pending, as [D82](DECISIONS.md#d82) records. A result none of whose reads was pending has none.
 - [What an implementation receives](spec/runtime/members.md#members-what-an-implementation-receives): a value of a structured type in `args`, or given to a function a member was given, holds the type's data shape alone.
-- [A kept function its host disposed](spec/runtime/host-calls.md#runtime-host-calls-kept-functions) holds nothing of its context, though its host keeps it, and [a result and an error](spec/runtime/evaluation.md#runtime-results) keep nothing of the evaluation that made them, read or not, where each held the evaluator, its bindings and its environment, as [D78](docs/decisions.md#d78) records. [Data shared with a host](spec/runtime/evaluation.md#runtime-shared-data) names a prepared call's arguments and a kept function's answers among what passes.
+- [A kept function its host disposed](spec/runtime/host-calls.md#runtime-host-calls-kept-functions) holds nothing of its context, though its host keeps it, and [a result and an error](spec/runtime/evaluation.md#runtime-results) keep nothing of the evaluation that made them, read or not, where each held the evaluator, its bindings and its environment, as [D78](DECISIONS.md#d78) records. [Data shared with a host](spec/runtime/evaluation.md#runtime-shared-data) names a prepared call's arguments and a kept function's answers among what passes.
 
 **Breaking:**
 
@@ -665,7 +665,7 @@ call.args.when(living);   // NEXO5051
 
 **Runtime**
 
-- [Kept functions](spec/runtime/host-calls.md#runtime-host-calls-kept-functions): a function the host invokes declares function parameters, and preparing it gives its host each function argument as a kept function. Each call evaluates the function in the context preparation found, the locals before the call and the bindings, without hooks, checked against its callback contract, and refused while its evaluator evaluates or once its resolution is stale, as a projection is. A prepared call's `dispose()` ends them, and a call of one after it fails (NEXO5051), as [decisions](docs/decisions.md#d49) records.
+- [Kept functions](spec/runtime/host-calls.md#runtime-host-calls-kept-functions): a function the host invokes declares function parameters, and preparing it gives its host each function argument as a kept function. Each call evaluates the function in the context preparation found, the locals before the call and the bindings, without hooks, checked against its callback contract, and refused while its evaluator evaluates or once its resolution is stale, as a projection is. A prepared call's `dispose()` ends them, and a call of one after it fails (NEXO5051), as [decisions](DECISIONS.md#d49) records.
 - [Members](spec/runtime/members.md#members-declaring-a-member): NEXO4056 refuses an expression or a predicate parameter of a function the host invokes, and no longer a function parameter.
 
 **Breaking:** nothing. A prepared call gains `dispose`, and a declaration refused before is accepted.
@@ -682,7 +682,7 @@ nexo.tooling;  // undefined; the tooling of 1.0.0-beta.16 to 1.0.0-beta.18 befor
 
 **Runtime**
 
-- The tooling of `1.0.0-beta.16` to `1.0.0-beta.18`, `nexo.tooling` and its tooling contract, is withdrawn until it is designed, as [decisions](docs/decisions.md#d48) records. Its first draft is kept on the `tooling-draft` branch. The runtime is that of `1.0.0-beta.15` again.
+- The tooling of `1.0.0-beta.16` to `1.0.0-beta.18`, `nexo.tooling` and its tooling contract, is withdrawn until it is designed, as [decisions](DECISIONS.md#d48) records. Its first draft is kept on the `tooling-draft` branch. The runtime is that of `1.0.0-beta.15` again.
 - NEXO2647 and NEXO2648, which only that tooling raised, are [retired](spec/runtime/errors.md#runtime-retired-codes).
 
 **Breaking:** `nexo.tooling` is gone. No release carried it.
@@ -1076,7 +1076,7 @@ The first beta. Both contracts are those of `1.0.0-alpha.42`, unchanged. What ch
 
 - **Stability:** no breaking redesign is planned.
 - **Migration:** a later version that breaks what this one allows says how to migrate.
-- **Limitations:** the status overview documents what remains [open](docs/features-status.md#open-decisions) and what is [deferred](docs/features-status.md#deferred).
+- **Limitations:** the status overview documents what remains [open](https://github.com/FormaUI/Nexo/blob/de05bbdf7938bf52b464959488975f8f2e51dfed/docs/features-status.md#open-decisions) and what is [deferred](https://github.com/FormaUI/Nexo/blob/de05bbdf7938bf52b464959488975f8f2e51dfed/docs/features-status.md#deferred).
 
 **Breaking:** nothing.
 
@@ -1176,7 +1176,7 @@ The first beta. Both contracts are those of `1.0.0-alpha.42`, unchanged. What ch
 **Specification**
 
 - [The specification](spec/README.md): organized as its two contracts, the language's and the runtime's, each with its glossary and its error catalog, and collections and extensions are each a document of their own.
-- [Decisions](docs/decisions.md#implementation-decisions-reviewed): behaviour the implementation already had is stated where the specification was silent, among it where a refused line break stands, compact text's indentation, and where an unnamed indexer's and a mapping's errors stand.
+- [Decisions](DECISIONS.md#implementation-decisions-reviewed): behaviour the implementation already had is stated where the specification was silent, among it where a refused line break stands, compact text's indentation, and where an unnamed indexer's and a mapping's errors stand.
 
 **Breaking:** a host imports `nexo` and `NexoError`, and names each type `Nexo…`, where it imported `lexica` and `LexicaError` and named each type `Lexica…`.
 

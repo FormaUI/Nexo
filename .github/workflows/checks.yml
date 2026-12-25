@@ -98,7 +98,7 @@ jobs:
           retention-days: 90
 
       # The record of the commit the run checked, the version it declares and each package the run keeps, by name and digest, which the release command and the release check read. artifacts/ holds the packages the run keeps alone.
-      - uses: AlonSoft-net/Dev-Workflows/actions/gate-record@8f7169d35fdfd6b28659db93aa68084febf7bee2 # v1.0.0-rc.3
+      - uses: AlonSoft-net/Dev-Workflows/actions/gate-record@cde30a55210337ba36012fe7cf4b4f89463bd062 # v1.0.0-rc.6
         if: env.RELEASED == 'true'
         with:
           commit: ${{ inputs.commit }}

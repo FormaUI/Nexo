@@ -27,7 +27,7 @@ concurrency:
 # Each action is pinned to the commit of the release named in its comment.
 # Each job ends at 15 minutes, a deadline only a run that stopped making progress meets: each takes about a minute, and a test looping in synchronous code is one the test runner can't interrupt. checks.yml's jobs end at it too.
 jobs:
-  # The commit the run checks, and the parts it runs: every part, except on the nightly schedule, which runs the parts dev's change reaches since the gate last passed on it. A pull request from the repository's own branches runs nothing, their gate having run before their push.
+  # The commit the run checks, and the parts it runs: the parts its change reaches on the nightly schedule and on a push, every part otherwise. The schedule counts dev's change from the last commit the gate passed on, and a push of candidate from the newest commit it holds that the workflow passed on, while an integration branch's or a long-term line's push reaches every part. The packages are built, packed and verified on every push of candidate or of a long-term line's branch, whatever its change reaches, since the release publishes them. A pull request from the repository's own branches runs nothing, their gate having run before their push.
   plan:
     name: Plan
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
@@ -35,28 +35,28 @@ jobs:
     timeout-minutes: 15
     outputs:
       commit: ${{ steps.commit.outputs.commit }}
-      tests: ${{ github.event_name != 'schedule' || fromJSON(steps.reach.outputs.parts).tests }}
-      packages: ${{ github.event_name != 'schedule' || fromJSON(steps.reach.outputs.parts).packages }}
+      tests: ${{ steps.reach.outcome != 'success' || fromJSON(steps.reach.outputs.parts).tests }}
+      packages: ${{ steps.reach.outcome != 'success' || fromJSON(steps.reach.outputs.parts).packages || (github.event_name == 'push' && (github.ref == 'refs/heads/candidate' || startsWith(github.ref, 'refs/heads/release/'))) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event_name == 'schedule' && 'dev' || '' }}
-          fetch-depth: ${{ github.event_name == 'schedule' && '0' || '1' }}
-          filter: ${{ github.event_name == 'schedule' && 'blob:none' || '' }}
+          fetch-depth: ${{ (github.event_name == 'schedule' || github.event_name == 'push') && '0' || '1' }}
+          filter: ${{ (github.event_name == 'schedule' || github.event_name == 'push') && 'blob:none' || '' }}
 
       - name: Read the commit the run checks
         id: commit
         shell: pwsh
         run: Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "commit=$(git rev-parse HEAD)"
 
-      # The schedule runs main's workflow, so it names the dev commit it checks, and counts from the last one the gate passed on. The tests read every document, and a document can link to any file, so every change reaches them. The packages are built from the sources, the scripts that bundle, pack and verify them, the package project, and the files they carry beside the sources.
-      - name: Work out what dev's change reaches
+      # The schedule runs main's workflow, so it names the dev commit it checks, and counts from the last one the gate passed on. A push names its own. The tests read every document, and a document can link to any file, so every change reaches them. The packages are built from the sources, the scripts that bundle, pack and verify them, the package project, and the files they carry beside the sources.
+      - name: Work out what the change reaches
         id: reach
-        if: github.event_name == 'schedule'
-        uses: AlonSoft-net/Dev-Workflows/actions/reach@8f7169d35fdfd6b28659db93aa68084febf7bee2 # v1.0.0-rc.3
+        if: github.event_name == 'schedule' || github.event_name == 'push'
+        uses: AlonSoft-net/Dev-Workflows/actions/reach@cde30a55210337ba36012fe7cf4b4f89463bd062 # v1.0.0-rc.6
         with:
           commit: ${{ steps.commit.outputs.commit }}
-          ref: refs/heads/dev
+          ref: ${{ github.event_name == 'schedule' && 'refs/heads/dev' || github.ref }}
           parts: |
             tests: *
             packages: src/* scripts/bundle.mjs scripts/Test-Packages.ps1 scripts/packages/* nuget/* global.json build.ps1 package.json package-lock.json tests/package-lock.json README.md LICENSE NOTICE .editorconfig .gitattributes

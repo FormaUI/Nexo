@@ -10,8 +10,8 @@ const read = path => readFileSync(resolve(repositoryRoot, path), 'utf8');
 
 describe('Alignment', () => {
     const specification = read('spec/README.md');
-    const status = read('docs/features-status.md');
-    const design = read('docs/nexo-design.md');
+    const catalog = read('docs/catalog.md');
+    const design = read('docs/accepted/nexo-design.md');
     const project = read('nuget/Forma.Nexo.csproj');
     const npmPackage = JSON.parse(read('package.json'));
 
@@ -24,9 +24,9 @@ describe('Alignment', () => {
         expect(design).toContain(`describes language version \`${described}\` and definition version ${definition}`);
     });
 
-    it('reports the language and definition versions it implements, which the status table names', () => {
-        const [, language] = status.match(/^\| Language \| `([^`]+)` \|/m);
-        const [, definition] = status.match(/^\| Definition format \| (\d+) \|/m);
+    it('reports the language and definition versions it implements, which the catalog\'s table names', () => {
+        const [, language] = catalog.match(/^\| Language \| `([^`]+)` \|/m);
+        const [, definition] = catalog.match(/^\| Definition format \| (\d+) \|/m);
 
         expect(language).toBe(nexo.info.versions.language);
         expect(Number(definition)).toBe(nexo.info.versions.definition);

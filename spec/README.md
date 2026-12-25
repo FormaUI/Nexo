@@ -2,7 +2,7 @@
 
 Nexo is an embeddable language with no domain of its own: the host declares the typed vocabulary, and scripts use it to compute and shape data. Nexo checks every script against that vocabulary before it runs, and evaluates it, read-only, into immutable data. A change to the domain is an explicit request the host carries out. Modules declare the types and members available to a script, and adding them never changes the grammar.
 
-This specification is the authoritative contract for the language and for the host contract its implementations offer. It states what Nexo is, not how far an implementation has come: [the status overview](../docs/features-status.md) says what this repository implements, and [the design](../docs/nexo-design.md) how it is built.
+This specification is the authoritative contract for the language and for the host contract its implementations offer. It states what Nexo is, not how far an implementation has come: [the catalog](../docs/catalog.md) says what this repository implements, and [the design](../docs/accepted/nexo-design.md) how it is built.
 
 <a id="version"></a>
 

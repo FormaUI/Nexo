@@ -152,10 +152,12 @@ const DOCUMENTS = {
     'spec/language/terms.md': [],
     'spec/runtime/terms.md': [],
     'spec/language/examples-vocabulary.md': [],
-    'docs/nexo-design.md': [],
+    'docs/accepted/nexo-design.md': [],
     'docs/embedding-guide.md': [],
-    'docs/features-status.md': [],
-    'docs/decisions.md': [],
+    'docs/roadmap.md': [],
+    'docs/catalog.md': [],
+    'DECISIONS.md': [],
+    'REQUESTS.md': [],
 };
 
 /** What the example gives against the examples' home: its value, or, for a host call, its prepared call and the projection of the value its host supplies, where it supplies values. */

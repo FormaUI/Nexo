@@ -153,23 +153,26 @@ resolution.type; // '{ account: String, amountDue: Number, status: String, overd
 const summary = resolution.createEvaluator(bindings, { today: Date.parse('2026-11-01') }).evaluate().value;
 ```
 
-`summary` is the result shown above, on any day, since the date comes from the evaluation and not the clock. A resolution serves any bindings of the same types, so the script is resolved once and evaluated for each customer. [Embedding Nexo](https://github.com/FormaUI/Nexo/blob/main/docs/embedding-guide.md) goes on to functions a module declares, calls the application carries out, and following what an evaluation reads.
+`summary` is the result shown above, on any day, since the date comes from the evaluation and not the clock. A resolution serves any bindings of the same types, so the script is resolved once and evaluated for each customer. [Embedding Nexo](https://github.com/FormaUI/Nexo/blob/v1.0.0-preview.6/docs/embedding-guide.md) goes on to functions a module declares, calls the application carries out, and following what an evaluation reads.
 
 ## Availability
 
-> **Preview.** Until the first release candidate, a decision may be replaced where a host's experience, correctness or a measured cost justifies it, and a version that breaks what the one before it allowed says how to migrate; from `1.0.0-rc.1` on, nothing breaks before 2.0. Both packages are published as previews, as [Install](#install) shows. The implementation, `1.0.0-preview.5`, implements language version `1.0.0-preview.3`. [The status overview](https://github.com/FormaUI/Nexo/blob/main/docs/features-status.md) says what is implemented, what remains, and [what 1.0 requires](https://github.com/FormaUI/Nexo/blob/main/docs/features-status.md#what-1-0-requires).
+> **Preview.** Until the first release candidate, a decision may be replaced where a host's experience, correctness or a measured cost justifies it, and a version that breaks what the one before it allowed says how to migrate; from `1.0.0-rc.1` on, nothing breaks before 2.0. Both packages are published as previews, as [Install](#install) shows. The implementation, `1.0.0-preview.6`, implements language version `1.0.0-preview.3`. [The catalog](https://github.com/FormaUI/Nexo/blob/v1.0.0-preview.6/docs/catalog.md) says what is implemented, and [the roadmap](https://github.com/FormaUI/Nexo/blob/v1.0.0-preview.6/docs/roadmap.md) what remains. [Contributing](https://github.com/FormaUI/Nexo/blob/v1.0.0-preview.6/CONTRIBUTING.md#what-1-0-requires) says what 1.0 requires.
 
 ## Documents
 
 | Document | What it holds |
 | --- | --- |
-| [Guide](https://github.com/FormaUI/Nexo/blob/main/docs/embedding-guide.md) | Embedding Nexo in an application, by example |
-| [Specification](https://github.com/FormaUI/Nexo/blob/main/spec/README.md) | The contract, in two parts: the language, what a script means, and the runtime, what an application provides to run it |
-| [Language history](https://github.com/FormaUI/Nexo/blob/main/LANGUAGE-HISTORY.md) | Each language version and what it changed |
-| [Changelog](https://github.com/FormaUI/Nexo/blob/main/CHANGELOG.md) | Each release of the packages and what it changed |
-| [Status](https://github.com/FormaUI/Nexo/blob/main/docs/features-status.md) | What is implemented, and what remains |
-| [Design](https://github.com/FormaUI/Nexo/blob/main/docs/nexo-design.md) | How Nexo is built: its stages, modules, evaluation and tooling |
-| [Contributing](https://github.com/FormaUI/Nexo/blob/main/CONTRIBUTING.md) | Report a bug, develop a change and run the checks |
+| [Guide](https://github.com/FormaUI/Nexo/blob/v1.0.0-preview.6/docs/embedding-guide.md) | Embedding Nexo in an application, by example |
+| [Specification](https://github.com/FormaUI/Nexo/blob/v1.0.0-preview.6/spec/README.md) | The contract, in two parts: the language, what a script means, and the runtime, what an application provides to run it |
+| [Language history](https://github.com/FormaUI/Nexo/blob/v1.0.0-preview.6/LANGUAGE-HISTORY.md) | Each language version and what it changed |
+| [Changelog](https://github.com/FormaUI/Nexo/blob/v1.0.0-preview.6/CHANGELOG.md) | Each release of the packages and what it changed |
+| [Roadmap](https://github.com/FormaUI/Nexo/blob/v1.0.0-preview.6/docs/roadmap.md) | Where Nexo stands, and what comes next |
+| [Catalog](https://github.com/FormaUI/Nexo/blob/v1.0.0-preview.6/docs/catalog.md) | What is implemented, each feature with the contract that states it |
+| [Decisions](https://github.com/FormaUI/Nexo/blob/v1.0.0-preview.6/DECISIONS.md) | Each decision taken, with who took it, why and what was turned down |
+| [Requests](https://github.com/FormaUI/Nexo/blob/v1.0.0-preview.6/REQUESTS.md) | The requests Nexo files with another project or answers for one |
+| [Design](https://github.com/FormaUI/Nexo/blob/v1.0.0-preview.6/docs/accepted/nexo-design.md) | How Nexo is built: its stages, modules, evaluation and tooling |
+| [Contributing](https://github.com/FormaUI/Nexo/blob/v1.0.0-preview.6/CONTRIBUTING.md) | Report a bug, develop a change and run the checks |
 
 ## Build
 
@@ -181,4 +184,4 @@ The gate runs the tests, bundles Nexo, builds the NuGet package project with no 
 
 ## License
 
-Apache License 2.0; see [LICENSE](https://github.com/FormaUI/Nexo/blob/main/LICENSE) and [NOTICE](https://github.com/FormaUI/Nexo/blob/main/NOTICE).
+Apache License 2.0; see [LICENSE](https://github.com/FormaUI/Nexo/blob/v1.0.0-preview.6/LICENSE) and [NOTICE](https://github.com/FormaUI/Nexo/blob/v1.0.0-preview.6/NOTICE).
