@@ -1604,6 +1604,17 @@ Forty decisions were taken while implementing the declarations, member selection
 - **Declined:** A tag at `76ddb3f` in the branch's place, which the cleanup would never remove, since `dev` already keeps the commit.
 - **Supersedes:** in part, [D48](#d48): where the draft is kept; [D85](#d85): the tooling draft's branch
 
+<a id="d103"></a>
+
+## D103 — Nexo's design is accepted as it stands
+
+*December 26, 2026, by the maintainer · In force*
+
+- **Kind:** Process, approved: the maintainer accepted the design, which Dev-Workflows' documentation standard places by the decision that accepted it.
+- **Decision:** [Nexo's design](docs/accepted/nexo-design.md) is accepted as it stands, so it stays in `docs/accepted/`, where [D101](#d101) moved it. A change to how a module or the tooling is built updates it first, as Nexo's instructions have it.
+- **Why:** The design describes how Nexo is built, and Nexo's instructions already make it the authority for such a change, but no decision recorded its acceptance, which the standard reads a design's place from.
+- **Declined:** Moving it to `docs/proposals/` until a review, which would mark the design every change follows as awaiting a decision.
+
 ## Decisions by area
 
 ### Language contract
@@ -1681,6 +1692,7 @@ Forty decisions were taken while implementing the declarations, member selection
 
 ### Process
 
+- [D103 — Nexo's design is accepted as it stands](#d103)
 - [D102 — The cleanup runs as a session starts, and the tooling draft is a commit](#d102)
 - [D101 — Nexo takes Dev-Workflows 1.0.0-rc.6 and its documentation standard](#d101)
 - [D100 — The `release` environment admits `main`](#d100)
