@@ -4,4 +4,26 @@
 
 Each request Nexo files with another project, or answers for one, under Nexo's own number: what it needs, its status and target, how it's known to be done, and the release that answered it, as [Dev-Workflows' requests](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.6/docs/requests.md) set out.
 
-None is recorded. DOMQL's needs during its migration to Nexo were met by language `1.0.0-beta.2` and `1.0.0-beta.3`, as [D29](DECISIONS.md#d29) and [D30](DECISIONS.md#d30) record.
+Two are open, filed with Dev-Workflows. DOMQL's needs during its migration to Nexo were met by language `1.0.0-beta.2` and `1.0.0-beta.3`, as [D29](DECISIONS.md#d29) and [D30](DECISIONS.md#d30) record.
+
+<a id="r1"></a>
+
+## R1. `Measure-WorkTime` measures a take made in one commit
+
+*Open · Unscheduled*
+
+- **Need** — `Measure-WorkTime` gives the model time a piece of work took where it lands as one commit, as a take of a release does. It reads the work's commits alone, so a one-commit take measures 0.3 h however long its work ran: Nexo's rc.6 take, `45092cd`, and DOMQL's and DOMQL.NET's each measure 0.3 h, where each took hours of preparation, review and gating before its commit.
+- **Current workaround** — The take's row in the [roadmap](docs/roadmap.md#progress) gives what `Measure-WorkTime` measures over the commits around the take, which understates it.
+- **Related record** — Filed with Dev-Workflows for `1.0.0-rc.7`, its number to come; [D101](DECISIONS.md#d101), the take.
+- **Acceptance** — `Measure-WorkTime` over a take's one commit gives the time its work took.
+
+<a id="r2"></a>
+
+## R2. The tooling checks every link a project's documents give
+
+*Open · Unscheduled*
+
+- **Need** — The tooling checks the links `Test-DocumentLink` leaves alone: a link into Dev-Workflows, at the release the project follows, with each action a workflow calls pinned to that release's tag's commit. Nexo keeps a check of its own for them, `tests/DocumentLinks.test.js`, which checks its own links too, beside the tooling's.
+- **Current workaround** — `tests/DocumentLinks.test.js` checks them, and Nexo's own links with them.
+- **Related record** — Filed with Dev-Workflows for `1.0.0-rc.7`, its number to come; [D101](DECISIONS.md#d101), the take whose gate runs it.
+- **Acceptance** — Nexo's gate checks every link its documents give through the tooling, and `tests/DocumentLinks.test.js` holds no link check of its own.
