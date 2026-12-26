@@ -23,6 +23,7 @@ Nexo `1.0.0-preview.5`, on language `1.0.0-preview.3`, is released on npm and nu
 | 12 | Tooling: a tolerant reading, formatting that keeps the source form, and editor support | After `1.0.0` | ~20–60 h | ☐ Later · Blocked |
 | 13 | A Linux tier on the developer's machine | — | ~1–3 h | ☐ Later |
 | 14 | The runs' budgets | — | ~1–3 h | ☐ Later |
+| 15 | Dev-Workflows `1.0.0-rc.7` | — | ~1–3 h | ☐ Later · Blocked |
 
 ## Needs a decision
 
@@ -53,6 +54,13 @@ A failure only Linux shows is found before CI, on [another platform](https://git
 ### 14. The runs' budgets
 
 The disk, the memory and the connections each part of the gate takes, as [resources](https://github.com/AlonSoft-net/Dev-Workflows/blob/v1.0.0-rc.6/docs/verification.md#resources) sets out, with each run checked against them. It needs each part measured on the developer's machine and in CI, its budget stated in [contributing](../CONTRIBUTING.md#versions-and-releases), and a check in `build.ps1` that fails a run past it. [D91](../DECISIONS.md#d91) planned it.
+
+### 15. Dev-Workflows `1.0.0-rc.7`
+
+Nexo takes `1.0.0-rc.7` once it's released, on a branch of its own, so `Measure-WorkTime` measures it, as [R1](../REQUESTS.md#r1-measure-worktime-measures-a-take-made-in-one-commit) records.
+
+- **Link checks:** `tests/DocumentLinks.test.js` drops its own link checks, which the tooling's take over, as [R2](../REQUESTS.md#r2-the-tooling-checks-every-link-a-projects-documents-give) records. CLAUDE.md's rule on links to past commits follows the tooling's.
+- **Per-package versions:** both packages keep one version, carried in their files, superseding [D98](../DECISIONS.md#d98) and [D99](../DECISIONS.md#d99) in part. `EnsureBundle` holds the bundle to the declared version, not `$(Version)`, and `build.ps1` gains a path that packs alone, taking `PACKAGE_VERSION` and `PACKAGE_PROPERTIES`.
 
 ## Outstanding work
 
