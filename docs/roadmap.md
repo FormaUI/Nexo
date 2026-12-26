@@ -27,7 +27,9 @@ Nexo `1.0.0-preview.5`, on language `1.0.0-preview.3`, is released on npm and nu
 
 ## Needs a decision
 
-None.
+| Question | Recommendation | What it affects |
+| --- | --- | --- |
+| Who decided D1–D97, whose status lines name no one, now that the record form names who decided each entry | The maintainer where the entry's kind says the owner approved or directed it, and a session otherwise, since the kind is where those entries mark the owner's word | [Dev-Workflows `1.0.0-rc.7`](#15-dev-workflows-100-rc7) |
 
 ## The work
 
@@ -57,10 +59,11 @@ The disk, the memory and the connections each part of the gate takes, as [resour
 
 ### 15. Dev-Workflows `1.0.0-rc.7`
 
-Nexo takes `1.0.0-rc.7` once it's released, on a branch of its own, so `Measure-WorkTime` measures it, as [R1](../REQUESTS.md#r1-measure-worktime-measures-a-take-made-in-one-commit) records.
+Nexo takes `1.0.0-rc.7` once it's released, on its own branch, so `Measure-WorkTime` measures it, as [R1](../REQUESTS.md#r1-measure-worktime-measures-a-take-made-in-one-commit) records.
 
-- **Link checks:** `tests/DocumentLinks.test.js` drops its own link checks, which the tooling's take over, as [R2](../REQUESTS.md#r2-the-tooling-checks-every-link-a-projects-documents-give) records. CLAUDE.md's rule on links to past commits follows the tooling's.
-- **Per-package versions:** both packages keep one version, carried in their files, superseding [D98](../DECISIONS.md#d98) and [D99](../DECISIONS.md#d99) in part. `EnsureBundle` holds the bundle to the declared version, not `$(Version)`, and `build.ps1` gains a path that packs alone, taking `PACKAGE_VERSION` and `PACKAGE_PROPERTIES`.
+- **Link checks:** `tests/DocumentLinks.test.js` drops the link checks the tooling's take over, as [R2](../REQUESTS.md#r2-the-tooling-checks-every-link-a-projects-documents-give) records. CLAUDE.md's rule on links to past commits follows the tooling's.
+- **Per-package versions:** both packages keep one version, carried in their files, superseding [D98](../DECISIONS.md#d98) and [D99](../DECISIONS.md#d99) in part. `EnsureBundle` checks the declared version, not `$(Version)`, and `build.ps1` gains a pack-only path, taking `PACKAGE_VERSION` and `PACKAGE_PROPERTIES`.
+- **Record form:** `Convert-RecordForm` brings the five root records to the template form, in a commit before the take's.
 
 ## Outstanding work
 
